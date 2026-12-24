@@ -1,0 +1,3 @@
+--- combinatorics
+elimination scheme without the frozen-anchor case: rejected  [FAIL 600 configurations: all placed, triangle condition, counts; max n_free/|B| = 1.00 (<= 7), max n_one/|B| =]  3s
+NEGATIVE TESTS PASSED: every corrupted input was rejected

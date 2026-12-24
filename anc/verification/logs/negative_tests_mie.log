@@ -1,0 +1,4 @@
+--- mie
+Mie pair mie_coef: check_mie: rejected  [FAIL h' = V' on shells n<=27: max = 9.70e-05]  1s
+Mie pair mie_zero: check_mie: rejected  [FAIL h <= V on r/a in [sqrt 0.3, sqrt 12]: min e^(pi h s)(V-h) = -3.61e+01, min quotient -54.480]  1s
+NEGATIVE TESTS PASSED: every corrupted input was rejected

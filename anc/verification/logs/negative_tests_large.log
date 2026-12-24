@@ -1,0 +1,8 @@
+--- large
+large exponent certificate limit_coef: rejected  [[    4.6s] FAIL: correction too large]  5s
+large exponent certificate limit_sign: rejected  [[    5.3s] FAIL: side 1: second derivative not certified near node 4]  5s
+large exponent certificate limit_zero: rejected  [[    4.9s] FAIL: side 1: NEGATIVE value at 2.406738]  5s
+mutated verify_large_exponents (data): rejected  [[    4.6s] FAIL: correction too large]  5s
+mutated verify_large_exponents (target): rejected  [[    5.1s] FAIL: side 1: NEGATIVE value at 1.054443]  5s
+mutated verify_large_exponents (kernel): rejected  [[    4.6s] FAIL: correction too large]  5s
+NEGATIVE TESTS PASSED: every corrupted input was rejected

@@ -1,0 +1,18 @@
+--- pair
+pair certificate coef: verify_pair: rejected  [[    4.7s] FAIL: correction too large]  5s
+pair certificate coef: check_pair: rejected  [FAIL h' = V' on shells n<=27: max = 8.72e-05]  2s
+pair certificate farcoef: verify_pair: rejected  [[    4.8s] FAIL: correction too large]  5s
+pair certificate farcoef: check_pair: rejected  [FAIL h = V on shells n<=27: max |h-V| = 1.40e-08]  2s
+pair certificate badC: verify_pair: rejected  [[    5.3s] FAIL: side 1: second derivative not certified near node 4]  5s
+pair certificate badC: check_pair: rejected  [FAIL h <= V on r/a in [sqrt 0.3, sqrt 12]: min e^(pi h s)(V-h) = -1.61e+01, min quotient -22.512]  2s
+pair certificate badc0: verify_pair: rejected  [[    5.4s] FAIL: side 1: second derivative not certified near node 4]  6s
+pair certificate badc0: check_pair: rejected  [FAIL h <= V on r/a in [sqrt 0.3, sqrt 12]: min e^(pi h s)(V-h) = -1.28e+02, min quotient -137.095]  2s
+pair certificate zero: verify_pair: rejected  [[    5.1s] FAIL: side 1: second derivative not certified near node 3]  5s
+pair certificate zero: check_pair: rejected  [FAIL h <= V on r/a in [sqrt 0.3, sqrt 12]: min e^(pi h s)(V-h) = -2.44e+01, min quotient -36.818]  2s
+mutated verify_pair (dual_sign): rejected  [[    4.7s] FAIL: correction too large]  5s
+mutated verify_pair (kernel): rejected  [[    4.7s] FAIL: correction too large]  5s
+mutated verify_pair (spacing): rejected  [[    4.7s] FAIL: correction too large]  5s
+mutated verify_pair (swap_kernel): rejected  [[    4.7s] FAIL: correction too large]  5s
+mutated check_pair (weight): rejected  [FAIL h = V on shells n<=27: max |h-V| = 1.80e-03]  2s
+mutated check_pair (transform): rejected  [FAIL h = V on shells n<=27: max |h-V| = 1.92e-03]  2s
+NEGATIVE TESTS PASSED: every corrupted input was rejected

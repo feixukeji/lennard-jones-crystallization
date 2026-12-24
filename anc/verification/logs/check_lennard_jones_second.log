@@ -1,0 +1,20 @@
+direct summation: a = 0.990193636287  e_tri = -3.382123478611
+ok   h = V on shells n<=27: max |h-V| = 7.83e-14
+ok   h' = V' on shells n<=27: max = 6.32e-08
+ok   h^ = 0 on dual shells: max |h^| = 7.19e-14
+ok   h(0) = 6.764246957224,  -2 e_tri = 6.764246957222, diff 1.45e-12
+ok   h^(0) = 1.29e-12
+ok   h <= V on r/a in [sqrt 0.3, sqrt 12]: min e^(pi h s)(V-h) = 8.62e-14, min quotient 0.109
+ok   h < V for 0.05 <= r <= a sqrt(0.3)
+ok   h^ >= 0 on |k|/k1 in [0.03, sqrt 12]: min e^(pi h y) h^ = -2.11e-07, min quotient 0.061
+ok   Poisson on triangular a: lhs -0.00000000000 rhs -0.00000000000 diff 1.05e-13
+ok   energy of triangular a: -3.38212348 >= e_tri - truncation error
+ok   Poisson on square 1.0: lhs 1.18150903803 rhs 1.18150903803 diff 1.59e-12
+ok   energy of square 1.0: -2.62690265 >= e_tri - truncation error
+ok   Poisson on oblique: lhs 0.78106886111 rhs 0.78106886111 diff 1.03e-12
+ok   energy of oblique: -2.69004781 >= e_tri - truncation error
+ok   Poisson on rect: lhs 2.48622172695 rhs 2.48622172695 diff 2.91e-13
+ok   energy of rect: -1.89477607 >= e_tri - truncation error
+ok   Poisson on random: lhs 1.39431958284 rhs 1.39431958287 diff -2.68e-11
+ok   energy of random: 0.99478206 >= e_tri - truncation error
+INDEPENDENT CHECK PASSED

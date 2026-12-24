@@ -1,0 +1,14 @@
+closed form: a = 0.965451402338  e_tri = -21.489082010282
+ok   h = V on shells n<=27: max |h-V| = 1.68e-12
+ok   h' = V' on shells n<=27: max = 1.84e-06
+ok   h^ = 0 on dual shells: max |h^| = 2.29e-12
+ok   h(0) = 42.978164020569,  -2 e_tri = 42.978164020565, diff 4.44e-12
+ok   h^(0) = 3.87e-12
+ok   h <= V on r/a in [sqrt 0.3, sqrt 12]: min e^(pi h s)(V-h) = -5.90e-12, min quotient 0.333
+ok   h < V for 0.05 <= r <= a sqrt(0.3)
+ok   h^ >= 0 on |k|/k1 in [0.03, sqrt 12]: min e^(pi h y) h^ = -3.28e-07, min quotient 0.262
+ok   Poisson on triangular a: lhs 0.00000000001 rhs -0.00000000001 diff 2.35e-11
+ok   energy of triangular a: -21.48908201 >= e_tri = -21.48908201
+ok   Poisson on square 1.0: lhs 5.74401051589 rhs 5.74401051587 diff 1.92e-11
+ok   energy of square 1.0: -17.63251646 >= e_tri = -21.48908201
+INDEPENDENT CHECK PASSED

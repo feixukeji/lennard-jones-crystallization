@@ -1,0 +1,11 @@
+--- pure
+pure power certificate pure_coef: verify_pure_power: rejected  [[    4.7s] FAIL: correction too large]  5s
+pure power certificate pure_coef: check_pure_power: rejected  [FAIL h' = V' on shells n<=27: max = 8.63e-05]  1s
+pure power certificate pure_zero: verify_pure_power: rejected  [[    5.1s] FAIL: side 1: second derivative not certified near node 3]  5s
+pure power certificate pure_zero: check_pure_power: rejected  [FAIL h <= V on r/a in [sqrt 0.3, sqrt 12]: min e^(pi h s)(V-h) = -3.46e+01, min quotient -52.081]  1s
+pure power certificate pure_sign: verify_pure_power: rejected  [[    5.3s] FAIL: side 1: second derivative not certified near node 7]  5s
+pure power certificate pure_sign: check_pure_power: rejected  [FAIL h <= V on r/a in [sqrt 0.3, sqrt 12]: min e^(pi h s)(V-h) = -1.11e+01, min quotient -16.395]  2s
+mutated verify_pure_power (frequency_zero): rejected  [[    4.9s] FAIL: consistency identities]  5s
+mutated verify_pure_power (dual_sign): rejected  [[    4.7s] FAIL: correction too large]  5s
+mutated verify_pure_power (kernel): rejected  [[    4.7s] FAIL: correction too large]  5s
+NEGATIVE TESTS PASSED: every corrupted input was rejected

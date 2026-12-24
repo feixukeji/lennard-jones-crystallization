@@ -1,0 +1,33 @@
+[    0.3s] ellipse boundary: Re f > 0, sup|1/N_q| <= [18.399 +/- 4.17e-4], sup|rho1| <= [23.099 +/- 1.61e-4]
+[    0.3s] q in [1, 2]  J=28  eps_J=[3.05e-14 +/- 3.31e-17]  R=[18.40 +/- 1.42e-3]  d-degree 2
+[    0.4s] quadrature and phases done
+[    1.0s] spectral masses done
+[    3.5s] ||L_FF^-1||_1 <= [33.945186 +/- 4.19e-7]
+[    5.2s] node values of the reference lists done
+[    5.4s] residual finite max [6.88e-16 +/- 4.40e-19]; list error: interpolation [1.45e-10 +/- 4.91e-13], total [4.08e-9 +/- 2.38e-12]
+[    5.5s] tail D F1: sigma D R_low >= [0.0057425 +/- 1.20e-8] > |D Z''|/(2*0.68) <= [1.9262e-6 +/- 3.89e-11]
+[    5.5s] tail D F2: sigma D R_low >= [0.0085123 +/- 2.76e-8] > |D Z''|/(2*0.68) <= [1.9262e-6 +/- 3.89e-11]
+[    5.5s] D F1 > 0 on (0, 531441/83886080]: target derivative >= [41.389 +/- 9.41e-5] > sup|H1| <= [38.623 +/- 1.49e-5]
+[    5.8s]   dual origin: H2 derivative >= [-0.55117 +/- 4.89e-6], c(q) >= [0.066014 +/- 2.39e-8]
+[    5.8s] D F2(y)/y > 0 on (0, 1/256]: lower bound [0.62289 +/- 3.81e-6]
+[   30.6s]   side 1: done up to node 9; 108 Taylor cells
+[   48.2s]   side 1: done up to node 19; 185 Taylor cells
+[   60.7s]   side 1: done up to node 28; 242 Taylor cells
+[   75.3s]   side 1: done up to node 39; 311 Taylor cells
+[   88.1s]   side 1: done up to node 49; 372 Taylor cells
+[  102.3s]   side 1: done up to node 60; 441 Taylor cells
+[  113.5s]   side 1: done up to node 69; 496 Taylor cells
+[  126.0s]   side 1: done up to node 79; 557 Taylor cells
+[  137.1s]   side 1: done up to node 88; 612 Taylor cells
+[  139.2s] D F1: 182 node boxes (min D F'' bound [0.000123 +/- 1.05e-7]), 2059 regular boxes (min bound [3.06e-7 +/- 1.01e-10]), 622 Taylor cells, 133s
+[  162.3s]   side 2: done up to node 9; 98 Taylor cells
+[  177.9s]   side 2: done up to node 19; 164 Taylor cells
+[  191.0s]   side 2: done up to node 28; 221 Taylor cells
+[  206.0s]   side 2: done up to node 39; 290 Taylor cells
+[  219.0s]   side 2: done up to node 49; 351 Taylor cells
+[  233.4s]   side 2: done up to node 60; 420 Taylor cells
+[  244.9s]   side 2: done up to node 69; 475 Taylor cells
+[  257.5s]   side 2: done up to node 79; 536 Taylor cells
+[  268.8s]   side 2: done up to node 88; 591 Taylor cells
+[  270.9s] D F2: 181 node boxes (min D F'' bound [3.79e-5 +/- 2.68e-8]), 1990 regular boxes (min bound [9.82e-8 +/- 4.33e-11]), 601 Taylor cells, 132s
+[  270.9s] ALL CHECKS PASSED (all) for q in [1, 2]

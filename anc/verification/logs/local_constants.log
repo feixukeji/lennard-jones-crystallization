@@ -1,0 +1,38 @@
+[    0.0s] Mie (12,6)  a = [0.99019363628735518712 +/- 3.97e-21]  e_tri = [-3.3821234786110663020 +/- 2.37e-20]  h(0) target = [6.7642469572221326040 +/- 4.73e-20]
+[    0.0s] Gauss-Legendre nodes done; 900 points + 7 atoms
+[    0.1s] phases done
+[    0.2s] spectral masses of the two reference lists done
+[    0.2s] reference l1 norms (without constant): [15.717010 +/- 3.77e-7] [13.714893 +/- 8.34e-8]  constants: 0.50000 0.50000
+[    0.7s] finite-block mass matrix built
+[    2.7s] finite-block products done
+[    3.2s] ||L_FF^-1||_1 <= [33.94518642 +/- 1.08e-9]
+[    3.2s] computing residuals at the finite nodes
+[    4.2s] residual: finite [4.9620e-14 +/- 3.98e-19]  tail [1.4296e-12 +/- 2.33e-17]  delta [8.7972e-15 +/- 4.53e-20]
+[    4.2s] l1 distance of exact lists from reference lists <= [1.9411e-7 +/- 2.11e-12]
+[    4.2s] consistency (reference lists): h(0)+2e_tri = [-1.7076e-14 +/- 3.15e-19],  h^(0) = [-2.0105e-14 +/- 2.66e-20]
+[    4.2s] F1 > 0 on (0, 1/5]:  target >= [17319.3 +/- 0.0124] > sup|H1| <= [2097.02 +/- 8.37e-4]
+[    4.2s] F2' > 0 on [0, 1/256]:  lower bound [91.0018 +/- 4.43e-5]
+[   10.8s] F1: 45 node cells (min F'' lower bound [0.02495 +/- 3.06e-6] at node 16), 468 regular cells (min lower bound [0.001647 +/- 4.62e-7] at 12.7812)
+[   18.0s] F2: 45 node cells (min F'' lower bound [0.01187 +/- 5.96e-7] at node 16), 481 regular cells (min lower bound [0.001439 +/- 1.93e-7] at 12.7812)
+[   18.0s] tail F1: sigma R_low >= [0.366089 +/- 1.94e-7],  |Z''| <= [0.000127211 +/- 2.86e-10],  0.68*R - |Z''|/2 >= [0.248877 +/- 4.63e-8]
+[   18.0s] tail F2: sigma R_low >= [0.420907 +/- 4.79e-8],  |Z''| <= [0.000127211 +/- 2.86e-10],  0.68*R - |Z''|/2 >= [0.286153 +/- 1.23e-7]
+[   18.0s] h(0) = -2 e_tri = [6.76424695722213260395275312033 +/- 7.44e-31]
+[   18.0s] ALL CHECKS PASSED
+[constants    0.0s] F1'' >= [33.921540 +/- 1.91e-7] on [1-1/32, 1+1/32]
+[constants    0.0s] F1'' >= [0.77780296 +/- 4.90e-9] on [3-1/32, 3+1/32]
+[constants    1.6s] 128 regular cells; min of w over them >= [4.45597e-6 +/- 2.71e-12] (near s=2.9536)
+[constants    1.6s]    eta part origin  : [11839.4 +/- 6.35e-3]
+[constants    1.6s]    eta part node1   : [0.00188296 +/- 4.74e-9]
+[constants    1.6s]    eta part node3   : [3.49730e-6 +/- 5.37e-13]
+[constants    1.6s]    eta part regular : [4.45597e-6 +/- 2.71e-12]
+[constants    1.6s] eta = [3.4973005e-6 +/- 3.66e-14] :  w(a sqrt s) >= eta  on (0, 4-1/16] minus |s-1|<1/50, |s-3|<1/50
+[constants    1.6s] kappa1 = [4.7073882 +/- 4.68e-8] :  w(a sqrt s) >= kappa1 (s-1)^2  for |s-1| <= 1/50
+[constants    1.6s] first shell: angle >= [58.6940 +/- 5.00e-5] deg; if six, angle <= [66.5298 +/- 4.97e-5] deg, consecutive s <= [1.25939 +/- 4.77e-6]
+[constants    1.6s] |V(a sqrt(3-t))| = [0.078571793 +/- 4.63e-10], M2 = [1.8839424 +/- 1.82e-8], M3 = [0.88011453 +/- 3.86e-9]
+[constants    1.6s] margin 2|e| - (5 + 10 v3 + M3) = [0.098414496 +/- 4.52e-10]
+[constants    1.6s] Lambda <= [441.71655 +/- 2.64e-6]   (tail beyond k=30: [2.505e-5 +/- 1.12e-9])
+[constants    1.6s] K1 = max(140/eta = [4.00309e+7 +/- 25.2], 2 Lambda/g^2 = [2.45398e+5 +/- 0.0849]) = [4.00309e+7 +/- 25.2]
+[constants    1.6s] surface constant c = 1/(sqrt(10) K1) >= [7.89960e-9 +/- 3.32e-15]
+[constants    1.6s] 14/kappa1 = [2.97405 +/- 1.65e-6]
+[constants    1.6s] walking argument: rise >= [0.442676 +/- 3.68e-7] a, sideways <= [0.903349 +/- 2.39e-7] a
+LOCAL CONSTANTS: ALL CHECKS PASSED

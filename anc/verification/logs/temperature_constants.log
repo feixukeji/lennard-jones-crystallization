@@ -1,0 +1,47 @@
+ok   C2 at spacing a: [134.52538 +/- 1.69e-6] <= 150.00
+ok   C2 for a 2^{-1/6} <= b <= a: [1704.0271 +/- 8.66e-6] <= 2400.0
+ok   Heron form increasing in each variable on [1-t,1+t]^3
+ok   Jacobian: |det| >= [3.3940 +/- 1e-9] / b^2
+ok   square of side b/2 has diameter < b sqrt(1-t)
+ok   neighbours lie in squares with offsets at most 3
+ok   a point is a neighbour of at most 6 hexagonal points
+ok   at most 16 frozen sites within 1.01 b of a square of side b/2
+ok   two-bond integral: V2 <= v (b/a)^2 / (2t)
+ok   one-bond integral at spacing a: V_ann <= [3.570 +/- 3e-8] / sqrt t
+ok   V_free / V2 <= [0.3180 +/- 3e-9] t
+ok   V_ann / V2 <= [4.620 +/- 1e-8] sqrt t
+ok   prefactor 3.2
+ok   3.2 t^10 exp(-t/(2 K1)) <= 1 for t >= beta0/2  (log at beta0/2: [-11.023 +/- 4.27e-4])
+ok   A_F = 16 e 2 65^6 v = [1.01357e+13 +/- 1.55e+7] <= 1.020e+13
+ok   ln(A_F e C2 / pi) = [37.5919 +/- 2.97e-6] <= 38.00  (compressed)
+ok   ln(A_F e C2 / pi) = [34.8193 +/- 1.43e-5] <= 35.00  (spacing a)
+ok   free energy: ln(A_F/2) = [29.2603 +/- 3.84e-5], ln(e C2/pi) = [7.63849 +/- 4.14e-6]
+ok   ball radius (C2 beta)^(-1/2) <= 1e-6
+ok   sum_j (max(1,j)-1/2)^-4 = [32.2348 +/- 4.86e-5] <= 32.3
+ok   perimeter coefficient 179.0
+ok   additive coefficient 70
+ok   r0 lambda0 <= 0.0117
+ok   b' >= 0.998 a
+ok   N (e_b' - e) <= 0.0043 kappa^2
+ok   c_B - 2 ln c_m = [66.2352 +/- 2.60e-5] <= 67.00
+ok   2 ln(A_C e C2 / pi) = [63.4626 +/- 1.48e-5] <= 64.00
+ok   extra factor 1.5 t^(3/2)
+ok   rhombic cells of side a/2: diameter and offsets
+ok   2 ln(1 + 1.5 (beta/2)^(3/2)) <= 3 ln beta + 1
+ok   C3 = (4/a^2) 2 49^6 v = [1.74484e+11 +/- 3.70e+5] <= 1.750e+11
+ok   C4 = lambda_max ln(e C2 C3 / pi) + 1 = [50.7464 +/- 4.66e-5] <= 52.00
+ok   L = ln(beta/C3) >= 1.7 for beta >= beta2 (value [1.7430 +/- 3.07e-5])
+ok   case A:  d <= 250 T
+ok   case B:  d <= 250 T
+ok   case A density: lambda_b - rho <= [0.37166 +/- 4.66e-6] < lambda0/2
+ok   Palm probability: 250 / (lambda0/2) <= 430
+ok   densities
+ok   e_b = |e|(t^2-2t)
+ok   e_b = (c_b - h_b(0))/2
+ok   mu_b = c_b - h_b(0)/2 = |e|(7t^2-8t)
+ok   (e_b-e)/(mu-e) = (t-1)/(7t-1)
+ok   e_b = |e|(t^2-2t)
+ok   e_b = (c_b - h_b(0))/2
+ok   mu_b = c_b - h_b(0)/2 = |e|(7t^2-8t)
+ok   (e_b-e)/(mu-e) = (t-1)/(7t-1)
+TEMPERATURE CONSTANTS ALL CHECKS PASSED

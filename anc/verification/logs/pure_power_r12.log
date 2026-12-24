@@ -1,0 +1,20 @@
+[    0.0s] pure power s^-6:  h(0) target = [30.049069639830540751 +/- 5.04e-20]   h^(0) target = [36.058883567796648901 +/- 1.40e-19]
+[    0.0s] Gauss-Legendre nodes done; 900 points + 7 atoms
+[    0.1s] phases done
+[    0.2s] spectral masses of the two reference lists done
+[    0.2s] reference l1 norms (without constant): [12.467051 +/- 1.26e-7] [13.468718 +/- 2.53e-7]  constants: 0.50000 0.50000
+[    0.7s] finite-block mass matrix built
+[    2.7s] finite-block products done
+[    3.2s] ||L_FF^-1||_1 <= [33.94518642 +/- 1.08e-9]
+[    3.2s] computing residuals at the finite nodes
+[    4.2s] residual: finite [2.6737e-14 +/- 3.36e-19]  tail [1.3988e-12 +/- 2.04e-17]  delta [8.7972e-15 +/- 4.53e-20]
+[    4.2s] l1 distance of exact lists from reference lists <= [1.8994e-7 +/- 4.83e-12]
+[    4.2s] consistency (reference lists): h(0)-target = [-2.1369e-16 +/- 3.25e-21],  h^(0)-target = [3.6880e-15 +/- 4.62e-20]
+[    4.2s] F1 > 0 on (0, 1/5]:  target >= [15623.3 +/- 6.58e-3] > sup|H1| <= [1953.44 +/- 4.57e-3]
+[    4.2s] F2 > 0 on [0, 1/256]:  lower bound [35.7280 +/- 1.99e-6]
+[   10.7s] F1: 45 node cells (min F'' lower bound [0.05693 +/- 2.18e-6] at node 3), 468 regular cells (min lower bound [0.002089 +/- 3.44e-7] at 3.7812)
+[   18.4s] F2: 45 node cells (min F'' lower bound [0.09480 +/- 4.04e-6] at node 16), 481 regular cells (min lower bound [0.002747 +/- 1.59e-7] at 3.7812)
+[   18.4s] tail F1: sigma R_low >= [0.365267 +/- 4.11e-7],  |Z''| <= [0.000126685 +/- 4.90e-10],  0.68*R - |Z''|/2 >= [0.248318 +/- 4.97e-7]
+[   18.4s] tail F2: sigma R_low >= [0.455144 +/- 3.28e-7],  |Z''| <= [0.000126685 +/- 4.90e-10],  0.68*R - |Z''|/2 >= [0.309435 +/- 2.00e-7]
+[   18.4s] h(0) = (q-1) Z(2q) = [30.0490696398305407509496363499 +/- 4.67e-29],  h^(0) = q Z(2q) = [36.0588835677966489011395636198 +/- 2.41e-29]
+[   18.4s] ALL CHECKS PASSED

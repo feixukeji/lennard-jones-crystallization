@@ -1,0 +1,20 @@
+direct summation: Z(2q) = 6.009813927966
+ok   h = V on shells n<=27: max |h-V| = 2.13e-13
+ok   h' = V' on shells n<=27: max = 2.83e-08
+ok   h^ = 0 on dual shells: max |h^| = 9.73e-14
+ok   h(0) = 30.049069639834,  (q-1)Z = 30.049069639831, diff 3.38e-12
+ok   h^(0) = 31.227909201818,  b q Z = 31.227909201817, diff 5.12e-13
+ok   h <= V on r/a in [sqrt 0.3, sqrt 12]: min e^(pi h s)(V-h) = 1.12e-13, min quotient 0.137
+ok   h < V for 0.05 <= r <= a sqrt(0.3)
+ok   h^ >= 0 on |k|/k1 in [0.03, sqrt 12]: min e^(pi h y) h^ = -2.26e-08, min quotient 0.112
+ok   Poisson on triangular a: lhs 36.05888356779 rhs 36.05888356780 diff -6.54e-12
+ok   energy of triangular a: 3.00490696 >= LP bound 3.00490696
+ok   Poisson on square 1.0: lhs 33.52121313167 rhs 33.52121313168 diff -3.52e-12
+ok   energy of square 1.0: 2.03201096 >= LP bound 0.58941978
+ok   Poisson on oblique: lhs 32.12738954013 rhs 32.12738954013 diff -4.99e-12
+ok   energy of oblique: 1.45587789 >= LP bound 0.30580843
+ok   Poisson on rect: lhs 32.00811871285 rhs 32.00811871286 diff -6.05e-12
+ok   energy of rect: 1.38617081 >= LP bound -1.85709124
+ok   Poisson on random: lhs 37.69971661024 rhs 37.69971661028 diff -4.10e-11
+ok   energy of random: 9.01964455 >= LP bound 2.38788831
+INDEPENDENT CHECK PASSED

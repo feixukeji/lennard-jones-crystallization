@@ -1,0 +1,11 @@
+--- exponents
+exponent certificate e23_coef: rejected  [[    5.6s] FAIL: correction too large]  6s
+exponent certificate e23_zero: rejected  [[    5.6s] FAIL: tail side 1 at xi in [511/512,1]: sigma R >= [-0.011783 +/- 2.69e-7], need [1.4624e-6 +/- 3.2]  6s
+exponent certificate e23_badC: rejected  [[    5.7s] FAIL: tail side 1 at xi in [511/512,1]: sigma R >= [-0.027566 +/- 2.19e-7], need [8.8300e-5 +/- 2.2]  6s
+exponent certificate e12_coef: rejected  [[    6.0s] FAIL: correction too large]  6s
+exponent certificate e12_zero: rejected  [[    5.9s] FAIL: tail side 1 at xi in [511/512,1]: sigma R >= [-0.0090758 +/- 3.63e-8], need [1.1348e-6 +/- 7.]  6s
+mutated verify_exponents (dual_sign): rejected  [[    5.6s] FAIL: correction too large]  6s
+mutated verify_exponents (normalisation): rejected  [[    5.6s] FAIL: correction too large]  6s
+mutated verify_exponents (chebyshev): rejected  [[    5.7s] FAIL: correction too large]  6s
+mutated verify_exponents (origin_sign): rejected  [[    6.4s] FAIL: c(q) = -d V_q(0)/dq > 0]  7s
+NEGATIVE TESTS PASSED: every corrupted input was rejected

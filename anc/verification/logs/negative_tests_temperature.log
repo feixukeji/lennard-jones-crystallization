@@ -1,0 +1,19 @@
+--- temperature
+temperature constant beta0=1e9: rejected  [FAIL 3.2 t^10 exp(-t/(2 K1)) <= 1 for t >= beta0/2  (log at beta0/2: [195.23 +/- 7.68e-5])]  0s
+temperature constant C2=100: rejected  [FAIL C2 at spacing a: [134.52538 +/- 1.69e-6] <= 100.00]  0s
+temperature constant C2max=1000: rejected  [FAIL C2 for a 2^{-1/6} <= b <= a: [1704.0271 +/- 8.66e-6] <= 1000.0]  0s
+temperature constant v2=1.4: rejected  [FAIL two-bond integral: V2 <= v (b/a)^2 / (2t)]  0s
+temperature constant vann=3.4: rejected  [FAIL one-bond integral at spacing a: V_ann <= [3.400 +/- 1e-8] / sqrt t]  0s
+temperature constant AF=9e12: rejected  [FAIL A_F = 16 e 2 65^6 v = [1.01357e+13 +/- 1.55e+7] <= 9.000e+12]  0s
+temperature constant C3=1.7e11: rejected  [FAIL C3 = (4/a^2) 2 49^6 v = [1.74484e+11 +/- 3.70e+5] <= 1.700e+11]  0s
+temperature constant C4=50: rejected  [FAIL C4 = lambda_max ln(e C2 C3 / pi) + 1 = [50.7464 +/- 4.66e-5] <= 50.00]  0s
+temperature constant kann=4.5: rejected  [FAIL V_ann / V2 <= 4.500 sqrt t]  0s
+temperature constant K1=4e8: rejected  [FAIL 3.2 t^10 exp(-t/(2 K1)) <= 1 for t >= beta0/2  (log at beta0/2: [213.35 +/- 3.14e-3])]  0s
+temperature constant jac=3.40: rejected  [FAIL Jacobian: |det| >= [3.4000 +/- 1e-9] / b^2]  0s
+temperature constant cB=66: rejected  [FAIL c_B - 2 ln c_m = [66.2352 +/- 2.60e-5] <= 66.00]  0s
+temperature constant cT=63: rejected  [FAIL 2 ln(A_C e C2 / pi) = [63.4626 +/- 1.48e-5] <= 63.00]  0s
+temperature constant gF=37: rejected  [FAIL ln(A_F e C2 / pi) = [37.5919 +/- 2.97e-6] <= 37.00  (compressed)]  0s
+temperature constant fl=29.2: rejected  [FAIL free energy: ln(A_F/2) = [29.2603 +/- 3.84e-5], ln(e C2/pi) = [7.63849 +/- 4.14e-6]]  0s
+temperature constant surf=170: rejected  [FAIL perimeter coefficient 170.0]  0s
+check_temperature with h_6 scaled by 1.001: rejected  [FAIL t=1.15: h_b <= V on [0.75,6] (min V-h_b = -1.79e-04)]  37s
+NEGATIVE TESTS PASSED: every corrupted input was rejected

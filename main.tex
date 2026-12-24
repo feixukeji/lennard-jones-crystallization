@@ -1,0 +1,2312 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[a4paper,hmargin=28mm,vmargin=26mm]{geometry}
+\usepackage{xcolor}
+\usepackage[pdfencoding=auto,colorlinks=true,linkcolor=black,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Crystallization for two-dimensional Lennard-Jones type potentials: all exponents and positive temperature}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\C}{\mathbb C}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\DeclareRobustCommand{\code}[1]{\texttt{\renewcommand{\_}{\textunderscore\allowbreak}#1}}
+
+\title{Crystallization for two-dimensional Lennard-Jones type\\potentials: all exponents and positive temperature}
+\author{Xulei Sun\thanks{Yale University, \texttt{xulei.sun@yale.edu}.}}
+\date{24 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study particles in the plane with the pair potential
+\(V(r)=(n r^{-m}-m r^{-n})/(m-n)\) for arbitrary real exponents
+\(2<n<m\); the classical Lennard-Jones potential is \((m,n)=(12,6)\).
+We construct radial functions \(h\le V\) with nonnegative Fourier
+transform for which the linear programming bound is attained by the
+optimally scaled triangular lattice. This gives the minimal energy per
+particle among all configurations and the uniqueness of the minimiser
+among periodic ones; for \((12,6)\) the energy bound was recently
+obtained by Colbrook with a different construction. We then show that
+the number of particles whose neighbourhood is not close to a piece of
+the triangular lattice is bounded linearly by the energy excess,
+determine the order of the surface energy for every exponent, and
+characterise the minimising stationary point processes. At positive
+temperature \(T\) we prove, for canonical ensembles with frozen,
+hard-wall and periodic boundary conditions, and for all infinite-volume
+Gibbs states whose chemical potential is slightly above the
+zero-temperature threshold, that the expected proportion of particles
+without local triangular order is \(O(T)\) up to boundary terms. The
+sign conditions behind the functions \(h\) are verified with interval
+arithmetic. For \((12,6)\), most of the zero-temperature theory and two of the
+positive-temperature results are also formalised in Lean.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{1.8em}}
+\makeatother
+{\small\tableofcontents}
+
+\section{Introduction}
+
+\subsection{The problem}
+
+Let \(x_1,\dots,x_N\) be distinct points of the plane and consider the energy
+\[
+  E(X)=\sum_{i<j}V(\abs{x_i-x_j}),\qquad X=\{x_1,\dots,x_N\}.
+\]
+The crystallization problem asks whether configurations of low energy look
+like a lattice; see the review of Blanc and Lewin~\cite{BlancLewin}. For
+the Lennard-Jones potential \(V(r)=r^{-12}-2r^{-6}\) the natural candidate
+is the triangular lattice with a suitable spacing.
+
+Let \(A_2\) be the triangular lattice with minimal distance \(1\) and
+\(Z(s)=\sum_{v\in A_2\setminus\{0\}}\abs v^{-s}\) for \(s>2\). For
+\(2<n<m\) put
+\[
+  V(r)=\frac{n\,r^{-m}-m\,r^{-n}}{m-n},\qquad
+  a=\Bigl(\frac{Z(m)}{Z(n)}\Bigr)^{1/(m-n)},\qquad
+  e=\frac12\sum_{v\in aA_2\setminus\{0\}}V(\abs v).
+\]
+The potential has its minimum \(-1\) at \(r=1\), the number \(a\) is the
+spacing that minimises the energy per particle of triangular lattices, and
+\(e=-\tfrac12a^{-n}Z(n)<0\) is that energy. For \((m,n)=(12,6)\) one has
+\(V(r)=r^{-12}-2r^{-6}\), \(a=0.990193636\ldots\) and
+\(e=-3.382123478611\ldots\). We write \(L=aA_2\) and
+\[
+  \delta(X)=E(X)-e\,\#X
+\]
+for the \emph{energy excess} of a finite set \(X\).
+
+\begin{definition}\label{def:regular}
+Let \(Y\subset\R^2\), \(x\in Y\), \(R>0\) and \(\eps>0\). The point \(x\) is
+\emph{\((R,\eps)\)-regular} in \(Y\) if there are a rotation \(Q\) and a map
+\(\pi\) from \(\{v\in L:\abs v\le R+a\}\) to \(Y\) such that
+\(\abs{\pi(v)-x-Qv}\le\min(\eps,a/4)\) for all such \(v\), and every point of
+\(Y\) within distance \(R\) of \(x\) is in the image of \(\pi\). Otherwise it
+is \emph{\((R,\eps)\)-defective}.
+\end{definition}
+
+If no lattice vector has length in \([R-\eps,R+\eps]\), then for a regular
+point \(\pi\) restricts to a one-to-one correspondence between
+\(L\cap\bar B_R\) and \((Y-x)\cap\bar B_R\) with errors at most \(\eps\).
+Without this proviso such a correspondence cannot be required: on the shell
+radii arbitrarily small dilations of \(L\) destroy it.
+
+\subsection{Zero temperature}
+
+\begin{theorem}[sharp minorants]\label{thm:minorant}
+For all real \(2<n<m\) there is a radial function
+\(h\in C(\R^2)\cap L^1(\R^2)\) with \(\hat h\in L^1\) such that
+\(h(x)\le V(\abs x)\) for \(x\ne0\), \(\hat h\ge0\), \(h(0)=-2e\),
+\(\hat h(0)=0\) and \(\abs{h(x)}\le C(1+\abs x)^{-n}\). Moreover
+\(h(x)=V(\abs x)\) only if \(\abs x^2/a^2\) is an integer, and \(\hat h(k)=0\)
+only if \(\abs k^2/k_1^2\) is an integer, where \(k_1=4\pi/(\sqrt3\,a)\).
+\end{theorem}
+
+\begin{theorem}[ground states]\label{thm:ground}
+Let \(2<n<m\).
+\begin{enumerate}
+\item[(a)] \(E(X)>e\,\#X\) for every finite set \(X\ne\emptyset\), and
+\(\min_{\#X=N}E(X)/N\to e\) as \(N\to\infty\).
+\item[(b)] Every periodic configuration has energy per particle at least
+\(e\), with equality only for isometric copies of \(L\).
+\item[(c)] For a stationary simple point process \(\mathsf X\) in \(\R^2\) of
+finite positive intensity, the energy per particle
+\(\liminf_{M\to\infty}\E E(\mathsf X\cap B_M)/\E\#(\mathsf X\cap B_M)\), \(B_M\)
+the disc of radius \(M\), is at least \(e\), with equality only if almost
+surely \(\mathsf X\) is empty or a rotated and translated copy of \(L\), the
+translation being uniformly distributed given the rotation.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[local crystallization]\label{thm:local}
+Let \(2<n<m\). For all \(R>0\) and \(0<\eps\le a/4\) there is
+\(C(R,\eps)\) such that every finite set \(X\) contains at most
+\(C(R,\eps)\,\delta(X)\) points which are \((R,\eps)\)-defective in \(X\), and
+\(C(R,\eps)=O(R^6\eps^{-2})\) for \(R\ge a\). For \((m,n)=(12,6)\) one may take
+\[
+  C(R,\eps)=\bigl(1+(1+2.1\,\nu)^2\bigr)\bigl(4.01\times10^7+3\tau^{-2}\bigr),
+\]
+where \(\nu=\lceil 2(R+a)/(\sqrt3a)\rceil\) and
+\(\tau=\min\{1/50,\ \eps/(11a\nu^2)\}\).
+\end{theorem}
+
+\begin{theorem}[surface energy]\label{thm:surface}
+Let \(2<n<m\), \(N\ge2\) and
+\[
+  \Sigma_n(N)=\begin{cases}N^{2-n/2}&(n<3),\\ \sqrt N\log N&(n=3),\\
+  \sqrt N&(n>3).\end{cases}
+\]
+There are constants \(0<c<C\) depending on \(m,n\) such that
+\(\delta(X)\ge c\,\Sigma_n(N)\) for every set of \(N\) points, and
+\(\min_{\#X=N}\delta(X)\le C\,\Sigma_n(N)\). For \((12,6)\),
+\(\delta(X)\ge 7.8\times10^{-9}\sqrt N\).
+\end{theorem}
+
+The constants are far from optimal: for disc-shaped pieces of \(L\) with a few
+hundred points, \(\delta/\sqrt N\) is about \(5\) when \((m,n)=(12,6)\).
+
+\subsection{Positive temperature}
+
+Here \((m,n)=(12,6)\), \(T=1/\beta\), \(\rho_0=2/(\sqrt3a^2)\) is the density of
+\(L\), and \(C(R,\eps)\) is as in Theorem~\ref{thm:local}. For \(t\in[1,2]\)
+let \(\ell=a\,t^{-1/6}\), let \(\rho_\ell=\rho_0t^{1/3}\) be the density of
+\(\ell A_2\), and put
+\[
+  \mu_t=\abs e(7t^2-8t),\qquad p_t=6\abs e\rho_\ell(t^2-t).
+\]
+A point is regular \emph{at spacing \(\ell\)} if it is regular after the
+configuration has been multiplied by \(a/\ell\).
+
+We consider three canonical ensembles of \(N\) particles. In the
+\emph{frozen boundary} ensemble, \(S\subset\ell A_2\) has \(N\) points,
+particles are fixed at all sites of \(\ell A_2\setminus S\), and the \(N\)
+mobile particles move in a set \(\Lambda\) which contains the discs of radius
+\(\ell/100\) about the points of \(S\) and is contained in the union of their
+Voronoi cells. In the \emph{hard wall} ensemble, \(\Lambda\) is a compact
+convex set of area \(N/\rho\), \(\rho\le\rho_0\), with perimeter at most
+\(k\sqrt N\). In the \emph{periodic} ensemble the particles live on the torus
+\(\R^2/\Gamma\), where \(\Gamma\subset L\) is a sublattice of index \(N\). In
+each case the density of the particle positions is proportional to
+\(e^{-\beta E}\), \(E\) being the energy including frozen or periodic
+interactions.
+
+\begin{theorem}[canonical ensembles]\label{thm:canonical}
+Let \(\beta\ge4\times10^{10}\), \(R>0\) and \(0<\eps\le a/4\).
+\begin{enumerate}
+\item[(a)] Frozen boundary: the expected proportion of mobile particles that
+are \((R,\eps)\)-defective at spacing \(\ell\) is at most \(76\,C(R,\eps)\,T\).
+\item[(b)] Hard walls: the expected proportion of \((R,\eps)\)-defective
+particles is at most \(C(R,\eps)\bigl(c_BT+2(180k+70)N^{-1/2}\bigr)\), with an
+explicit \(c_B\) depending on \(\rho\) and \(k\).
+\item[(c)] Periodic boundary conditions: each particle is \((R,\eps)\)-defective
+with probability at most \(C(R,\eps)\bigl(64+(3\log\beta+1)/N\bigr)T\).
+\end{enumerate}
+\end{theorem}
+
+In (b) the term of order \(N^{-1/2}\) cannot be removed: every configuration
+of \(N\) points has at least \(\sqrt{N/10}\) points that are
+\((R,\eps)\)-defective when \(R\ge1.3a\) and \(\eps\le a/201\).
+
+\begin{theorem}[infinite-volume Gibbs states]\label{thm:gibbs}
+Let \(\beta\ge10^{12}\), and let \(\mathsf P\) be a tempered Gibbs state for
+\(V(r)=r^{-12}-2r^{-6}\) at inverse temperature \(\beta\) and chemical
+potential \(\mu\).
+\begin{enumerate}
+\item[(a)] If \(\mu<e\), the density of \(\mathsf P\) is at most
+\(e^{-\beta(e-\mu)/2}\).
+\item[(b)] If \(\mu=\mu_t\) with \(t\in[1,2]\), that is \(e\le\mu\le12\abs e\),
+then the density of particles which are \((R,\eps)\)-defective at spacing
+\(\ell\) is at most \(2C(R,\eps)\,T(\rho_\ell\log\beta+52)\) per unit area.
+\item[(c)] If moreover \(\mu\ge e+40T\log\beta\), then the density of
+\(\mathsf P\) is at least \(\rho_0/2\), and a typical particle (in the sense of
+the Palm distribution) is \((R,\eps)\)-defective at spacing \(\ell\) with
+probability at most \(430\,C(R,\eps)\,T\).
+\end{enumerate}
+\end{theorem}
+
+The interval \(e<\mu<e+O(T\log\beta)\), where one expects the transition from
+gas to solid, is not resolved: there only the bound (b) per unit area is
+available. Theorem~\ref{thm:gibbs} concerns local order. It does not
+contradict the absence of translational long-range order in two
+dimensions~\cite{Mermin,FP81,FP86,Richthammer}: every Gibbs state here is
+translation invariant.
+
+\subsection{Relation to earlier and concurrent work}\label{sec:related}
+
+Crystallization in two dimensions was proved for sticky discs by Heitmann and
+Radin~\cite{HeitmannRadin}, building on Harborth~\cite{Harborth}, for soft
+discs by Radin~\cite{Radin81}, and by Theil~\cite{Theil} for a class of
+long-range potentials close to sticky discs, which does not contain the
+\((12,6)\) potential; see also~\cite{ELi} for three-body interactions and
+\cite{AFS} for the Wulff shape of short-range ground states. Among lattices,
+the optimality of the triangular lattice for Lennard-Jones type energies is
+studied in~\cite{Montgomery,BeterminZhang,Betermin}, and Gardner and
+Radin~\cite{GardnerRadin} treated the one-dimensional infinite-volume ground
+state.
+
+The linear programming method goes back to Cohn and Elkies~\cite{CohnElkies}
+for sphere packing and to Cohn and Kumar~\cite{CohnKumar} for energies. Sharp
+auxiliary functions built by interpolating a function and its transform were
+found by Viazovska~\cite{Viazovska} and by Cohn, Kumar, Miller, Radchenko and
+Viazovska~\cite{CKMRV}; see also~\cite{PetracheSerfaty} for consequences for
+Riesz energies. In the plane, sharp functions were recently constructed for
+circle packing~\cite{OAIpacking} and for completely monotone
+potentials~\cite{OAIuniversal,OAIatomic}; uniqueness among periodic
+configurations in the latter setting is in~\cite{FaulhuberPetersen}. Our
+interpolation framework, including the node set and the family of cardinal
+functions, is the one of~\cite{OAIpacking,OAIuniversal}. The potential \(V\) is
+not completely monotone in \(r^2\), and no theorem of those papers is used.
+
+For the \((12,6)\) potential, Colbrook~\cite{Colbrook} proved in October 2026
+that \(E(X)\ge e\,\#X\) for every finite \(X\), by integrating the Gaussian
+family of~\cite{OAIatomic} against the signed Laplace density of \(V\). Several
+preprints of December 2026 go further in this case. Hu~\cite{Hu} states
+uniqueness among periodic configurations and \(o(N)\) statements on local
+order for sequences of asymptotically minimal energy, with a Lean
+verification. Among the open problems listed there are other
+exponents, positive temperature, and the characterisation of the stationary
+point processes of minimal energy; compare Theorems~\ref{thm:ground}(c),
+\ref{thm:canonical} and~\ref{thm:gibbs}. Qiu, Li, Li and Chen~\cite{QLLC} give a computer-assisted
+proof that free ground states select one orientation and approach a Wulff shape; they also report work of
+C.~Yue containing a quantitative bound on the number of exceptional particles
+and estimates of surface order. These works are not yet peer reviewed. Our
+construction is different: we apply an Ewald splitting to \(V\) and solve the
+interpolation problem for \(V\) itself, which also gives the whole family
+\(2<n<m\). We are not aware of earlier or concurrent proofs of the statements
+for general exponents, or of the positive-temperature results.
+
+For positive temperature, rigorous results on two-dimensional order concern
+models with a reference lattice or with restrictions on the
+defects~\cite{MerklRolles,HMR,Aumann,GiulianiTheil}.
+
+\subsection{Method}
+
+Theorem~\ref{thm:minorant} is proved by writing \(V\) as a smooth long-range
+part plus a short-range part (an Ewald splitting), so that the remaining
+interpolation problem has exponentially decaying data on both sides of the
+Fourier transform. The interpolation operator does not depend on the
+potential; it is inverted by computing a finite block and estimating the rest.
+For \((12,6)\) the sign conditions are checked directly. For general exponents
+we show that the interpolating function is monotone in the exponent in a
+suitable normalisation, which reduces a two-parameter family to one parameter,
+and we treat the limit of large exponents separately.
+
+The identity \(2\delta(X)=\sum_x\varphi(x)+\Psi\) of
+Section~\ref{sec:setup} splits the excess into a term measuring the distances
+at which \(h<V\) and a nonnegative Fourier term \(\Psi\). A large sieve
+inequality turns \(\Psi\) into square summability of the field
+\(G(z)=\sum_{y\in X}h(z-y)\) at separated points \(z\), and this gives the
+linear dependence on \(\delta\) in Theorem~\ref{thm:local}. At positive
+temperature the local estimates are combined with a bound for the volume of
+low-energy regions of configuration space, in which two nearly unit bonds
+determine each particle, and with convexity of the free energy.
+
+\subsection{What the statements rest on}\label{sec:basis}
+
+All theorems have written proofs in this paper. Those proofs use numerical
+inequalities that are verified with interval arithmetic (the ball arithmetic
+of Arb~\cite{Arb}) by the programs in \code{anc/verification/}. Part of the
+\((12,6)\) theory is in addition formalised in Lean~4~\cite{Lean} with
+Mathlib~\cite{Mathlib}; there the numerical inequalities are checked by
+compiled code through \code{native\_decide}. Table~\ref{tab:basis} records
+this; Section~\ref{sec:computations} gives the details.
+
+\begin{table}[htbp]\small\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+Statement & Proof & Interval programs & Lean \\
+\midrule
+Theorem~\ref{thm:minorant}, \((12,6)\) & \S\S\ref{sec:construction}, \ref{sec:lj} & \code{verify\_pair} & yes, as a lemma \\
+Theorem~\ref{thm:minorant}, general & \S\ref{sec:family} & \code{verify\_exponents},
+ & no \\
+ & & \code{verify\_large\_exponents} & \\
+Theorem~\ref{thm:ground}(a),(b), \((12,6)\) & \S\ref{sec:ground} & via Theorem~\ref{thm:minorant} & yes \\
+Theorem~\ref{thm:ground}(c) & \S\ref{sec:local} & via Theorem~\ref{thm:minorant} & no \\
+Theorem~\ref{thm:local}, \((12,6)\), some \(C(R,\eps)\) & \S\ref{sec:local} & via Theorem~\ref{thm:minorant} & yes \\
+Theorem~\ref{thm:local}, explicit \(C(R,\eps)\) & \S\ref{sec:local} & \code{verify\_local\_constants} & no \\
+Theorem~\ref{thm:surface}, \((12,6)\), order \(\sqrt N\) & \S\ref{sec:surface} & via Theorem~\ref{thm:minorant} & yes \\
+Theorem~\ref{thm:surface}, \(n\le3\) & \S\ref{sec:surface} & via Theorem~\ref{thm:minorant} & no \\
+Theorem~\ref{thm:canonical}(a) & \S\ref{sec:canonical} & \code{verify\_temperature\_constants} & no \\
+Theorem~\ref{thm:canonical}(b),(c) & \S\ref{sec:canonical} & \code{verify\_temperature\_constants} & qualitative \\
+Theorem~\ref{thm:gibbs} & \S\ref{sec:gibbs} & \code{verify\_temperature\_constants} & no \\
+Sticky disc certificate (Prop.~\ref{prop:sticky}) & \S\ref{sec:family} & \code{verify\_large\_exponents} & no \\
+\bottomrule
+\end{tabular}
+\caption{Basis of the main statements. ``Qualitative'' means that Lean proves
+a version with unspecified constants and, for hard walls, a different
+hypothesis on the container.}\label{tab:basis}
+\end{table}
+
+\section{Setup and the linear programming bound}\label{sec:setup}
+
+\subsection{Lattices and constants}
+
+Throughout, \(2<n<m\), and \(V,a,e,L\) are as in the introduction. We put
+\(P=m/2\), \(Q=n/2\). A direct computation gives
+\[
+  Z(s)=6\,\zeta(s/2)\,L(s/2,\chi_{-3}).
+\]
+The energy per particle of \(a'A_2\) is
+\((n a'^{-m}Z(m)-m a'^{-n}Z(n))/(2(m-n))\); it is smallest exactly at
+\(a'=a\), where \(a^{-m}Z(m)=a^{-n}Z(n)\), and therefore
+\(e=-\frac12a^{-n}Z(n)\).
+
+The squared lengths of the vectors of \(A_2\) are the integers
+\(j^2+jk+k^2\). They are never \(2\bmod 3\) or \(2\bmod 4\), so they lie in
+\(\{0\}\cup\cN\), where
+\[
+  \cN=\{\,n'\ge1:\ n'\bmod 12\in\cR\,\},\qquad\cR=\{0,1,3,4,7,9\}.
+\]
+We write \(\cN_0=\cN\cup\{0\}\). We use
+\(\hat f(k)=\int_{\R^2}f(x)e^{-ik\cdot x}\,dx\). The dual lattice
+\(L^*=\{k:\ k\cdot v\in2\pi\Z \text{ for all }v\in L\}\) is a triangular
+lattice with shortest length \(k_1=4\pi/(\sqrt3a)\). Hence
+\(\abs v^2/a^2\in\cN_0\) for \(v\in L\) and \(\abs k^2/k_1^2\in\cN_0\) for
+\(k\in L^*\).
+
+\subsection{Sharp minorants}\label{sec:properties}
+
+A function \(h\) as in Theorem~\ref{thm:minorant} will be called a
+\emph{sharp minorant}; the functions constructed below have in addition a
+Fourier transform that decays exponentially, and
+\[
+  \hat h=0 \text{ on }L^*,\qquad h=V \text{ only at } \abs x^2/a^2\in\cN,
+  \qquad \hat h(k)=0 \text{ only at } \abs k^2/k_1^2\in\cN_0 .
+\]
+We write \(w(x)=V(\abs x)-h(x)\ge0\). Since \(\hat h\) vanishes on \(L^*\),
+Poisson summation gives
+\begin{equation}\label{eq:poisson0}
+  \sum_{v\in L}h(z-v)=0\qquad(z\in\R^2).
+\end{equation}
+
+\subsection{Three types of configurations and the excess identity}
+
+We treat together three situations, in each of which \(X\) is a finite set
+of points that may move:
+\begin{enumerate}
+\item[(F)] \emph{free}: \(Y=X\);
+\item[(B)] \emph{frozen boundary}: \(S\subset L\) is finite,
+\(Y=X\cup(L\setminus S)\), and \(X\) is disjoint from \(L\setminus S\);
+\item[(P)] \emph{periodic}: \(\Gamma\subset L\) is a sublattice,
+\(Y=X+\Gamma\), and \(X\) contains one point from each class.
+\end{enumerate}
+The excess is, respectively,
+\[
+  \delta=E(X)-e\#X,\quad
+  \delta=H(X)-H(S)-e(\#X-\#S),\quad
+  \delta=\tfrac12\sum_{x\in X}\sum_{y\in Y\setminus x}V(\abs{x-y})-e\#X ,
+\]
+where \(H(X)\) denotes the energy of the mobile points \(X\) including their
+interaction with the frozen points \(L\setminus S\). All series converge
+absolutely since \(n>2\). For \(y\in Y\) and \(z\in\R^2\) put
+\[
+  \varphi(y)=\sum_{y'\in Y\setminus y}w(y-y'),\qquad
+  G(z)=\sum_{y\in Y}h(z-y).
+\]
+Let \(Y^\circ=Y\) in cases (F), (B) and \(Y^\circ=X\) in case (P).
+
+\begin{lemma}\label{lem:identity}
+In all three cases there is a number \(\Psi\ge0\) such that
+\begin{equation}\label{eq:identity}
+  2\delta=\sum_{y\in Y^\circ}\varphi(y)+\Psi ,
+\end{equation}
+and for \(z\in Y\)
+\begin{equation}\label{eq:pointwise}
+  G(z)=-2e-\varphi(z)+\sum_{y\in Y\setminus z}V(\abs{z-y}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+\eqref{eq:pointwise} is \(G(z)=h(0)+\sum_{y\ne z}(V-w)\) with \(h(0)=-2e\).
+In case (F) put \(\Psi=\sum_{x\in X}G(x)\). Fourier inversion gives
+\[
+  \Psi=\frac1{(2\pi)^2}\int\hat h(k)\,\abs{S(k)}^2\,dk\ge0,\qquad
+  S(k)=\sum_{x\in X}e^{ik\cdot x},
+\]
+and \(\sum\varphi=2E(X)-\sum_{x\ne y}h(x-y)=2E(X)-\Psi+\#X\,h(0)
+=2\delta-\Psi\). In case (P) put \(\Psi=\sum_{x\in X}G(x)\); Poisson
+summation gives \(\Psi=\abs{\R^2/\Gamma}^{-1}\sum_{k\in\Gamma^*}\hat h(k)
+\abs{S(k)}^2\ge0\), and the same computation applies. In case (B) let
+\(\mu=\delta_X-\delta_S\), where \(\delta_X\) is the counting measure of
+\(X\). By \eqref{eq:poisson0}, \(G(z)=\int h(z-u)\,d\mu(u)\). Put
+\(\Psi=\iint h(u-v)\,d\mu(u)\,d\mu(v)=(2\pi)^{-2}\int\hat h\,
+\abs{\hat\mu}^2\ge0\). Split \(V=h+w\) in \(H(X)-H(S)\). The
+\(w\)-part of \(H(S)\) vanishes, and that of \(H(X)\) is the sum of \(w\)
+over all unordered pairs of \(Y\), because pairs of frozen points contribute
+nothing; this is \(\frac12\sum_{Y}\varphi\). For the \(h\)-part,
+\eqref{eq:poisson0} gives \(\sum_{y\in L\setminus S}h(x-y)=-\sum_{s\in
+S}h(x-s)\), so that
+\[
+  H_h(X)=\tfrac12\sum_{x,x'\in X}h(x-x')-\tfrac12 h(0)\,\#X
+  -\sum_{x\in X,\,s\in S}h(x-s),
+\]
+and \(H_h(X)-H_h(S)=\frac12\Psi+e(\#X-\#S)\).
+\end{proof}
+
+In particular \(\delta\ge0\). In case (F) one has \(\delta>0\) if
+\(X\ne\emptyset\), because \(\abs{S(k)}^2\to(\#X)^2\) as \(k\to0\) and
+\(\hat h(k)>0\) for \(0<\abs k<k_1\).
+
+\section{The interpolation construction}\label{sec:construction}
+
+\subsection{Splitting the potential}
+
+Let \(A=n a^{-m}/(m-n)\), \(B_*=m a^{-n}/(m-n)\) and
+\(W(\tau)=A\tau^{P-1}/\Gamma(P)-B_*\tau^{Q-1}/\Gamma(Q)\). Then
+\(V(a\sqrt s)=\int_0^\infty W(\tau)e^{-\tau s}\,d\tau\). Put
+\[
+  \kappa=\frac{2\pi}{\sqrt3},\qquad
+  V_L(s)=\int_0^{\kappa}W(\tau)e^{-\tau s}\,d\tau,\qquad
+  V_S(s)=V(a\sqrt s)-V_L(s).
+\]
+Thus \(V_S(s)=As^{-P}\varpi(P,\kappa s)-B_*s^{-Q}\varpi(Q,\kappa s)\), where
+\(\varpi(p,x)=\Gamma(p,x)/\Gamma(p)\), and \(V_L\) is bounded and
+\(O(s^{-Q})\). Let \(b=\sqrt3/2\). We call a pair \((F,G)\) of functions on
+\([0,\infty)\) a \emph{Fourier pair} if \(\xi\mapsto G(b\abs\xi^2)\) is the
+transform \(\int F(b\abs x^2)e^{-2\pi ix\cdot\xi}dx\) of
+\(x\mapsto F(b\abs x^2)\). From the transform of a Gaussian,
+\((V_L,\hat V_L)\) is a Fourier pair with
+\[
+  \hat V_L(y)=\int_0^\kappa W(\tau)\,\frac\kappa\tau\,e^{-\kappa^2y/\tau}\,d\tau.
+\]
+We look for \(h\) in the form
+\begin{equation}\label{eq:ansatz}
+  h(x)=V_L(s)+e^{-\pi\theta s}H_1(s),\qquad
+  \hat h(k)=a^2b\,\bigl[\hat V_L(y)+e^{-\pi\theta y}H_2(y)\bigr],
+\end{equation}
+where \(\theta=2/5\), \(s=\abs x^2/a^2\), \(y=\abs k^2/k_1^2\), and
+\((e^{-\pi\theta s}H_1,\,e^{-\pi\theta y}H_2)\) is a Fourier pair. With
+\(X=a\sqrt b\,x\) one has \(s=b\abs x^2\), and the second formula in
+\eqref{eq:ansatz} is the transform of the first. Set
+\[
+  T_1(s)=e^{\pi\theta s}V_S(s),\quad T_2(y)=-e^{\pi\theta y}\hat V_L(y),
+  \quad F_1=T_1-H_1,\quad F_2=H_2-T_2 .
+\]
+Then \(h\le V\) means \(F_1\ge0\), and \(\hat h\ge0\) means \(F_2\ge0\). The
+point of the splitting is that \(T_1\) and \(T_2\) both decay exponentially,
+at the rate \(\kappa-\pi\theta=2.37\ldots\). Interpolation asks for
+\begin{equation}\label{eq:interp}
+  H_i(n)=T_i(n),\qquad H_i'(n)=T_i'(n)\qquad(n\in\cN,\ i=1,2),
+\end{equation}
+that is, for double zeros of \(F_i\) on \(\cN\).
+
+\subsection{Cardinal functions}
+
+Let
+\[
+  \Pi(s)=\prod_{r\in\cR}\Bigl(2\sin\frac{\pi(s-r)}{12}\Bigr)^2
+  =\sum_{l=-6}^{6}p_l\,e^{\pi ils/6},\qquad p_{-l}=\overline{p_l},
+\]
+with \((p_0,\dots,p_6)=(5,\,-1+i\sqrt3,\,1+i\sqrt3,\,-2,\,-\tfrac12+\tfrac{i\sqrt3}2,
+\,-1-i\sqrt3,\,1)\). The function \(\Pi\ge0\) has period \(12\), and its
+zeros are the points of \(\mathcal Z=12\Z+\cR\), all double. At
+\(n\in\mathcal Z\),
+\[
+  \Pi(n+u)=\omega_nu^2\bigl(1+\gamma_nu+O(u^2)\bigr),
+\]
+where \(\omega_n,\gamma_n\) depend only on \(n\bmod12\), \(\omega_n>7/4\) and
+\(\abs{\gamma_n}<53/25\). A \emph{list}
+\(\mathfrak a=(C;(c_n,d_n)_{n\in\cN_0})\) consists of real numbers with
+\(\norm{\mathfrak a}:=\sum_{n\in\cN_0}(\abs{c_n}+\abs{d_n})<\infty\). Put
+\[
+  p_{\mathfrak a}(s)=\Pi(s)\Bigl[C+\sum_{n\in\cN_0}
+  \Bigl(\frac{c_n}{(s-n)^2}+\frac{d_n}{s-n}\Bigr)\Bigr],\qquad
+  \mathrm{var}(\mathfrak a)=25\abs C+36\norm{\mathfrak a}.
+\]
+
+\begin{lemma}\label{lem:cardinal}
+\(p_{\mathfrak a}\) extends to an entire function which is real on \(\R\),
+with \(p_{\mathfrak a}(n)=\omega_nc_n\) and
+\(p'_{\mathfrak a}(n)=\omega_n(d_n+\gamma_nc_n)\) for \(n\in\cN_0\). There is
+a complex measure \(\nu_{\mathfrak a}\) on \([0,1]\), depending linearly on
+\(\mathfrak a\), of total variation at most \(\mathrm{var}(\mathfrak a)\), such
+that \(p_{\mathfrak a}(s)=\mathrm{Re}\int_0^1e^{\pi its}\,d\nu_{\mathfrak a}(t)\)
+for real \(s\). With \(t_j=j/6\), it has atoms \(p_0C\) at \(0\) and \(2p_jC\) at
+\(t_j\) (\(j\ge1\)), and on \((t_{j-1},t_j)\) the density
+\[
+  2\pi\sum_{n\in\cN_0}e^{-\pi itn}\sum_{l=j}^6
+  \bigl(-\pi c_n(t_l-t)+id_n\bigr)p_l\,e^{\pi it_ln}.
+\]
+\end{lemma}
+\begin{proof}
+Let \(n\in\cN_0\) and \(u=s-n\). Since \(\Pi(n)=\Pi'(n)=0\), we have
+\(\sum_lp_le^{\pi it_ln}=\sum_lp_lt_le^{\pi it_ln}=0\), the sums being
+over \(\abs l\le6\), \(t_l=l/6\). Hence, by Taylor's formula with integral remainder,
+\[
+  \frac{\Pi(s)}{u^2}=-\pi^2\sum_lp_le^{\pi it_ln}\int_0^{t_l}(t_l-t)e^{\pi itu}\,dt,
+  \qquad
+  \frac{\Pi(s)}{u}=i\pi\sum_lp_le^{\pi it_ln}\int_0^{t_l}e^{\pi itu}\,dt.
+\]
+The terms \(\pm l\) are complex conjugates for real \(s\), which folds the
+integrals to \([0,1]\) and gives the stated density and atoms. A unit
+coefficient \(c_n\) has variation at most
+\(\pi^2\sum_{l=1}^6t_l^2\abs{p_l}=65\pi^2/18<36\), a unit coefficient \(d_n\)
+at most \(2\pi\sum t_l\abs{p_l}=32\pi/3<36\), and the constant has variation
+\(\abs{p_0}+2\sum_{l\ge1}\abs{p_l}=25\). These bounds do not depend on \(n\),
+so the series converges in total variation and defines an entire function.
+The values at the nodes are computed for finitely supported lists, where the
+other terms vanish to second order, and pass to the limit.
+\end{proof}
+
+\subsection{Fourier pairs}
+
+Let \(\beta_*=4/3\) and, for \(t\in[-1,1]\),
+\[
+  z(t)=-\frac{\beta_*}{t+i\theta}-i\theta,\qquad
+  \lambda(t)=\frac{i}{b\,(t+i\theta)},\qquad
+  Kp_{\mathfrak a}(s)=\mathrm{Re}\int_0^1\lambda(t)\,e^{\pi iz(t)s}\,d\nu_{\mathfrak a}(t).
+\]
+
+\begin{lemma}\label{lem:pair}
+\((e^{-\pi\theta s}p_{\mathfrak a},\,e^{-\pi\theta s}Kp_{\mathfrak a})\) is a
+Fourier pair of Schwartz functions. Hence for any lists
+\(\mathfrak a_1,\mathfrak a_2\) the functions
+\(H_1=p_{\mathfrak a_1}+Kp_{\mathfrak a_2}\) and
+\(H_2=p_{\mathfrak a_2}+Kp_{\mathfrak a_1}\) are admissible in
+\eqref{eq:ansatz}.
+\end{lemma}
+\begin{proof}
+For \(\mathrm{Re}\,\gamma>0\) the transform of \(e^{-\pi\gamma\abs x^2}\) is
+\(\gamma^{-1}e^{-\pi\abs\xi^2/\gamma}\). Take \(\gamma=b(\theta-it)\). Then
+\(\gamma^{-1}=\lambda(t)\), and with \(s=b\abs\xi^2\),
+\(-\pi\abs\xi^2/\gamma=-\pi\theta s+\pi iz(t)s\). Represent
+\(p_{\mathfrak a}(s)=\int_{-1}^1e^{\pi its}d\mu(t)\) with the symmetrised
+measure \(\mu\) on \([-1,1]\) and integrate; the symmetries
+\(\lambda(-t)=\overline{\lambda(t)}\), \(z(-t)=-\overline{z(t)}\) give
+\(Kp_{\mathfrak a}\). Both functions are radial, so the transform of the
+second is the first.
+\end{proof}
+
+On \([0,1]\) the quantities \(\abs{\lambda(t)}\), \(\abs{z(t)}\) and
+\(q_{\theta}(t)=\pi\,\mathrm{Im}\,z(t)
+=\pi\theta\bigl(\beta_*/(t^2+\theta^2)-1\bigr)\) decrease, and
+\(\abs{\lambda(0)},\abs{z(0)}<3\), \(q_\theta(1)>0.187\),
+\(q_\theta(5/6)>0.70\), \(\abs{\lambda(5/6)}<1.25\), \(\abs{z(5/6)}<1.32\),
+\(q_\theta(t)\ge q_\theta(1)+2.48(1-t)\) on \([5/6,1]\). Consequently, for
+\(s\ge0\), \(j\ge0\),
+\begin{gather}
+  \abs{p^{(j)}_{\mathfrak a}(s)}\le\pi^j\,\mathrm{var}(\mathfrak a),\qquad
+  \abs{(Kp_{\mathfrak a})^{(j)}(s)}\le3(3\pi)^je^{-0.187s}\,\mathrm{var}(\mathfrak a),
+  \label{eq:derivative1}\\
+  \abs{(Kp_{\mathfrak a})^{(j)}(s)}\le3(3\pi)^j(36w+25c)e^{-0.70s}
+  +1.25\,(1.32\pi)^j\Bigl(\frac{2.54w}{s}+2c\Bigr)e^{-0.187s}
+  \label{eq:derivative2}
+\end{gather}
+whenever \(w\ge\norm{\mathfrak a}\), \(c\ge\abs C\) (with \(s>0\) in the
+second bound). For the last estimate one splits \(\nu_{\mathfrak a}\) at
+\(5/6\): on \((5/6,1]\) only the term \(l=6\) occurs in the density, which is
+therefore at most \(2\pi w\), and the only atom is \(2p_6C\) at \(t=1\).
+
+\subsection{The interpolation system}
+
+Fix the data \(f_i=(c_{i0},d_{i0},C_i)\) of the two lists and let
+\(\cX=\ell^1(\cN;\R^2)\) be the space of the remaining coefficients, so that
+\(\mathfrak a_i=(f_i,x_i)\) with \(x_i\in\cX\). Define the jet of a function
+on the nodes by
+\((Ju)_n=\bigl(u(n)/\omega_n,\;(u'(n)-\gamma_nu(n))/\omega_n\bigr)\),
+\(n\in\cN\). Then \(Jp_{(f,x)}=x\) by Lemma~\ref{lem:cardinal}. Let
+\(\mathsf Sx=-JKp_{(0,x)}\) and \(\mathsf S_0f=-JKp_{(f,0)}\). The conditions
+\eqref{eq:interp} are equivalent to
+\begin{equation}\label{eq:system}
+  \cL(x_1,x_2):=(x_1-\mathsf Sx_2,\;x_2-\mathsf Sx_1)
+  =(JT_1+\mathsf S_0f_2,\;JT_2+\mathsf S_0f_1).
+\end{equation}
+The operator \(\cL\) depends neither on the potential nor on the data
+\(f_i\).
+
+\begin{lemma}\label{lem:opbounds}
+\(\norm{\mathsf S}<4000\), and if \(\norm{\mathfrak a}\le w\),
+\(\abs C\le c\) then \(\sum_{n\in\cN,\,n\ge r}\abs{(JKp_{\mathfrak a})_n}
+\le\Upsilon_r(w,c)\), where
+\[
+  \Upsilon_r(w,c)=800(w+c)\frac{e^{-0.70r}}{1-e^{-0.70}}
+  +5.3\Bigl(\frac{2.54w}{r}+2c\Bigr)\frac{e^{-0.187r}}{1-e^{-0.187}}.
+\]
+\end{lemma}
+\begin{proof}
+A measure of unit variation contributes to the two jet coordinates at \(n\)
+at most
+\(\abs{\lambda(t)}e^{-q_\theta(t)n}(1+\abs{\gamma_n}+\pi\abs{z(t)})/\omega_n\).
+The factor in front of the exponential is less than \(22\) on \([0,1]\) and
+less than \(5.3\) on \([5/6,1]\). A unit coefficient has variation at most
+\(36\), and \(36\cdot22\sum_{n\ge1}e^{-0.187n}<4000\). For the tail split at
+\(5/6\) as for \eqref{eq:derivative2}: the part on \([0,5/6]\) contributes at
+most \(22(36w+25c)e^{-0.70n}\le800(w+c)e^{-0.70n}\), and the part on
+\((5/6,1]\) at most
+\(5.3\bigl[2\pi w\int_{5/6}^1e^{-q_\theta(t)n}dt+2ce^{-q_\theta(1)n}\bigr]
+\le5.3(2.54w/n+2c)e^{-0.187n}\). Sum over \(n\ge r\).
+\end{proof}
+
+\begin{proposition}\label{prop:invert}
+Let \(M=168\), \(\cN_{\le M}=\cN\cap[1,M]\) (84 nodes), and let \(D\) be the
+block of \(\mathsf S\) with both indices in \(\cN_{\le M}\). Then
+\(I\mp D\) are invertible with
+\(N_*:=\norm{(I-D)^{-1}}+\norm{(I+D)^{-1}}\le33.95\) in the \(\ell^1\) operator
+norm. Consequently \(\cL\) is an invertible bounded operator on
+\(\cX\times\cX\). More precisely, let \(x=\cL^{-1}r\), let \(r_F\), \(r_T\) be
+the parts of \(r\) with \(n\le M\) and \(n>M\), and
+\(\delta_*=\Upsilon_{M+1}(1,0)\le8.8\times10^{-15}\). Then
+\(\norm x\le u_F+u_T\) with
+\[
+  u_T=\frac{\norm{r_T}+\delta_*N_*\norm{r_F}}{1-\delta_*-4000\,\delta_*N_*},\qquad
+  u_F=N_*\bigl(\norm{r_F}+4000\,u_T\bigr).
+\]
+\end{proposition}
+\begin{proof}
+The bound on \(N_*\) is computed: the entries of \(D\) are enclosed by
+quadrature and \((I\mp D)^{-1}\) are computed in ball arithmetic, which
+proves their existence. On nodes \(\le M\) the operator \(\cL\) has the block
+\(\cL_{FF}(x_1,x_2)=(x_1-Dx_2,x_2-Dx_1)\), which is diagonalised by
+\(x_1\pm x_2\), so \(\norm{\cL_{FF}^{-1}}\le N_*\). The blocks of
+\(\mathsf S\) with row index \(>M\) have norm at most \(\delta_*\) by
+Lemma~\ref{lem:opbounds}, and the block from \(n>M\) to \(n\le M\) has norm at
+most \(4000\). Hence the Schur complement of \(\cL_{FF}\) differs from the
+identity by at most \(\delta_*(1+34\cdot4000)<1/2\), and \(\cL\) is
+invertible. The equations \(\cL x=r\) give
+\(\norm{x_F}\le N_*(\norm{r_F}+4000\norm{x_T})\) and
+\(\norm{x_T}\le\norm{r_T}+\delta_*(\norm{x_F}+\norm{x_T})\).
+\end{proof}
+
+The integrals over each interval \([(j-1)/6,j/6]\) are computed with the
+\(150\)-point Gauss--Legendre rule. The integrands are analytic on the disc
+of radius \(1/6\) about the midpoint, where \(\abs t\le13/12\),
+\(\abs\lambda<5\), \(\abs z<6.2\) and \(\mathrm{Im}\,z\ge-0.081\); since the
+rule is exact for polynomials of degree \(299\) and has positive weights, its
+error is at most \(\frac13 2^{-299}\) times the supremum of the integrand on
+the disc. These errors are added to the radii of all balls.
+
+\subsection{Two identities}
+
+\begin{lemma}\label{lem:origin}
+Let \((x_1,x_2)\) solve \eqref{eq:system} for the targets of \(V\) with any
+data \(f_1,f_2\), and define \(h\) by \eqref{eq:ansatz}. Then \(h(0)=-2e\)
+and \(\hat h(0)=0\).
+\end{lemma}
+\begin{proof}
+Let \(\mathfrak A=b^{-1/2}A_2\), the triangular lattice of covolume one, so
+that \(a\sqrt b\,\mathfrak A=L\), and put \(g(x)=h(a\sqrt b\,x)\). The
+transform (\(e^{-2\pi ix\cdot\xi}\)) of \(g\) is
+\(\tilde g(\xi)=G(b\abs\xi^2)\) with \(G(y)=\hat V_L(y)+e^{-\pi\theta y}H_2(y)\),
+and the dual of \(\mathfrak A\) is a rotation of \(\mathfrak A\). By
+\eqref{eq:interp}, \(g\) agrees with \(x\mapsto V(a\sqrt{b}\abs x)\) to first
+order on \(\mathfrak A\setminus0\), and \(\tilde g\) vanishes to first order on
+\(\mathfrak A^*\setminus0\). Here \(g(x)=O(\abs x^{-n})\),
+\(x\cdot\nabla g=O(\abs x^{-n})\), and \(\tilde g\) with its derivative
+decays exponentially away from \(0\). Poisson summation for
+\(x\mapsto g(\sigma x)\) reads
+\[
+  \sum_{v\in\mathfrak A}g(\sigma v)=\sigma^{-2}\sum_{w\in\mathfrak A^*}\tilde g(w/\sigma),
+\]
+and both sides may be differentiated term by term near \(\sigma=1\). At
+\(\sigma=1\) this gives
+\(g(0)+\sum_{v\in L\setminus0}V(\abs v)=\tilde g(0)\),
+that is \(h(0)+2e=\tilde g(0)\). The derivative of the left side at
+\(\sigma=1\) is
+\(\frac{d}{d\sigma}\sum_{v\in L\setminus0}V(\sigma\abs v)=0\), because \(a\)
+minimises the lattice energy; that of the right side is
+\(-2\tilde g(0)\), since the term \(w=0\) is \(\sigma^{-2}\tilde g(0)\) and the
+other terms are stationary. Hence \(\tilde g(0)=0\) and \(h(0)=-2e\).
+\end{proof}
+
+\section{The sign conditions for the potential \texorpdfstring{$r^{-12}-2r^{-6}$}{(12,6)}}\label{sec:lj}
+
+In this section \((m,n)=(12,6)\), and the data are
+\[
+  f_1=(c_{10},d_{10},C_1)=\bigl(\tfrac{19}{10},8,-\tfrac12\bigr),\qquad
+  f_2=(c_{20},d_{20},C_2)=\bigl(4,-\tfrac{39}{10},\tfrac12\bigr).
+\]
+Here \(W(\tau)=a^{-12}\tau^5/120-a^{-6}\tau^2\) and
+\(\hat V_L(y)=\kappa\bigl[a^{-12}\kappa^5E_6(\kappa y)/120-a^{-6}\kappa^2E_3(\kappa y)\bigr]\),
+where \(E_p(z)=\int_1^\infty e^{-zu}u^{-p}du\). The data were found by linear
+programming; the proof uses only these values. The computations of this
+section are performed by \code{verify\_pair.py} at 200 bits.
+
+\subsection{The exact solution}
+
+A file of reference coefficients, obtained in double precision and read as
+exact binary rationals, defines \(x^{\rm ref}=(x_1^{\rm ref},x_2^{\rm ref})\)
+supported on \(n\le168\). The program encloses the residual
+\(r=\text{(right side of \eqref{eq:system})}-\cL x^{\rm ref}\), which equals
+\(J(T_1-H_1^{\rm ref}),J(T_2-H_2^{\rm ref})\): it finds
+\(\norm{r_F}\le5.0\times10^{-14}\) and \(\norm{r_T}\le1.43\times10^{-12}\)
+(for \(n>168\) by the decay of the targets and Lemma~\ref{lem:opbounds}).
+Proposition~\ref{prop:invert} gives the exact solution \(x\) of
+\eqref{eq:system} with
+\begin{equation}\label{eq:Delta}
+  \Delta:=\norm{x_1-x_1^{\rm ref}}+\norm{x_2-x_2^{\rm ref}}\le1.95\times10^{-7},
+\end{equation}
+while the norms of the reference lists, including \(c_{i0}\) and \(d_{i0}\), are
+\(\norm{\mathfrak a_1^{\rm ref}}\le15.72\), \(\norm{\mathfrak a_2^{\rm ref}}\le13.72\).
+From now on \(H_1,H_2,F_1,F_2\) refer to the exact solution.
+
+\subsection{Compact ranges}
+
+We show \(F_i>0\) off \(\cN\) on \([1/5,89.5]\) for \(i=1\) and on
+\([1/256,89.5]\) for \(i=2\). On a cell with centre \(c\) and radius
+\(\rho\le\min\{1/8,c/6\}\), the Taylor coefficients of \(H_i\) up to order
+\(24\) are computed from the measures of the reference lists, enlarged by the
+quadrature error and by \((\pi^k+3(3\pi)^k)\,36\Delta/k!\) for the difference
+from the exact solution; the remainder is bounded with
+\eqref{eq:derivative1}. The coefficients of \(T_1\), an exponential times a
+rational function, and of \(T_2\) (using
+\(\partial_y^lE_p(\kappa y)=(-\kappa)^lE_{p-l}(\kappa y)\)) come with Lagrange
+remainders. On the cells \(\abs{s-n}\le1/8\) about the \(45\) nodes
+\(n\le88\) the program verifies \(F_i''>0\); since
+\(F_i(n)=F_i'(n)=0\), this gives \(F_i>0\) there except at \(n\). On the
+remaining cells, subdivided as needed, it verifies \(F_i>0\).
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & node cells & least bound for \(F_i''\) & other cells & least bound for \(F_i\)\\
+\midrule
+\(F_1\) & 45 & 0.0249 (\(n=16\)) & 468 & \(1.6\times10^{-3}\) \((s\approx12.8)\)\\
+\(F_2\) & 45 & 0.0118 (\(n=16\)) & 481 & \(1.4\times10^{-3}\) \((y\approx12.8)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Near the origin}
+
+For \(s\le1/5\),
+\(V_S(s)\ge s^{-6}\bigl(a^{-12}\varpi(6,\kappa/5)-2a^{-6}5^{-3}\bigr)\ge1.73\times10^4\),
+while \(\abs{H_1}\le\mathrm{var}(\mathfrak a_1)+3\,\mathrm{var}(\mathfrak a_2)\le2098\)
+by \eqref{eq:derivative1}. Hence \(F_1>0\) on \((0,1/5]\). On the other side
+\(F_2(0)=a^{-2}b^{-1}\hat h(0)=0\) by Lemma~\ref{lem:origin}, and the program
+verifies \(F_2'\ge90\) on \([0,1/256]\). Hence \(F_2>0\) on \((0,1/256]\).
+
+\subsection{The tail}
+
+\begin{lemma}\label{lem:barrier}
+If \(m'\) is a point of \(\mathcal Z\) nearest to \(s\), then
+\(\Pi(s)\ge0.68\,(s-m')^2\).
+\end{lemma}
+\begin{proof}
+On the interval from a node to the midpoint of an adjacent gap,
+\(\log[\Pi(s)/(s-n)^2]\) is concave: for the factor which vanishes at \(n\)
+the second derivative of \(\log(\sin(\pi u/12)/u)^2\) is
+\(2u^{-2}-2(\pi/12)^2\sin^{-2}(\pi u/12)\le0\), and the other factors are
+concave. So the quotient is at least its smaller endpoint value, which is
+\(\omega_n>1.75\) at the node and at least \(0.68\) at the six midpoints
+(checked by the program).
+\end{proof}
+
+Let \(R_i(s)=C_i+\sum_{n\in\cN_0,\,n\le88}
+\bigl(c_{in}/(s-n)^2+d_{in}/(s-n)\bigr)\) and \((\sigma_1,\sigma_2)=(-1,1)\).
+Then \(F_i=\sigma_i\Pi R_i+Z_i\), where \(Z_1=T_1-p_{1,{\rm high}}-Kp_{\mathfrak a_2}\),
+\(Z_2=p_{2,{\rm high}}+Kp_{\mathfrak a_1}-T_2\) and \(p_{i,{\rm high}}\)
+contains the terms with \(n>88\). For \(s\ge89.5\),
+\(\sigma_iR_i\ge\abs{C_i}-\sum_{n\in\cN_0,\,n\le88}\bigl(\abs{c^{\rm ref}_{in}}/(89.5-n)^2
++\abs{d^{\rm ref}_{in}}/(89.5-n)\bigr)-\tfrac23\Delta\) (where
+\(c^{\rm ref}_{i0}=c_{i0}\), \(d^{\rm ref}_{i0}=d_{i0}\)), which is at least
+\(0.366\) for \(i=1\) and \(0.420\) for \(i=2\); and the bounds of
+Lemma~\ref{lem:pair} give \(\abs{Z_i''}\le1.28\times10^{-4}\). The nearest
+point \(m'\) of \(\mathcal Z\) is at least \(91\). There \(\Pi R_i\) has a
+double zero, and so has \(F_i\), hence also \(Z_i\). Therefore
+\(\abs{Z_i(s)}\le\frac12\sup\abs{Z_i''}(s-m')^2\), and
+\[
+  F_i(s)\ge\bigl(0.68\,\sigma_iR_i-\tfrac12\sup\abs{Z_i''}\bigr)(s-m')^2
+  \ge0.248\,(s-m')^2\ge0 .
+\]
+
+\begin{proposition}\label{prop:lj}
+For \((m,n)=(12,6)\) one has \(F_1>0\) on \((0,\infty)\setminus\cN\) and
+\(F_2>0\) on \((0,\infty)\setminus\cN\). Hence Theorem~\ref{thm:minorant} holds
+for \((12,6)\), with \(h\) given by \eqref{eq:ansatz}.
+\end{proposition}
+\begin{proof}
+The sign statements are proved above. The other properties follow from
+Lemmas~\ref{lem:pair} and~\ref{lem:origin}: \(h\) is continuous,
+\(h=O(\abs x^{-6})\), and \(\hat h\) decays exponentially.
+\end{proof}
+
+\subsection{The pure power \texorpdfstring{$r^{-12}$}{r to the -12}}\label{sec:purepower}
+
+For the compressed crystals of Section~\ref{sec:canonical} we need a minorant
+of \(\abs x^{-12}\) which is sharp for \(A_2\). Run the construction with
+\(a=1\), \(W(\tau)=\tau^5/120\) and \(V_S(s)=s^{-6}\varpi(6,\kappa s)\). The proof
+of Lemma~\ref{lem:origin} now gives \(h(0)+Z(12)=\tilde g(0)\) and
+\(-12Z(12)=-2\tilde g(0)\).
+
+\begin{proposition}\label{prop:pure}
+There is a radial \(h_6\in C\cap L^1\) with \(\hat h_6\in L^1\),
+\(\hat h_6\ge0\), \(h_6(x)\le\abs x^{-12}\), \(\abs{h_6(x)}\le C(1+\abs x)^{-12}\),
+equality \(h_6(v)=\abs v^{-12}\) on \(A_2\setminus0\), \(\hat h_6=0\) on
+\(A_2^*\setminus0\), \(h_6(0)=5Z(12)\) and \(\hat h_6(0)=\tfrac{\sqrt3}2\,6Z(12)\).
+\end{proposition}
+\begin{proof}
+Use the data \(f_1=(0,71/10,-1/2)\), \(f_2=(41/5,0,1/2)\). The program
+\code{verify\_pure\_power.py} proves \(F_1>0\) and \(F_2>0\) off \(\cN\) in the
+same way (node bounds \(F''\ge0.056\), other cells \(F\ge2.0\times10^{-3}\),
+tail \(F\ge0.248(s-m')^2\)), except that now \(F_2(0)>0\) and \(F_2\) is
+checked to be positive on \([0,1/256]\) directly. The values at the origin are
+given by the two identities.
+\end{proof}
+
+\section{All exponents}\label{sec:family}
+
+\subsection{Reduction to monotonicity}
+
+For \(q>1\) let \(\kappa_q=qZ(2q)\), \(N_q=\Gamma(q)\kappa_q=\Gamma(q+1)Z(2q)\),
+and consider the two targets of the profile \(s^{-q}/\kappa_q\):
+\[
+  S_q(s)=\frac{s^{-q}\Gamma(q,\kappa s)}{N_q},\qquad
+  \hat V_q(y)=\frac{\kappa^qE_q(\kappa y)}{N_q},\qquad
+  T_{1,q}=e^{\pi\theta s}S_q,\quad T_{2,q}=-e^{\pi\theta y}\hat V_q .
+\]
+Let \(d\) be a bounded, piecewise polynomial function on \((1,\infty)\) with
+values in \(\R^6\), and let \(D_q=(H_1,H_2)\) be the exact interpolant of the
+derivative: the lists have the data \(d(q)=(f_1,f_2)\) and solve
+\eqref{eq:system} with the targets \(\partial_qT_{i,q}\). Put
+\[
+  DF_1=\partial_qT_{1,q}-H_1,\qquad DF_2=H_2-\partial_qT_{2,q}.
+\]
+
+\begin{lemma}\label{lem:monotone}
+Suppose that \(DF_1>0\) on \((0,\infty)\setminus\cN\) and \(DF_2>0\) on
+\((0,\infty)\setminus\cN\) for every \(q>1\), and that the coefficient lists of
+\(D_q\) are bounded on bounded intervals. Then Theorem~\ref{thm:minorant}
+holds for all \(2<n<m\).
+\end{lemma}
+\begin{proof}
+From \(a^{m-n}=Z(m)/Z(n)\) and \(m/n=P/Q\) one gets
+\[
+  V(a\sqrt s)=A\Bigl(s^{-P}-\frac{\kappa_P}{\kappa_Q}s^{-Q}\Bigr)
+  =A\kappa_P\int_Q^P\partial_q\Bigl(\frac{s^{-q}}{\kappa_q}\Bigr)dq .
+\]
+The construction is linear in the target and \(\cL^{-1}\) is bounded, so
+\(H=A\kappa_P\int_Q^PD_q\,dq\) is an exact interpolant for \(V\), with data
+\(A\kappa_P\int_Q^Pd(q)\,dq\), and \(F_i=A\kappa_P\int_Q^PDF_i\,dq\). Hence
+\(F_i>0\) off \(\cN\). Lemma~\ref{lem:origin} gives \(h(0)=-2e\) and
+\(\hat h(0)=0\), and \(h=O(\abs x^{-n})\).
+\end{proof}
+
+The hypotheses are verified on the intervals \([q_0,q_0+1]\),
+\(q_0=1,\dots,23\), by one program and on \([24,\infty)\) by another.
+
+\subsection{Interpolation in the exponent}
+
+On an interval of length one with centre \(q_c\) write \(q=q_c+\xi/2\), and
+let \(I_J\) be polynomial interpolation at the \(J+1=29\) Chebyshev points of
+the first kind. Let \(c_k\) be the Chebyshev coefficients of \(I_J\) applied
+to the targets, and solve \eqref{eq:system} for each \(c_k\), with data \(e_k\)
+chosen so that \(\sum_ke_kT_k'(\xi)\cdot2=d(q)\), \(T_k\) being the Chebyshev
+polynomials. If \(\mathfrak a_k\) are the solutions, then
+\(D_q\approx\sum_{k=1}^J2T_k'(\xi)\,\mathfrak a_k\). The solutions \(\mathfrak a_k\)
+are replaced by reference lists, and the error is controlled as follows.
+
+\begin{lemma}\label{lem:cheb}
+Let \(f\) be analytic with \(\abs f\le M_f\) inside the Bernstein ellipse of
+parameter \(4\) with foci \(q_c\pm\frac12\). Then on the interval
+\(\abs{\partial_q(f-I_Jf)}\le M_f\eps_J\), where
+\(\eps_J=4\sum_{k>J}4^{-k}(k^2+J^2)\).
+\end{lemma}
+\begin{proof}
+The Chebyshev coefficients satisfy \(\abs{f_k}\le2M_f4^{-k}\). At the points of
+interpolation \(T_k\), \(k>J\), coincides with \(\pm T_r\), \(r\le J\), or with
+\(0\). Hence \(f-I_Jf=\sum_{k>J}f_k(T_k-I_JT_k)\), and
+\(\abs{T_k'}\le k^2\) on \([-1,1]\).
+\end{proof}
+
+The ellipse has semi-axes \(\alpha_e=\frac12\cdot\frac{17}8\) and
+\(\beta_e=\frac12\cdot\frac{15}8\); let \([\sigma_1,\sigma_2]\) be its range of
+\(\mathrm{Re}\,q\). The derivatives of the targets are
+\[
+  \partial_s^jS_q=(-1)^js^{-q-j}\frac{\Gamma(q+j,\kappa s)}{N_q},\qquad
+  \partial_y^j\hat V_q=\kappa^q(-\kappa)^j\frac{E_{q-j}(\kappa y)}{N_q}.
+\]
+For \(q_0\ge2\) one has \(\sigma_1\ge1.43\), and on the ellipse
+\[
+  \frac1{\abs{N_q}}\le R_e:=\frac{\sqrt{\cosh\pi\beta_e}}{\Gamma(\sigma_1+1)}
+  \Bigl(\frac{\zeta(\sigma_1)}{\zeta(2\sigma_1)}\Bigr)^2\frac16,
+\]
+since \(\abs{\Gamma(x+iy)}\ge\Gamma(x)/\sqrt{\cosh\pi y}\) for \(x\ge\frac12\)
+and \(1/\abs{\zeta(q)L(q,\chi_{-3})}\le\prod_p(1+p^{-\sigma})^2\),
+\(\sigma=\mathrm{Re}\,q\). This bounds the derivatives of the targets on the
+ellipse, hence by Lemma~\ref{lem:cheb} the interpolation errors of the data at
+the nodes; Proposition~\ref{prop:invert} turns them into errors of \(D_q\).
+Together with the errors of the reference lists, weighted with
+\(\sup\abs{2T_k'}=2k^2\), the total error of the lists of \(D_q\) is at most
+\(5\times10^{-9}\) on every interval. The
+\(s\)-Taylor remainders are differentiated in \(q\) by Cauchy's formula on a
+disc of radius \(\alpha_e-\frac12\).
+
+\subsection{The range \texorpdfstring{\(1<q\le24\)}{from 1 to 24}}
+
+On each interval the function \(d\) is a polynomial of degree at most \(3\),
+chosen by linear programming, except that for \(q_0\ge13\) it is the cubic
+interpolant of \(D/q^2\), where \(D=(0,13.5831,-1,0,-12.115,1)\). (The finite
+block of Proposition~\ref{prop:invert} is taken with \(M=168\), and with
+\(M=216\) on \([12,13]\); the program inverts it anew in each case.) The program
+\code{verify\_exponents.py} proves positivity in the two variables \((s,\xi)\)
+as in Section~\ref{sec:lj}: on a box it expands \(DF_i\) about the centre of
+the \(s\)-cell, multiplies by the matrix of \(T_k'\) on a sub-interval of
+\(\xi\), and checks that the constant coefficient exceeds the sum of the
+moduli of all others and all errors. At the nodes it verifies
+\(\partial_s^2DF_i>0\), and for \(s\ge89.5\) it uses the tail argument of
+Section~\ref{sec:lj} with \(DF_i\), bounding
+\(\partial_q\partial_s^2T_{i,q}\) by \(\Gamma(a,x)\le2x^{a-1}e^{-x}\),
+\(E_{-k}(z)\le2e^{-z}/z\) and Cauchy's formula. Only the two estimates at the
+origin are new.
+
+\emph{Direct side, \(q_0\ge2\).} With \(\beta_q=\partial_q\log N_q\),
+\[
+  \partial_qS_q(s)=\frac1{N_q}\int_\kappa^\infty\tau^{q-1}e^{-\tau s}
+  (\log\tau-\beta_q)\,d\tau .
+\]
+Let \(\tau_1=\max(\kappa,e^{\beta_q+1})\) and
+\(\tau_*=\max(\kappa,e^{\beta_q})\). The integral is at least
+\(s^{-q}\Gamma(q,\tau_1s)-\tau_*^qq^{-1}\max(0,\beta_q-\log\kappa)\), which
+decreases in \(s\); the program finds \(s_a\) such that this, divided by
+\(N_q\), exceeds the bound for \(\abs{H_1}\) at \(s=s_a\).
+
+\emph{Dual side, \(q_0\ge2\).} Lemma~\ref{lem:origin}, applied to the profile
+\(s^{-q}/\kappa_q\), gives
+\(\hat V_q(0)+H_2^{(q)}(0)=1\) for the interpolant \(H^{(q)}\) of this
+profile, independently of \(q\). (Poisson summation on the lattice of unit
+spacing gives the value \(1\), since
+\(\sum_{v\ne0}\abs v^{-2q}/\kappa_q=1/q\).) Hence \(DF_2(0)=0\). Moreover
+\(DF_2'=H_2'+e^{\pi\theta y}\partial_q(\hat V_q'+\pi\theta\hat V_q)\), and
+\[
+  \partial_q(\hat V_q'+\pi\theta\hat V_q)=\frac{\kappa}{N_q}\int_0^\kappa
+  \tau^{q-3}e^{-\kappa^2y/\tau}(\beta_q-\log\tau)(\kappa^2-\pi\theta\tau)\,d\tau .
+\]
+The program bounds the positive part from below by Riemann sums at
+\(y=1/256\) and the negative part from above, and obtains \(DF_2'>0\) on
+\([0,1/256]\).
+
+\emph{The interval \([1,2]\).} As \(q\to1\), \(Z(2q)\) has a pole. Write
+\(1/N_q=(q-1)\rho_1(q)\) with \(\rho_1=1/(6\Gamma(q+1)f(q))\) and
+\(f(q)=(q-1)\zeta(q)L(q,\chi_{-3})\). The function \(f\) is entire; the program
+checks \(\mathrm{Re}\,f>0\) on the boundary of the ellipse, so \(f\) has no zero
+inside, and suprema of \(1/N_q\) and \(\rho_1\) over the ellipse may be taken
+on its boundary. Lemma~\ref{lem:cheb} applies, and the limit \(q=1\) is
+regular. Near \(s=0\),
+\(\partial_q[\rho\,s^{-q}\Gamma(q,\kappa s)]\ge(\rho'+\rho\log\kappa)\,
+s^{-q}\Gamma(q,\kappa s)\) with \(\rho=1/N_q\ge0\). Near \(y=0\) the derivative
+of \(DF_2\) need not be positive. Let \(c(q)=-\partial_q\hat V_q(0)\), so that
+\(H_2(0)=c(q)\) by \(DF_2(0)=0\). Then
+\(DF_2(y)=[H_2(y)-H_2(0)]+\Delta_q(y)\) with
+\[
+  \Delta_q(y)=\frac\kappa{N_q}\int_0^\kappa\tau^{q-2}g(\tau,y)
+  (\beta_q-\log\tau)\,d\tau,\qquad g(\tau,y)=1-e^{-y(\kappa^2/\tau-\pi\theta)}.
+\]
+Since \(g\) decreases in \(\tau\) and \(\beta_q-\log\tau\) changes sign at
+\(e^{\beta_q}\), \(\Delta_q(y)\ge c(q)\,g(\tau_c,y)\) with
+\(\tau_c=\min(e^{\beta_q},\kappa)\); and \(g\) is concave in \(y\). Hence on
+\((0,y_1]\), \(y_1=1/256\),
+\[
+  DF_2(y)\ge y\Bigl[\frac{c(q)\,g(\tau_c,y_1)}{y_1}-\sup(-H_2')^+\Bigr],
+\]
+and the program verifies that the bracket is positive.
+
+\begin{proposition}\label{prop:exponents}
+For every \(q\in(1,24]\) one has \(DF_1>0\) on \((0,\infty)\setminus\cN\) and
+\(DF_2>0\) on \((0,\infty)\setminus\cN\), and the lists of \(D_q\) are bounded.
+\end{proposition}
+\begin{proof}
+The \(23\) certificates in \code{certificates/exponents/} pass
+\code{verify\_exponents.py}.
+\end{proof}
+
+\subsection{Large exponents}
+
+For \(q\ge24\) take \(d(q)=D/q^2\) and let \(H_q=q^2D_q\). The data of \(H_q\)
+converge as \(q\to\infty\): only the first shell survives, with the limit
+\(-1/6\) for the value of \(q^2\partial_qS_q\) and \(0\) for its derivative.
+Let \(H_\infty\) be the interpolant with data \(D\),
+\[
+  H_{\infty,1}(1)=-\frac{e^{\pi\theta}}6,\qquad
+  H_{\infty,1}'(1)=-\frac{\pi\theta e^{\pi\theta}}6,
+\]
+and all other node data zero, and write \(H_q=H_\infty+H_E\).
+
+\begin{proposition}\label{prop:large}
+For every \(q\ge24\), \(DF_1>0\) on \((0,\infty)\setminus\cN\) and \(DF_2>0\)
+on \((0,\infty)\setminus\cN\).
+\end{proposition}
+\begin{proof}
+Put \(u=q\log s\), \(g(u)=1-(1+u)e^{-u}\ge0\) (increasing in \(\abs u\)) and
+\(\phi_q=(g(u)-1)/6\). With \(\varpi=\varpi(q,\kappa s)\),
+\[
+  q^2\partial_qS_q=-\frac{\varpi}{Z(2q)}s^{-q}(1+u-\eta),\qquad
+  \eta=q\bigl(\partial_q\log\varpi-\partial_q\log Z(2q)\bigr)\ge0 .
+\]
+Let \(F=q^2DF_1=e^{\pi\theta s}q^2\partial_qS_q-H_{q,1}\) and \(\rho_0=1/128\).
+\begin{enumerate}
+\item On \((0,1-\rho_0]\): since \(\eta\ge0\), \(6\varpi/Z\le1\) and
+\(6\varpi/Z\ge c_*=1-10^{-9}\),
+\(F\ge e^{\pi\theta s}\bigl(c_*g(24\log s)-(2-c_*)\bigr)/6-H_{q,1}\).
+\item On \([1-\rho_0,1+\rho_0]\): \(F=T+L_\ast\) with
+\(T=e^{\pi\theta s}(g(q\log s)-g(24\log s))/6\ge0\) and
+\(L_\ast=e^{\pi\theta s}(g(24\log s)-1)/6-H_{q,1}+e^{\pi\theta s}R_q\), where
+\(R_q=q^2\partial_qS_q-\phi_q\). Both \(F\) and \(T\) have double zeros at
+\(s=1\), hence so has \(L_\ast\), and it suffices that \(L_\ast''>0\). Writing
+\(E(s)=s^{-q}(1-\varpi)=\kappa^q\Gamma(q)^{-1}\int_0^1t^{q-1}e^{-\kappa st}dt\)
+and \(a_1=1/(qZ)-1/(6q)\), one has
+\[
+  R_q=\tfrac16E-\tfrac q6\partial_qE+q^2a_1'(s^{-q}-E)-q^2a_1s^{-q}\log s
+  -q^2a_1\partial_qE .
+\]
+With \(Z(2q)-6\le6.1\cdot3^{-q}\) and
+\(\abs{\partial_q\log Z(2q)}\le1.2\cdot3^{-q}\) this gives
+\(\abs{(e^{\pi\theta s}R_q)''}\le8.2\times10^{-8}\) uniformly in \(q\ge24\).
+\item On \([1+\rho_0,5/2]\): here \(u\ge0\), \(\varpi\le1\), \(Z\ge6\), so
+\(q^2\partial_qS_q\ge\phi_q\ge\phi_{24}\), and no error term occurs.
+\item On \([5/2,\infty)\): from
+\(\partial_q\partial_s^jS_q=N_q^{-1}\int_\kappa^\infty(-\tau)^j\tau^{q-1}e^{-\tau s}
+(\log\tau-\beta_q)\,d\tau\) one finds that
+\(\partial_s^j(e^{\pi\theta s}q^2\partial_qS_q)\), \(j=0,1,2\), are bounded by
+\(3.1\times10^{-8}\), \(3.4\times10^{-7}\), \(4.0\times10^{-6}\).
+\item Similarly \(e^{\pi\theta y}q^2\partial_q\hat V_q\) and its first two
+derivatives are bounded by \(3.6\times10^{-10}\), \(1.8\times10^{-9}\),
+\(9.1\times10^{-9}\) for all \(y\ge0\), and \(q^2DF_2(0)=0\).
+\end{enumerate}
+The data of \(H_E\) are the jet of \(R_q\) at \(1\) and exponentially small
+values at the other nodes, whence \(\norm{H_E}\le4.3\times10^{-7}\) by
+Proposition~\ref{prop:invert}. The program \code{verify\_large\_exponents.py}
+now verifies the sign conditions as in Section~\ref{sec:lj}: node cells for
+\(F''\) (least bounds \(0.038\) and \(0.021\) on the two sides), other cells
+(least bounds \(1.9\times10^{-5}\) and \(2.8\times10^{-4}\)), and the tail,
+where \(\sigma_iR_i\ge0.80\) and \(\abs{Z_i''}\le4.1\times10^{-4}\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:minorant}]
+Propositions~\ref{prop:exponents} and~\ref{prop:large} verify the hypotheses of
+Lemma~\ref{lem:monotone}.
+\end{proof}
+
+\subsection{Pure powers and sticky discs}
+
+\begin{corollary}\label{cor:pure}
+For every \(q>1\) there is a radial \(h_q\in C\cap L^1\) with
+\(\hat h_q\in L^1\), \(\hat h_q\ge0\), \(h_q(x)\le\abs x^{-2q}\) with equality on
+\(A_2\setminus0\), \(\abs{h_q(x)}\le C(1+\abs x)^{-2q}\), \(\hat h_q=0\) on
+\(A_2^*\setminus0\), \(h_q(0)=(q-1)Z(2q)\) and \(\hat h_q(0)=\frac{\sqrt3}2qZ(2q)\).
+\end{corollary}
+\begin{proof}
+As \(q\to1\) the node data of \(s^{-q}/\kappa_q\) tend to \(0\). Hence the
+interpolant of this profile with the data \(\int_1^qd\) is
+\(G_q=\int_1^qD_{q'}dq'\), and its functions \(F_1,F_2\) are the integrals of
+\(DF_1,DF_2\) over \((1,q)\) (note \(\hat V_{q'}(y)\to0\) as \(q'\to1\) for
+\(y>0\)). They are positive off \(\cN\), and \(F_2(0)=1\). Multiply by
+\(\kappa_q\) and use the two Poisson identities for the values at the origin.
+\end{proof}
+
+For these functions the lower bound they give is already contained in the
+universal optimality of the triangular lattice~\cite{OAIuniversal}, which is
+not used here.
+
+As \(n\to\infty\) (with \(m>n\)), \(a\to1\), \(e\to-3\), and \(V\) tends to the
+sticky disc potential of Heitmann and Radin: \(+\infty\) for \(r<1\), \(-1\) at
+\(r=1\), \(0\) for \(r>1\).
+
+\begin{proposition}\label{prop:sticky}
+Let \(h_{\rm HR}(x)=6e^{-\pi\theta\abs x^2}H_{\infty,1}(\abs x^2)\). Then
+\(h_{\rm HR}\) is a radial Schwartz function with \(\hat h_{\rm HR}\ge0\),
+\(\hat h_{\rm HR}(0)=0\), \(h_{\rm HR}(0)=6\), \(h_{\rm HR}(x)\le0\) for
+\(\abs x\ge1\) and \(h_{\rm HR}(x)=-1\) for \(\abs x=1\); and
+\(h(a\,\cdot)\to h_{\rm HR}\) uniformly as \(n\to\infty\). Consequently every set
+of \(N\) points with mutual distances at least \(1\) has fewer than \(3N\)
+pairs at distance \(1\).
+\end{proposition}
+\begin{proof}
+For \(Q\ge24\) the interpolant of \(V\) is
+\(A\kappa_P\int_Q^PH_q\,q^{-2}dq\). Here
+\(A\kappa_P\int_Q^Pq^{-2}dq=a^{-m}Z(m)\to6\): indeed
+\(\abs{\log a}\le C3^{-n/2}\) by the mean value theorem, and \(m\log a\to0\)
+(treat \(m\ge2n\) and \(m<2n\) separately). Since \(\norm{H_q-H_\infty}\to0\)
+and the long-range parts tend to \(0\), this gives the convergence. The
+positivity \(F_2(q;y)\ge0\) passes to the limit. For \(s>1\) we have
+\(q^2\partial_qS_q(s)\to0\), so the inequality \(DF_1\ge0\) becomes
+\(-H_{\infty,1}(s)\ge0\) in the limit, while at \(s=1\) the interpolation
+condition gives \(h_{\rm HR}=-1\). The values at the origin follow from the two
+identities of Lemma~\ref{lem:origin}. Finally
+\(0\le\sum_{x,y}h_{\rm HR}(x-y)\le6N-2\,\#\{\text{pairs at distance }1\}\),
+and equality would force \(\sum_xe^{ik\cdot x}\) to vanish on an open set.
+\end{proof}
+
+The exact maximum of the number of contacts is Harborth's
+\(\lfloor3N-\sqrt{12N-3}\rfloor\)~\cite{Harborth,HeitmannRadin}. The function
+\(h_{\rm HR}\) is not unique: it depends on the choice of \(D\).
+
+\section{Ground states}\label{sec:ground}
+
+We use a sharp minorant \(h\) with the properties of
+Section~\ref{sec:properties}; its existence has been proved.
+
+\subsection{The energy bound}
+
+Part (a) of Theorem~\ref{thm:ground}: the inequality \(E(X)>e\#X\) is
+Lemma~\ref{lem:identity}. For the upper bound we need two elementary facts.
+
+\begin{lemma}\label{lem:packing}
+Let \(W\subset\R^2\) have mutual distances at least \(d>0\), and
+\(z\in\R^2\). Then \(\#\{u\in W:\abs{u-z}\le r\}\le(1+2r/d)^2\), and for
+\(\alpha>2\), \(r>d/2\),
+\[
+  \sum_{u\in W,\,\abs{u-z}\ge r}\abs{u-z}^{-\alpha}
+  \le\frac{8\,(r-d/2)^{2-\alpha}}{(\alpha-2)\,d^2}.
+\]
+\end{lemma}
+\begin{proof}
+The open discs of radius \(d/2\) about the points of \(W\) are disjoint;
+compare areas. For the sum, \(\abs{v-z}^{-\alpha}\) is subharmonic away from
+\(z\), so its value at \(u\) is at most its mean over the disc about \(u\).
+\end{proof}
+
+\begin{lemma}\label{lem:blocks}
+If \(C_N\) consists of \(N\) points of \(L\) closest to the origin, then
+\(\delta(C_N)=O(\Sigma_n(N))\). In particular \(\delta(C_N)=o(N)\).
+\end{lemma}
+\begin{proof}
+Every point of \(C_N\) has energy \(e\) with respect to all of \(L\), so
+\[
+  \delta(C_N)\le\tfrac12\sum_{x\in C_N}\sum_{y\in L\setminus C_N}\abs{V(\abs{x-y})}.
+\]
+Let \(r=\max_{x\in C_N}\abs x=O(\sqrt N)\). Then \(\abs{x-y}\ge
+d_x:=\max(a,r-\abs x)\), and \(\abs V\le C\abs{\cdot}^{-n}\) on distances at
+least \(a\). By Lemma~\ref{lem:packing} the inner sum is \(O(d_x^{2-n})\). The
+annulus \(r-\abs x\in[ja,(j+1)a)\) contains \(O(r)\) points of \(L\), so
+\(\delta(C_N)=O\bigl(r\sum_{j\le r/a}\max(1,j)^{2-n}\bigr)\).
+\end{proof}
+
+Theorem~\ref{thm:ground}(a) follows.
+
+\subsection{Rigidity and periodic configurations}
+
+\begin{lemma}[Fourier rigidity]\label{lem:rigidity}
+Let \(\mu\subset\R^2\) be non-empty, with \(\abs{p-q}^2/a^2\in\N\) for all
+distinct \(p,q\in\mu\), and suppose \(\sum_{p\in\mu}h(z-p)=0\) for all
+\(z\in\R^2\). Then \(\mu\) is the image of \(L\) under an isometry.
+\end{lemma}
+\begin{proof}
+Fix \(p_0\in\mu\) and let \(\Gamma\) be the additive group generated by
+\(\mu-p_0\). From
+\(2\ip pq=\abs p^2+\abs q^2-\abs{p-q}^2\in a^2\Z\) for \(p,q\in\mu-p_0\) we get
+\(\abs\gamma^2\in a^2\Z\) on \(\Gamma\). So \(\Gamma\) is discrete. Let
+\(\Gamma'\supseteq\Gamma\) be a lattice of rank two with
+\(\abs{\gamma}^2\in a^2\Z\): take \(\Gamma'=\Gamma\) if \(\Gamma\) has rank two,
+and otherwise add orthogonal vectors with suitable lengths. Let
+\(\chi\in\ell^\infty(\Gamma')\) be the indicator of \(\mu-p_0\). For every
+\(z_0\) the function \(f_{z_0}(\gamma)=h(z_0+\gamma)\) is in
+\(\ell^1(\Gamma')\) (as \(n>2\)) and \(f_{z_0}*\chi=0\) by assumption. By
+Wiener's theory the spectrum of \(\chi\ne0\) is a non-empty subset of the
+torus \(\R^2/\Gamma'^*\), contained in the zero set of every
+\(\hat f_{z_0}\)~\cite[Chapter~7]{Rudin}. By Poisson summation,
+\[
+  \hat f_{z_0}(k):=\sum_{\gamma\in\Gamma'}h(z_0+\gamma)e^{-ik\cdot\gamma}
+  =\frac1{\abs{\R^2/\Gamma'}}\sum_{u\in\Gamma'^*}\hat h(k+u)
+  e^{i(k+u)\cdot z_0},
+\]
+which vanishes for all \(z_0\) only if \(\hat h(k+u)=0\) for all
+\(u\). Hence the spectrum lies in
+\(K=\{k:\ \hat h(k+u)=0\ \forall u\in\Gamma'^*\}\), and
+\(K\ne\emptyset\). For \(k\in K\) we have \(\abs{k+u}^2\in k_1^2\Z\), and
+second differences give \(2u\cdot u'\in k_1^2\Z\) for all
+\(u,u'\in\Gamma'^*\). Take a reduced basis of \(\Gamma'\), with Gram
+matrix \(a^2\bigl(\begin{smallmatrix}\alpha&\beta/2\\\beta/2&\alpha'\end{smallmatrix}\bigr)\),
+\(\alpha,\beta,\alpha'\in\Z\), \(\abs\beta\le\alpha\le\alpha'\), and put
+\(\mathsf d=4\alpha\alpha'-\beta^2\ge3\alpha\alpha'\). The condition says that
+\[
+  6\alpha'/\mathsf d,\qquad 6\alpha/\mathsf d,\qquad 3\beta/\mathsf d
+\]
+are integers. Then \(1\le6\alpha'/\mathsf d\le2/\alpha\). If \(\alpha=1\), the
+value \(2\) gives \(\alpha'=\beta^2=1\), and the value \(1\) is impossible. If
+\(\alpha=2\), then \(6\alpha'=\mathsf d\) forces \(\beta^2=2\alpha'=4\),
+\(\mathsf d=12\), and \(3\beta/\mathsf d\) is not an integer. Hence \(\Gamma'\)
+is isometric to \(L\). This also shows that \(\Gamma\) has rank two, since
+otherwise \(\Gamma'\) could have been chosen rectangular; so \(\Gamma=\Gamma'\).
+Finally, for \(\Gamma=L\) (after a rotation) the conditions
+\(\abs{k+u}^2\in k_1^2\Z\), \(u\in L^*\), mean that
+\(\abs k^2\in k_1^2\Z\) and \(2k\cdot u\in k_1^2\Z\), and these imply
+\(k\in L^*\). So the spectrum of \(\chi\) is the single point \(0\) of
+\(\R^2/L^*\). A bounded function on a discrete abelian group whose spectrum is
+one point \(0\) is constant~\cite[Chapter~7]{Rudin}. Since
+\(\chi\in\{0,1\}\) and \(\chi\ne0\), \(\chi\equiv1\), that is \(\mu-p_0=\Gamma\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ground}(b)]
+A periodic configuration \(Y=X+\Gamma\), with \(\Gamma\) any lattice, has
+energy per particle at least \(e\): the computation of
+Lemma~\ref{lem:identity}, case (P), holds for every lattice \(\Gamma\) and
+gives \(2\#X(\mathcal E-e)=\sum_{x\in X}\varphi(x)+\Psi\ge0\), where
+\(\mathcal E\) is the energy per particle. In case of equality
+\(\varphi=0\), so that all distances of distinct points of \(Y\) have
+\(\abs{p-q}^2/a^2\in\cN\), and \(\Psi=0\), so that \(\hat h(k)S(k)=0\) for all
+\(k\in\Gamma^*\), whence \(\sum_{y\in Y}h(z-y)=0\) for all \(z\). Apply
+Lemma~\ref{lem:rigidity}. Conversely \(L\) has energy \(e\) per particle.
+\end{proof}
+
+\section{Local crystallization}\label{sec:local}
+
+In this section \(h\) is a sharp minorant for \((m,n)\), configurations are of
+one of the types (F), (B), (P), and ``regular'' is as in
+Definition~\ref{def:regular}.
+
+\subsection{Hexagonal points and a large sieve}
+
+\begin{definition}
+Let \(0<\tau\le1/20\). A point \(y\in Y\) is \emph{\(\tau\)-hexagonal} if there
+are exactly six points \(y_k\in Y\) with \(0<\abs{y_k-y}\le1.3a\) and, numbered
+counterclockwise, the vectors \(p_k=y_k-y\) satisfy (indices mod \(6\))
+\[
+  \bigl|\abs{p_k}^2/a^2-1\bigr|\le\tau,\qquad
+  \bigl|\abs{p_{k+1}-p_k}^2/a^2-1\bigr|\le\tau .
+\]
+\end{definition}
+
+For the angle \(\vartheta\) between \(p_k\) and \(p_{k+1}\) this gives
+\(\abs{\cos\vartheta-\frac12}\le2\tau/(1-\tau)\), hence
+\(\abs{\vartheta-\pi/3}\le3\tau\); the six oriented angles add to \(2\pi\).
+Distinct \(\tau\)-hexagonal points are at distance at least \(a\sqrt{1-\tau}\),
+and a point of \(Y\) is one of the six neighbours of at most six
+\(\tau\)-hexagonal points, because two such points are seen from it under an
+angle larger than \(2\pi/7\).
+
+\begin{lemma}[large sieve]\label{lem:sieve}
+For every finite set \(W\subset\R^2\) (in case (P): of points distinct modulo
+\(\Gamma\)),
+\[
+  \sum_{z\in W}G(z)^2\le\Psi\cdot\max_{z\in W}\sum_{z'\in W}\abs{h(z-z')},
+\]
+where in case (P) the sum over \(z'\) runs over \(W+\Gamma\).
+\end{lemma}
+\begin{proof}
+Consider case (F) or (B), with \(\mu=\delta_X\) or \(\delta_X-\delta_S\), and
+let \(\hat\mu_+(k)=\int e^{ik\cdot x}d\mu(x)\). Then
+\[
+  G(z)=\frac1{(2\pi)^2}\int\hat h(k)\,\overline{\hat\mu_+(k)}\,e^{ik\cdot z}\,dk .
+\] For real \(c_z\),
+Cauchy--Schwarz with the positive weight \(\hat h\) gives
+\[
+  \Bigl|\sum_{z\in W}c_zG(z)\Bigr|^2\le\Psi\sum_{z,z'\in W}c_zc_{z'}h(z-z')
+  \le\Psi\Bigl(\max_z\sum_{z'}\abs{h(z-z')}\Bigr)\sum_zc_z^2 .
+\]
+Take \(c_z=G(z)\). Case (P) is the same with Fourier series on
+\(\R^2/\Gamma\).
+\end{proof}
+
+For \(\eta>0\) let \(A_\eta=\{y\in Y:\varphi(y)\ge\eta\}\). By
+\eqref{eq:identity} the number of points of \(A_\eta\cap Y^\circ\) is at most
+\(2\delta/\eta\); also \(\Psi\le2\delta\). If \(y\notin A_\eta\) then
+\(w(y-y')<\eta\) for all \(y'\in Y\setminus y\). Since \(w\) is continuous,
+tends to \(\infty\) at \(0\) and vanishes only on \(\abs x^2/a^2\in\cN\), this
+forces \(\abs{y-y'}^2/a^2\) to be close to \(\cN\), or large, when \(\eta\) is
+small.
+
+\subsection{Points which are not hexagonal}
+
+\begin{lemma}\label{lem:nonhex}
+Let \(0<\tau_0\le1/20\). There is \(K_1\), depending only on \(m,n,\tau_0\),
+such that in all cases at most \(K_1\delta\) points of \(Y^\circ\) are not
+\(\tau_0\)-hexagonal.
+\end{lemma}
+\begin{proof}
+Let \(Z_j=2^{-j}L\) and, for \(z\in\R^2\) and \(r>0\),
+\(B_r(z)=\sum_{y\in A_\eta,\,\abs{y-z}\ge r}\abs{h(z-y)}\). We claim that there
+are \(\eta>0\), \(r\ge2a\) and \(j\) such that a point \(x\in Y\) is
+\(\tau_0\)-hexagonal if no point of \(A_\eta\) is within \(2r\) of \(x\) and
+\(\abs{G(z)}<\eta\), \(B_r(z)<\eta\) for all \(z\in Z_j\) with
+\(\abs{z-x}\le r\).
+
+Suppose not. Taking \(\eta=1/i\) and \(r=j=i\) we get configurations \(Y_i\)
+and points \(x_i\) which satisfy the hypotheses but are not
+\(\tau_0\)-hexagonal; translate \(x_i\) to \(0\). The points of \(Y_i\) within
+\(2i\) of \(0\) are not in \(A_{1/i}\), so for points \(p\ne q\) in a fixed disc
+\(w(p-q)<1/i\), and \(\abs{p-q}^2/a^2\) tends to \(\cN\) uniformly. Thus the
+\(Y_i\) are uniformly separated near \(0\), and a subsequence converges on every
+disc to a set \(\mu\ni0\) with \(\abs{p-q}^2/a^2\in\cN\) for distinct
+\(p,q\in\mu\). Fix \(z\) and choose \(z_i\in Z_i-x_i\) with \(z_i\to z\). Split
+\(G_i(z_i)\) into the points within \(2i\) of \(0\), which are separated and
+have uniformly small tails as \(h=O(\abs\cdot^{-n})\) with \(n>2\); the points
+farther away not in \(A_{1/i}\), which are separated from all points and
+contribute \(o(1)\); and the points of \(A_{1/i}\) farther than \(2i\) from
+\(0\), which contribute at most \(B_i(z_i)<1/i\). Hence
+\(G_i(z_i)\to\sum_{p\in\mu}h(z-p)\). Since \(\abs{G_i(z_i)}<1/i\), this sum
+vanishes for every \(z\). By Lemma~\ref{lem:rigidity}, \(\mu\) is a copy of
+\(L\) through \(0\). Then for large \(i\) the points of \(Y_i\) within \(1.3a\)
+of \(0\) are close to the six neighbours of \(0\) in \(\mu\), and \(0\) is
+\(\tau_0\)-hexagonal, a contradiction.
+
+Now count. We may take \(\eta\) so small that two points of
+\(Y\setminus A_\eta\) are at distance at least \(a\sqrt{1-\tau_0}\). Let
+\(Y_1\) be the set of points of \(Y^\circ\) with no point of \(A_\eta\) within
+\(2r\). By Lemma~\ref{lem:packing}, \(\#(Y^\circ\setminus Y_1)\le
+C\#(A_\eta\cap Y^\circ)\). Each point of \(Y_1\) which is not hexagonal has a
+\(z\in Z_j\) within \(r\) with \(\abs{G(z)}\ge\eta\) or \(B_r(z)\ge\eta\), and
+each such \(z\) serves a bounded number of points of \(Y_1\). By
+Lemma~\ref{lem:sieve} the number of \(z\) of the first kind is at most
+\(\Lambda_j\Psi/\eta^2\), where \(\Lambda_j=\sup_z\sum_{z'\in Z_j}\abs{h(z-z')}<\infty\).
+The number of the second kind is at most \(\sum_zB_r(z)/\eta\), which is at
+most \(\#(A_\eta\cap Y^\circ)\,\Lambda_j/\eta\). (In case (P) all points and
+all \(z\) are counted modulo \(\Gamma\); \(Z_j\) is invariant under
+\(\Gamma\subset L\).) With \(\#(A_\eta\cap Y^\circ)\le2\delta/\eta\) and
+\(\Psi\le2\delta\) this gives the claim.
+\end{proof}
+
+\subsection{Explicit constants for the \texorpdfstring{\((12,6)\)}{(12,6)} potential}
+
+Let \((m,n)=(12,6)\), \(h\) the function of Proposition~\ref{prop:lj},
+\(\tau_0=1/50\) and \(d_0=a\sqrt{1-\tau_0}\). The program
+\code{verify\_local\_constants.py} proves the following, using the Taylor
+models of \(F_1\).
+\begin{enumerate}
+\item[(N1)] \(w(a\sqrt s)\ge\eta:=3.497\times10^{-6}\) for \(0<s\le4-\frac1{16}\)
+with \(\abs{s-1}\ge\tau_0\) and \(\abs{s-3}\ge\tau_0\).
+\item[(N2)] \(w(a\sqrt s)\ge\kappa_1(s-1)^2\) for \(\abs{s-1}\le\tau_0\), with
+\(\kappa_1=4.70\). (Here \(w(r)\) means \(w\) at distance \(r\).)
+\item[(N3)] With \(v_3=\abs{V(a\sqrt{3-\tau_0})}\) and
+\(M(r)=4d_0^{-2}(r-d_0/2)^{-4}\): \(v_3\le0.078572\),
+\(M_2:=M(a\sqrt{3-\tau_0})\le1.884\), \(M_3:=M(a\sqrt{4-1/16})\le0.8802\) and
+\(2\abs e-(5+10v_3+M_3)\ge0.098\).
+\item[(N4)] \(\sum_{u\in W}\abs{h(z-u)}\le442\) whenever \(W\) has mutual
+distances at least \(d_0\) and \(z\in W\).
+\end{enumerate}
+For (N4) one uses \(\abs h\le h(0)\), since \(\hat h\ge0\), and
+\(\abs{h(x)}\le r^{-12}+2r^{-6}+2098\,e^{-\pi\theta r^2/a^2}\), \(r=\abs x\).
+
+\begin{lemma}\label{lem:explicit}
+Lemma~\ref{lem:nonhex} holds for \((12,6)\) and \(\tau_0=1/50\) with
+\(K_1=4.01\times10^7\).
+\end{lemma}
+\begin{proof}
+Let \(A=A_\eta\) with \(\eta\) from (N1). If \(x\notin A\) and \(y\ne x\), then
+\(s=\abs{x-y}^2/a^2\) lies in \((1-\tau_0,1+\tau_0)\), in
+\((3-\tau_0,3+\tau_0)\), or in \((4-\frac1{16},\infty)\). Let \(Y_1\) be the set
+of points of \(Y^\circ\setminus A\) with no point of \(A\) within
+\(a\sqrt{1+\tau_0}\). A point of \(A\) has at most six points outside \(A\)
+within that distance (they are seen under angles larger than \(58^\circ\)), so
+\(\#(Y^\circ\setminus Y_1)\le7\#A\). (Here and below points of \(A\) are
+counted in \(Y^\circ\), and modulo \(\Gamma\) in case (P).)
+
+Let \(x\in Y_1\). The points within \(1.3a\) are in the first range and not in
+\(A\), so there are at most six. If there are six, consecutive angles are at
+most \(360^\circ-5\cdot58.69^\circ<66.6^\circ\), so consecutive points have
+squared distance at most \(1.26a^2\), hence in the first range; thus \(x\) is
+\(\tau_0\)-hexagonal. So if \(x\) is not hexagonal it has at most five
+neighbours in the first range, and
+\(\sum_{y\ne x}V(\abs{x-y})\) is at least the sum of the following: \(-5\) for
+the first shell; \(-10v_3\) for the points outside \(A\) with
+\(s\approx3\), of which there are at most ten; \(-M_3\) for the points outside
+\(A\) with \(s>4-\frac1{16}\), by Lemma~\ref{lem:packing} and
+\(V\ge-2r^{-6}\); and \(-B(x)\), where
+\(B(x)=\sum_{y\in A,\,\abs{x-y}^2\ge(3-\tau_0)a^2}\abs{V(\abs{x-y})}\).
+(Points of \(A\) are farther than \(a\sqrt{1+\tau_0}\) from \(x\), hence have
+\(s>3-\tau_0\).) By (N3),
+\(\sum_{y\ne x}V\ge2e+0.098-B(x)\), and \eqref{eq:pointwise} gives
+\(G(x)\ge0.098-\eta-B(x)\). Hence \(B(x)\ge0.03\) or \(G(x)\ge0.06\). Now
+\(\sum_{x\in Y_1}B(x)\le M_2\#A\), so the first case occurs at most \(63\#A\)
+times; and by Lemma~\ref{lem:sieve} and (N4) the second at most
+\(442\,\Psi/0.0036\) times. Altogether the number of non-hexagonal points is at
+most
+\[
+  70\,\#A+\frac{442\Psi}{0.0036}\le\max\Bigl(\frac{70}{\eta},\frac{442}{0.0036}\Bigr)
+  \Bigl(\sum_{Y^\circ}\varphi+\Psi\Bigr)\le\frac{140}{\eta}\,\delta\le4.01\times10^7\,\delta .
+\qedhere
+\]
+\end{proof}
+
+\subsection{Propagation, and the proof of Theorem~\ref{thm:local}}
+
+Let \(e_k=a(\cos\frac{k\pi}3,\sin\frac{k\pi}3)\), and let \(H_\nu\) be the set
+of points of \(L\) at graph distance at most \(\nu\) from \(0\) in the
+triangular lattice.
+
+\begin{lemma}\label{lem:propagate}
+Let \(x\in Y\), \(\tau\le1/20\), \(\nu\ge1\), and suppose all points of \(Y\)
+within \(1.03\,\nu a\) of \(x\) are \(\tau\)-hexagonal. Then there are a
+rotation \(Q\) and \(\Phi:H_\nu\to Y\) with \(\Phi(0)=x\) and
+\(\abs{\Phi(v)-x-Qv}\le11a\tau\,d(v)^2\), \(d(v)\) being the graph distance.
+\end{lemma}
+\begin{proof}
+Number the neighbours of a hexagonal point \(y\) counterclockwise,
+\(N_0,\dots,N_5\). Then \(N_k-y\) has argument
+\(\vartheta_y+k\pi/3+\epsilon_{y,k}\), where \(\vartheta_y\) is the argument of
+\(N_0-y\) and \(\abs{\epsilon_{y,k}}\le9\tau\), and length \(a\) up to
+\(a\tau\); hence \(\abs{N_k-y-R(\vartheta_y)e_k}\le10.3\,a\tau\), where
+\(R(\cdot)\) is rotation. Fix for each \(v\in H_\nu\) a shortest path
+\(0=v_0,\dots,v_d=v\), with lattice steps \(v_{i+1}=v_i+e_{j_i}\). Put
+\(y_0=x\), \(y_{i+1}=N_{j_i}(y_i)\), and choose the numbering at \(y_{i+1}\)
+such that \(N_{j_i+3}(y_{i+1})=y_i\). All \(y_i\) are within
+\(\nu a\sqrt{1+\tau}\le1.03\nu a\) of \(x\), hence hexagonal. Looking at the edge
+\(y_iy_{i+1}\) from both ends shows
+\(\abs{\vartheta_{y_{i+1}}-\vartheta_{y_i}}\le18\tau\) (mod \(2\pi\)). With
+\(Q=R(\vartheta_x)\) and \(\Phi(v)=y_d\),
+\[
+  \abs{\Phi(v)-x-Qv}\le\sum_{i<d}\bigl(10.3+18i\bigr)a\tau\le11a\tau d^2 .
+  \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:local}]
+We prove it for the points of \(Y^\circ\) in all three cases. Let
+\(\tau_0=1/50\), let \(K_1\) be as in Lemma~\ref{lem:nonhex} (or
+\ref{lem:explicit}), \(\nu=\lceil2(R+a)/(\sqrt3a)\rceil\),
+\(\tau=\min\{\tau_0,\eps/(11a\nu^2)\}\) and
+\(\eta_\tau=\min\{w(a\sqrt s):\tau\le\abs{s-1}\le\tau_0\}>0\) (for
+\(\tau=\tau_0\) take the two endpoints). Let \(B_\tau\) be the set of points
+which are not \(\tau\)-hexagonal. A point which is \(\tau_0\)- but not
+\(\tau\)-hexagonal, or one of its neighbours, lies in \(A_{\eta_\tau}\). Hence
+\[
+  \#B_\tau\le K_1\delta+7\#A_{\eta_\tau}\le(K_1+14/\eta_\tau)\,\delta .
+\]
+Let \(x\) be such that no point of \(B_\tau\) is within \(1.03\nu a\). Take \(Q\)
+and \(\Phi\) from Lemma~\ref{lem:propagate}. A vector \(v\in L\) with
+\(\abs v\le R+a\) has graph distance at most \(\nu\), so
+\(\pi=\Phi\) satisfies \(\abs{\pi(v)-x-Qv}\le11a\tau\nu^2\le\eps\). If
+\(y\in Y\) with \(\abs{y-x}\le R\), let \(v\) be a point of \(L\) nearest to
+\(Q^{-1}(y-x)\). Then \(\abs v\le R+a/\sqrt3\) and
+\(\abs{y-\pi(v)}\le a/\sqrt3+a/4<a\sqrt{1-\tau}\); since \(\pi(v)\) is
+hexagonal, \(y=\pi(v)\). So \(x\) is regular. Therefore a defective point lies
+in \(B_\tau\), or is hexagonal and within \(1.03\nu a\) of a point of
+\(B_\tau\). By Lemma~\ref{lem:packing} each point of \(B_\tau\) accounts for at
+most \((1+2.1\nu)^2\) points of the second kind, so the number of defective
+points is at most \((1+(1+2.1\nu)^2)(K_1+14/\eta_\tau)\delta\).
+
+Finally \(F_1(1)=F_1'(1)=0\) and \(F_1''(1)>0\) (the node cell; for general
+exponents integrate \(DF_1''>0\)), so \(w(a\sqrt s)\ge\kappa_1(s-1)^2\) near
+\(s=1\) and \(\eta_\tau\ge\kappa_1\tau^2\) for small \(\tau\). Hence
+\(C(R,\eps)=O(R^6\eps^{-2})\). For \((12,6)\), (N2) gives \(14/\eta_\tau\le
+14/(\kappa_1\tau^2)\le3\tau^{-2}\).
+\end{proof}
+
+The linear dependence on \(\delta\) is optimal: a single vacancy costs a bounded
+amount of energy and makes about \(R^2\) points defective. Dilating \(L\) shows
+that \(C(R,\eps)\) must be at least of order \(R^2/\eps^2\); we have not
+optimised the exponents.
+
+\subsection{Infinite configurations and point processes}
+
+\begin{corollary}\label{cor:infinite}
+Let \(X\subset\R^2\) be locally finite and \(B_M\) the disc of radius \(M\).
+If \(\delta(X\cap B_M)=o(\#(X\cap B_M))\) along a sequence of \(M\), then along it
+the proportion of points of \(X\cap B_M\) which are \((R,\eps)\)-regular in
+\(X\) tends to \(1\).
+\end{corollary}
+\begin{proof}
+Let \(R_1=R+4a\) and let \(x\) be \((R_1,\eps)\)-regular in \(X\cap B_M\). Choose
+\(v\in L\) with \(\abs v\le R_1+a\) such that \(Qv\) is within \(a/\sqrt3\) of
+\((R_1+0.4a)x/\abs x\); then \(\abs{\pi(v)}\ge\abs x+R+3a\), so
+\(\abs x\le M-R-3a\). Hence \(X\cap\bar B_R(x)\subset B_M\), and \(x\) is
+\((R,\eps)\)-regular in \(X\). Apply Theorem~\ref{thm:local}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ground}(c)]
+Let \(\mathsf X\) be a stationary simple point process of intensity
+\(\lambda\in(0,\infty)\) and \(B_M\) the disc of radius \(M\). Since
+\(E(\mathsf X\cap B_M)\ge e\,\#(\mathsf X\cap B_M)\), the energy per particle
+\(\bar e(\mathsf X)=\liminf_M\E E(\mathsf X\cap B_M)/(\lambda\abs{B_M})\) is
+defined and at least \(e\). For \(\mathsf X=QL+U\) as in the statement,
+\(\delta(\mathsf X\cap B_M)=o(M^2)\) deterministically, as in
+Lemma~\ref{lem:blocks}, so \(\bar e=e\). Conversely, if \(\bar e=e\) then
+\(\E\,\delta(\mathsf X\cap B_M)=o(M^2)\) along a subsequence. Fix \(R,\eps\) and
+let \(\mathcal F\) be the set of configurations containing \(0\) in which \(0\)
+is \((R,\eps)\)-defective. A point \(x\in B_{M-R-2a}\) which is defective in
+\(\mathsf X\) is defective in \(\mathsf X\cap B_M\). Taking expectations, by
+Theorem~\ref{thm:local} and the Campbell--Mecke
+formula~\cite[Chapter~13]{DVJ},
+\[
+  \lambda\abs{B_{M-R-2a}}\,\Prob^0(\mathcal F)\le C(R,\eps)\,\E\,\delta(\mathsf X\cap B_M)
+  =o(M^2),
+\]
+where \(\Prob^0\) is the Palm distribution. Hence \(\Prob^0(\mathcal F)=0\), and
+\(\Prob^0\)-almost surely \(0\) is \((R,1/k)\)-regular for all integers \(R,k\).
+Taking a limit of the rotations shows that almost surely under \(\Prob^0\) the
+configuration is a rotated copy of \(L\). By the Campbell--Mecke formula again,
+almost surely \(\mathsf X\) is empty or a translate of a rotated copy of
+\(L\), and stationarity makes the translation uniform given the rotation.
+\end{proof}
+
+\section{Surface energy}\label{sec:surface}
+
+\subsection{The lower bound of order \texorpdfstring{\(\sqrt N\)}{sqrt N}}
+
+\begin{lemma}\label{lem:walk}
+Every set \(X\) of \(N\) points has at least \(\sqrt{N/10}\) points which are not
+\(1/50\)-hexagonal.
+\end{lemma}
+\begin{proof}
+Let \(x\) be hexagonal. Consecutive neighbours differ in angle by at most
+\(\pi/3+3/50\), so there is a neighbour \(x'\) whose direction from \(x\) lies in
+\([90^\circ,153.4^\circ]\): it is at least \(0.44a\) higher than \(x\) and at
+most \(0.91a\) to the left of it. Likewise there is one rising at least as much
+and lying at most \(0.91a\) to the right. Walk upwards from \(x\), going left
+unless the current point is to the left of \(x\), and right otherwise; the
+horizontal distance from \(x\) stays at most \(0.91a\). The walk ends, and it
+can only end at a point \(y\) which is not hexagonal. Walking to the right in
+the same way ends at a non-hexagonal point \(z\) whose height differs from that
+of \(x\) by at most \(0.91a\). Thus \(x\) lies in a square of side \(1.82a\)
+determined by the pair \((y,z)\). Hexagonal points are \(0.98a\) apart, so each
+such square holds at most \(9\) of them. If \(I\) denotes the set of
+non-hexagonal points, then \(N\le9(\#I)^2+\#I\le10(\#I)^2\) if \(I\ne\emptyset\),
+and \(I\) is non-empty because a walk ends in it.
+\end{proof}
+
+With Lemma~\ref{lem:nonhex} this gives \(\delta(X)\ge\sqrt N/(\sqrt{10}K_1)\),
+which for \((12,6)\) is at least \(7.8\times10^{-9}\sqrt N\). Together with
+Lemma~\ref{lem:blocks} this proves Theorem~\ref{thm:surface} for \(n>3\).
+
+\subsection{Long-range tails: \texorpdfstring{\(2<n\le3\)}{2<n<=3}}
+
+\begin{lemma}\label{lem:hhat}
+For \(2<n<4\) there are \(c,k_0>0\) with \(\hat h(k)\ge c\abs k^{n-2}\) for
+\(\abs k\le k_0\).
+\end{lemma}
+\begin{proof}
+\(\hat h\) is a positive multiple of
+\(G(y)=\hat V_L(y)+e^{-\pi\theta y}H_2(y)\), with \(G(0)=0\) and \(H_2\) smooth.
+In \(\hat V_L(y)-\hat V_L(0)\) the attractive part of \(W\) contributes a
+positive multiple of \(\int_0^\kappa\tau^{Q-2}(1-e^{-\kappa^2y/\tau})d\tau\),
+which is asymptotic to \(c'y^{Q-1}\) with \(c'>0\) because \(1<Q<2\); all other
+terms are \(o(y^{Q-1})\).
+\end{proof}
+
+Fix a Schwartz function \(\psi\ge0\), \(\psi\ne0\), with \(\hat\psi\) supported
+in \(\abs k\le k_0<k_1\), and put \(\rho=\psi*\sum_{x\in X}\delta_x\ge0\). Then
+\(\abs{\hat\rho(k)}=\abs{\hat\psi(k)}\abs{S(k)}\), and Lemma~\ref{lem:hhat}
+gives
+\begin{equation}\label{eq:sobolev}
+  \Psi\ge c\int\abs k^{n-2}\abs{\hat\rho(k)}^2\,dk ,
+\end{equation}
+and \(2\delta\ge\Psi\) by \eqref{eq:identity}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:surface} for \(2<n<3\)]
+By the Sobolev inequality~\cite[Theorem~1.38]{BCD} with exponent
+\(s=(n-2)/2\) and \(p=4/(4-n)\), the right side of \eqref{eq:sobolev} is at
+least \(c\norm\rho_p^2\). Since \(\psi\ge0\) and \(p\ge1\),
+\(\norm\rho_p^p\ge N\norm\psi_p^p\). Hence
+\(\delta\ge cN^{2/p}=cN^{2-n/2}\). No separation of the points is used. The
+upper bound is Lemma~\ref{lem:blocks}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:surface} for \(n=3\)]
+The upper bound is Lemma~\ref{lem:blocks}. Every configuration has a
+non-hexagonal point, so \(\delta\ge1/K_1\) and it suffices to treat large \(N\);
+we may also assume \(\delta\le\sqrt N\log N\). Let \(\bar\rho=\rho_0\hat\psi(0)\)
+be the constant value of \(\psi*\sum_{v\in L}\delta_v\). Let \(B\) be the set of
+points which are not \(\tau\)-hexagonal for a small fixed \(\tau\); then
+\(\#B=O(\delta)\). We claim that
+\(\mathcal M=\{x:\bar\rho/4<\rho(x)<3\bar\rho/4\}\) has area \(O(\delta)\). Let
+\(x\) be farther than a large \(r_1\) from \(B\) and let
+\(E_B(x)=\sum_{b\in B,\,\abs{b-x}>r}\psi(x-b)\le\bar\rho/8\), with
+\(1\ll r\ll r_1\). If there is a point of \(X\) within \(r/2\) of \(x\), then by
+Lemma~\ref{lem:propagate} and the argument of Theorem~\ref{thm:local} the
+points of \(X\) near it form an accurate piece of \(L\), and the other points
+contribute to \(\rho(x)\) a small amount from the hexagonal ones plus
+\(E_B(x)\); so \(\rho(x)\ge3\bar\rho/4\). Otherwise
+\(\rho(x)\le\bar\rho/4\). Hence \(\mathcal M\) is contained in the union of the
+\(r_1\)-neighbourhood of \(B\) and the set where \(E_B>\bar\rho/8\), of area at
+most \(\pi r_1^2\#B+8\norm\psi_1\#B/\bar\rho\). Also
+\(\mathcal A=\abs{\{\rho\ge3\bar\rho/4\}}\ge cN\): all but \(O(\delta)=o(N)\)
+points of \(X\) are farther than \(r_1\) from \(B\), and around each of them
+\(\rho\ge3\bar\rho/4\) on a disc of radius \(a/3\).
+
+Let \(K(x)=\min(1,\abs x^{-3})\) and
+\([f]^2=\iint(f(x)-f(y))^2K(x-y)\,dx\,dy\). Since
+\(\hat K(0)-\hat K(k)\le C\abs k\),
+\([\rho]^2\le C\int\abs k\abs{\hat\rho}^2\le C'\Psi\). Let
+\(f=\min((\rho-\bar\rho/4)_+,\bar\rho/2)\). Then \([f]\le[\rho]\), and by the
+Riesz rearrangement inequality \([f]\ge[f^*]\), where \(f^*\) is the symmetric
+decreasing rearrangement. Now \(f^*=\bar\rho/2\) on a disc of radius \(r_A\)
+with \(\pi r_A^2=\mathcal A\), and \(f^*=0\) outside a disc of radius
+\(r_A+\omega\) with \(\omega\le\abs{\mathcal M}/(\pi r_A)\). For a point at depth
+\(t\) inside the first disc,
+\(\int_{\abs y\ge r_A+\omega}K(x-y)\,dy\ge c/(t+\omega+1)\). Therefore
+\[
+  [f^*]^2\ge c\,r_A\log\Bigl(1+\frac{r_A}{2(\omega+1)}\Bigr).
+\]
+Here \(r_A\ge c\sqrt N\) and \(\omega\le C\delta/\sqrt N\le C\log N\), so
+\([f^*]^2\ge c\sqrt N\log N\), and \(\delta\ge\Psi/2\ge c\sqrt N\log N\).
+\end{proof}
+
+\section{Positive temperature: canonical ensembles}\label{sec:canonical}
+
+In this section \(V(r)=r^{-12}-2r^{-6}\), \(h\) is the function of
+Proposition~\ref{prop:lj}, \(w=V-h\), \(h_6\) is the function of
+Proposition~\ref{prop:pure} and \(w_6(x)=\abs x^{-12}-h_6(x)\). The numerical
+constants below are verified by \code{verify\_temperature\_constants.py}.
+
+\subsection{Compressed crystals}
+
+For \(t\in[1,2]\) let \(\ell=a\,t^{-1/6}\) and
+\[
+  h_\ell(x)=t\,h(xa/\ell)+a^{-12}(t^2-t)\,h_6(x/\ell).
+\]
+
+\begin{lemma}\label{lem:compressed}
+\(\hat h_\ell\ge0\) and \(h_\ell\le V\), with
+\(w_\ell:=V-h_\ell=t\,w(\cdot\,a/\ell)+a^{-12}(t^2-t)\,w_6(\cdot/\ell)\ge w(\cdot\,a/\ell)\).
+Moreover \(\sum_{v\in\ell A_2}h_\ell(z-v)=c_t:=12\abs e(t^2-t)\) for all \(z\),
+and \(c_t-h_\ell(0)/2=\mu_t\), \(\rho_\ell\hat h_\ell(0)=c_t\).
+\end{lemma}
+\begin{proof}
+The identity for \(w_\ell\) follows from
+\(V(x)=t\,V(xa/\ell)+a^{-12}(t^2-t)\abs{x/\ell}^{-12}\). In the sum over
+\(\ell A_2\), the part with \(h\) vanishes by \eqref{eq:poisson0}, and by
+Poisson summation the part with \(h_6\) equals
+\(\hat h_6(0)/(\sqrt3/2)=6Z(12)\) times \(a^{-12}(t^2-t)\); note
+\(a^{-12}Z(12)=2\abs e\). Then
+\(h_\ell(0)=2\abs et+10\abs e(t^2-t)\), which gives \(\mu_t\), and the last
+identity is Poisson summation at frequency zero.
+\end{proof}
+
+Consider frozen boundary configurations \(Y=X\cup(\ell A_2\setminus S)\) at
+spacing \(\ell\) and put
+\(\delta_t=H(X)-H(S)-\mu_t(\#X-\#S)\); free configurations are included with
+\(t=1\), \(S=\emptyset\). The proof of Lemma~\ref{lem:identity}, with
+\(\sum_{\ell A_2}h_\ell=c_t\) in place of \eqref{eq:poisson0}, gives
+\begin{equation}\label{eq:identityt}
+  2\delta_t=\sum_{y\in Y}\varphi_\ell(y)+\iint h_\ell(u-v)\,d\mu(u)\,d\mu(v),
+  \qquad\mu=\delta_X-\delta_S,
+\end{equation}
+where \(\varphi_\ell\) is formed with \(w_\ell\). Since \(w_\ell\ge
+w(\cdot\,a/\ell)\) and \(\hat h_\ell\ge t\,\widehat{h(\cdot\,a/\ell)}\), this
+shows \(\delta_t(X;S)\ge\delta_1(\tfrac a\ell X;\tfrac a\ell S)\ge0\):
+compression only makes the structure more rigid. Consequently at most
+\(K_1\delta_t\) points of \(Y\) are not \(1/50\)-hexagonal at spacing \(\ell\),
+and at most \(C(R,\eps)\delta_t\) are \((R,\eps)\)-defective at spacing
+\(\ell\). The same holds for periodic configurations.
+
+\subsection{The volume of low-energy regions}
+
+\begin{lemma}\label{lem:volume}
+Let \(\ell\in[a2^{-1/6},a]\), let \(\xi=\emptyset\) or
+\(\xi=\ell A_2\setminus S\), let \(\Lambda\subset\R^2\) be bounded and
+measurable, \(N\ge1\), and let \(\delta:\Lambda^N\to[0,\infty]\) be measurable.
+Assume that for almost every \(X=(x_1,\dots,x_N)\), with \(Y=X\cup\xi\):
+\begin{enumerate}
+\item[(V1)] \(\delta(X)\ge\sum_{\{y,y'\}\in\mathcal P}\omega(y-y')\) for every
+family \(\mathcal P\) of distinct pairs of points of \(Y\), each containing a
+point of \(X\), where \(\omega\ge0\) and
+\(\omega(z)\ge\kappa_1(\abs z^2/\ell^2-1)^2\) if
+\(\bigl|\abs z^2/\ell^2-1\bigr|\le1/50\), \(\kappa_1=4.70\);
+\item[(V2)] at most \(K_1\delta(X)\) points of \(X\) are not \(1/50\)-hexagonal at
+spacing \(\ell\), \(K_1=4.01\times10^7\).
+\end{enumerate}
+Let \(\mathsf M\) be the number of half-open squares of side \(\ell/2\), of a
+fixed tiling, which meet \(\Lambda\). Then for every \(u\ge2\times10^{10}\),
+\[
+  \int_{\Lambda^N}e^{-u\delta(X)}\,dX\le
+  \Bigl(\mathsf M\,\frac{\ell^2}{a^2}\,\frac{2\nu^6\mathsf v}{2u}\Bigr)^N,
+  \qquad\mathsf v=1.545,
+\]
+with \(\nu=65\), and with \(\nu=49\) if \(\xi=\emptyset\) or
+\(\mathrm{dist}(\Lambda,\xi)>1.01\ell\).
+\end{lemma}
+
+By \eqref{eq:identityt}, (N2) and Lemma~\ref{lem:explicit}, the excess
+\(\delta_t\) satisfies (V1) with \(\omega=w_\ell\) and (V2).
+
+\begin{proof}
+The idea is that around hexagonal points almost every particle can be located
+by two bonds of length close to \(\ell\), each of which costs a factor of order
+\(u^{-1/2}\) in volume, while the particles which cannot are controlled by the
+number of bad particles, whose Boltzmann weight is very small.
+
+\emph{Sectors.} For a configuration in general position let \(c(i)\) be the
+square containing \(x_i\), let \(H\) be the set of indices \(i\) for which
+\(x_i\) is hexagonal, and for \(i\in H\) let
+\(\nu_i(0),\dots,\nu_i(5)\) be the names of its six neighbours in
+counterclockwise order (the index of a mobile point, or the site of a frozen
+one), starting at a neighbour chosen by a fixed rule. The sets
+\(D(c,H,\nu)\) of configurations with given data partition \(\Lambda^N\) up to
+a null set.
+
+\emph{Counting.} There are at most \(\mathsf M^N\) choices of \(c\) and \(2^N\)
+of \(H\). A square has diameter \(\ell/\sqrt2<\ell\sqrt{0.98}\), so the square
+of a hexagonal point contains no other point of \(Y\). A neighbour of \(x_i\)
+is within \(1.01\ell\); if it is mobile, it lies in one of the \(49\) squares
+of the \(7\times7\) block around \(c(i)\), and if it is frozen, it is one of at
+most \(16\) sites. Let \(M_i\) be the number of mobile indices in this block.
+Each index is counted in at most \(49\) of the \(M_i\), \(i\in H\), since these
+\(x_i\) lie in different squares; hence \(\sum_{i\in H}(M_i+16)\le49N+16\#H\le65N\)
+and the number of choices of \(\nu\) is at most
+\[
+  \prod_{i\in H}(M_i+16)^6\le\Bigl(\frac{65N}{\#H}\Bigr)^{6\#H}\le65^{6N}.
+\]
+Without frozen neighbours \(65\) becomes \(49\). So there are at most
+\((2\mathsf M\nu^6)^N\) sectors.
+
+\emph{An order of location} depending only on the data of the sector. Join
+\(i,j\in H\) if \(j\) occurs among the \(\nu_i\); on a non-empty sector this is
+symmetric. Treat the frozen points as located and process the components
+\(\mathsf K\) of this graph one after another. Call \(\mathsf K\) of type (i) if
+some \(i\in\mathsf K\) has two consecutive frozen neighbours, and of type (ii)
+otherwise. In a type (i) component, first locate such an \(x_i\) by its two
+bonds to these neighbours. In a type (ii) component, first locate \(x_i\), \(i\)
+minimal, freely (a \emph{root}); if none of its neighbours is located, locate
+\(x_{\nu_i(0)}\) by one bond to \(x_i\). Then go around \(i\) counterclockwise
+from a located neighbour and locate each new neighbour by two bonds, to the
+centre \(x_i\) and to the previous neighbour. Continue breadth first: if
+\(i'\in\mathsf K\) is a neighbour of a treated \(i''\), then \(x_{i'}\) and
+\(x_{i''}\) are located, and going around \(i'\) from \(i''\) locates its other
+neighbours by two bonds. No point of \(\mathsf K\) was located before
+\(\mathsf K\) was processed, because of the symmetry. Finally locate the
+remaining mobile points, which are not in \(H\), freely.
+
+A type (ii) component has a mobile neighbour which is not hexagonal. Indeed,
+take a generic direction \(e_*\) and \(i\in\mathsf K\) maximising \(x_i\cdot e_*\).
+The open half plane \(\{(x-x_i)\cdot e_*>0\}\) contains two consecutive
+neighbours of \(x_i\), and neither is in \(\mathsf K\). They are not both frozen,
+so one of them is a mobile point not in \(\mathsf K\), hence not in \(H\). Let
+\(\mathsf B=\{1,\dots,N\}\setminus H\). A point is a neighbour of at most six
+hexagonal points, so there are at most \(6\#\mathsf B\) components of type (ii).
+Consequently the numbers \(n_0\) of freely located and \(n_1\) of one-bond
+points satisfy \(n_0\le7\#\mathsf B\), \(n_1\le6\#\mathsf B\). All other mobile
+points, \(n_2=N-n_0-n_1\) of them, are located by two bonds. The bonds used are
+distinct pairs, each contains a mobile point, and on the sector each has
+squared length in \(\ell^2[0.98,1.02]\).
+
+\emph{Integration.} On the sector, (V1) and (V2) give, with
+\(\gamma=u\kappa_1/2\) and \(s=\) squared length\(/\ell^2\),
+\[
+  e^{-u\delta}\le e^{-\frac u2\sum\omega}\,e^{-\frac u2\#\mathsf B/K_1}
+  \le e^{-u\#\mathsf B/(2K_1)}\prod_{\rm bonds}e^{-\gamma(s-1)^2}.
+\]
+Integrate the variables in the reverse order of their location, each time over
+the last one, the earlier ones being fixed. A free point is in its square:
+volume at most \(\ell^2/4\). A one-bond point:
+\(\int_{\abs{s-1}\le1/50}e^{-\gamma(s-1)^2}dx\le\pi\ell^2\sqrt{\pi/\gamma}
+=:\mathsf V_1\). A two-bond point, attached to \(p,q\): change variables to
+\((s_1,s_2)=(\abs{x-p}^2,\abs{x-q}^2)/\ell^2\). The Jacobian is
+\(2\sqrt{\mathsf H}/\ell^2\), where
+\(\mathsf H=2(s_0s_1+s_0s_2+s_1s_2)-s_0^2-s_1^2-s_2^2\) and
+\(s_0=\abs{p-q}^2/\ell^2\). On \([0.98,1.02]^3\) the function \(\mathsf H\)
+increases in each variable, so the Jacobian is at least \(3.394/\ell^2\), and
+each \((s_1,s_2)\) has at most two preimages. Hence the integral is at most
+\(\mathsf V_2:=2\pi\ell^2/(3.394\,\gamma)\le(\ell/a)^2\mathsf v/(2u)\). Since
+\((\ell^2/4)/\mathsf V_2\le0.318\,u\) and \(\mathsf V_1/\mathsf V_2\le4.62\sqrt u\),
+\[
+  \int_{D}e^{-u\delta}\le\mathsf V_2^N\bigl((0.318u)^7(4.62\sqrt u)^6
+  e^{-u/(2K_1)}\bigr)^{\#\mathsf B}
+  \le\mathsf V_2^N\bigl(3.2\,u^{10}e^{-u/(2K_1)}\bigr)^{\#\mathsf B}\le\mathsf V_2^N
+\]
+for \(u\ge2\times10^{10}\). Sum over the sectors.
+\end{proof}
+
+\subsection{The partition function}
+
+Let
+\(M_2(d)=\sup_{\abs{r-d}\le2\cdot10^{-6}}\max(\abs{V''(r)},\abs{V'(r)}/r)\) and
+\(C_2(\ell)=\frac14\sum_{v\in\ell A_2\setminus0}M_2(\abs v)\). Then
+\(C_2(a)\le150\) and \(C_2(\ell)\le2400\) for \(\ell\in[a2^{-1/6},a]\).
+
+\begin{lemma}\label{lem:lower}
+Let \(C\subset\ell A_2\) consist of \(N\) points, let \(\Phi\) be the energy of
+\(N\) points, free or with frozen points \(\ell A_2\setminus C\), let
+\(r^2=1/(C_2(\ell)\beta)\le10^{-12}\) and \(\Lambda\supset\bigcup_{x\in C}B(x,r)\).
+Then
+\[
+  \int_{\Lambda^N}e^{-\beta(\Phi(X)-\Phi(C))}\,dX\ge
+  N!\,\Bigl(\frac{\pi}{eC_2(\ell)\beta}\Bigr)^N.
+\]
+\end{lemma}
+\begin{proof}
+The \(N!\) products of discs \(\prod_iB(x_{\pi(i)},r)\) are disjoint. On one of
+them write \(X=C+U\) with \(U\) uniform; by Jensen the integral is at least
+\((\pi r^2)^N\exp(-\beta\,\E[\Phi(C+U)-\Phi(C)])\). By Taylor's formula the
+linear terms vanish on average, and \(\E\abs{u_i-u_j}^2=r^2\),
+\(\E\abs{u_i}^2=r^2/2\); hence
+\(\E[\Phi(C+U)-\Phi(C)]\le\frac{r^2}4\sum_{x\in C}\sum_{v\ne0}M_2(\abs v)
+=C_2Nr^2\).
+\end{proof}
+
+\begin{lemma}\label{lem:convex}
+Let \(Z(\beta)=\int e^{-\beta\delta}\) with \(\delta\ge0\), and \(\E_\beta\) the
+expectation for the density \(e^{-\beta\delta}/Z(\beta)\). Then
+\(\E_\beta\delta\le\frac2\beta\log\frac{Z(\beta/2)}{Z(\beta)}\),
+\(\E_\beta e^{\beta\delta/2}=Z(\beta/2)/Z(\beta)\), and for \(M>1\),
+\(\E_\beta\delta\ge\log\frac{Z(\beta)}{Z(M\beta)}/((M-1)\beta)\).
+\end{lemma}
+\begin{proof}
+\(\log Z\) is convex in \(\beta\) with derivative \(-\E_\beta\delta\).
+\end{proof}
+
+\subsection{The three ensembles}
+
+\begin{proof}[Proof of Theorem~\ref{thm:canonical}(a)]
+Here \(\delta=\delta_t\) with \(\#X=\#S=N\). The Voronoi cell of \(\ell A_2\)
+meets at most \(16\) squares of side \(\ell/2\), so
+\(\mathsf M\le16N\). Lemma~\ref{lem:volume} with \(u=\beta/2\) gives
+\(Z(\beta/2)\le(16N\cdot2\cdot65^6\mathsf v/\beta)^N\le N!\,(A_F/\beta)^N\) with
+\(A_F=16e\cdot2\cdot65^6\mathsf v\le1.02\times10^{13}\). Lemma~\ref{lem:lower}
+with \(C=S\) gives \(Z(\beta)\ge N!\,(\pi/(eC_2(\ell)\beta))^N\). Hence
+\(\log[Z(\beta/2)/Z(\beta)]\le N\log(A_FeC_2/\pi)\le38N\). By
+Lemma~\ref{lem:convex}, \(\E e^{\beta\delta/2}\le e^{38N}\) and
+\(\E\delta\le76NT\), and Markov's inequality gives
+\(\Prob(\delta\ge N(76T+s))\le e^{-\beta Ns/2}\) for \(s\ge0\). Since at most
+\(C(R,\eps)\delta\) particles are defective, the claim follows.
+\end{proof}
+
+The same bounds also give: \(\E\delta_t\ge c_*NT\) for an absolute constant
+\(c_*>0\) (apply Lemma~\ref{lem:volume} at \(u=M\beta\) and
+Lemma~\ref{lem:convex} with \(M=e^2C_2A_F/(2\pi)\)), and the free energy
+\(\mathcal F_N=-T\log\bigl(\frac1{N!}\int_{\Lambda^N}e^{-\beta H}\bigr)\)
+satisfies
+\[
+  \mathcal F_N=H(S)+NT\log\beta+NT\vartheta_N,\qquad\vartheta_N\in[-29.3,\,7.7].
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:canonical}(b)]
+Let \(P_\Lambda\le k\sqrt N\) be the perimeter and \(K_\partial=180k+70\).
+First let \(N\ge(5.9k)^2\). We construct a reference configuration. With
+\(r_0=a/100\), \(\epsilon_N=r_0\rho_0k/\sqrt N\le1/500\) and
+\(b'=a\sqrt{1-\epsilon_N}\ge0.998a\), the set
+\(\Lambda_-=\{x:B(x,r_0)\subset\Lambda\}\) is convex of area at least
+\(\abs\Lambda-r_0P_\Lambda\ge(N/\rho_0)(1-\epsilon_N)=N/\rho_{b'}\). Averaging over
+translations, some translate of \(b'A_2\) has at least \(N\) points in
+\(\Lambda_-\), and cutting with a half plane leaves a convex
+\(\mathsf K\subset\Lambda_-\) containing exactly \(N\) of them, say \(C\). Then
+\(\delta(C)=N(e_{b'}-e)+\frac12\sum_{x\in C}\sum_{y\notin C}\abs{V(\abs{x-y})}\),
+where \(y\) runs over the lattice and \(e_{b'}\) is its energy per particle. For
+\(y\notin C\), \(\abs{x-y}\ge\max(b',\mathrm{dist}(x,\partial\mathsf K))\) and
+\(\abs V\le2r^{-6}\). By Lemma~\ref{lem:packing}, a point at distance in
+\([jb',(j+1)b')\) from \(\partial\mathsf K\) has inner sum at most
+\(4b'^{-6}(\max(1,j)-\frac12)^{-4}\), and there are at most
+\(8P_\Lambda/(\pi b')+1\) such points. Since
+\(\sum_{j\ge0}(\max(1,j)-\tfrac12)^{-4}\le32.3\), the double sum is at most
+\(179P_\Lambda+70\). Also
+\(N(e_{b'}-e)=N\abs e((a/b')^6-1)^2\le0.0043k^2\le0.001k\sqrt N\). Hence
+\(\delta(C)\le K_\partial\sqrt N\).
+
+The number of squares of side \(a/2\) meeting \(\Lambda\) is at most
+\(c_mN\), \(c_m=4a^{-2}(\rho^{-1}+ka/\sqrt2+\pi a^2/2)\). With \(\delta=E-Ne\),
+Lemma~\ref{lem:volume} (\(\xi=\emptyset\), \(\ell=a\)) gives
+\(Z(\beta/2)\le N!\,(A_B/\beta)^N\), \(A_B=2ec_m49^6\mathsf v\), and
+Lemma~\ref{lem:lower} gives
+\(Z(\beta)\ge N!\,(\pi/(eC_2\beta))^Ne^{-\beta\delta(C)}\). So
+\(\log[Z(\beta/2)/Z(\beta)]\le Nc_B/2+\beta\delta(C)\) with
+\[
+  c_B=2\log\bigl(e^2\cdot2\cdot49^6\cdot1.545\cdot2400\,c_m/\pi\bigr)\le67+2\log c_m ,
+\]
+and Lemma~\ref{lem:convex} gives \(\E\delta\le c_BNT+2K_\partial\sqrt N\).
+For \(N<(5.9k)^2\) the bound of the theorem is trivial since
+\(2K_\partial/\sqrt N\ge1\).
+\end{proof}
+
+The lower bound for the number of defective points stated after
+Theorem~\ref{thm:canonical} follows from Lemma~\ref{lem:walk}: if \(R\ge1.3a\)
+and \(\eps\le a/201\), a regular point is \(1/50\)-hexagonal. In particular
+\(\E\delta\ge\sqrt N/(\sqrt{10}K_1)\); with Lemmas~\ref{lem:volume}
+and~\ref{lem:convex} one gets that \(\E\delta\) is of order \(NT+\sqrt N\), and
+\(\mathcal F_N/N=e+T\log\beta+O(T)+O(N^{-1/2})\), with constants depending on
+\(\rho\) and \(k\).
+
+\begin{proof}[Proof of Theorem~\ref{thm:canonical}(c)]
+Tile the torus by \(4N\) rhombi of side \(a/2\) with sides along \(a A_2\)
+(diameter \(\sqrt3a/2<a\sqrt{0.98}\)), and let \(\delta\) be the excess per
+period. The proof of Lemma~\ref{lem:volume} applies, with neighbours recorded
+as pairs (index, translation in \(\Gamma\)) and location recorded by index;
+there are no frozen points, all offsets are in the \(7\times7\) block, and the
+two anchors of a point may be two translates of the same particle. The pairs
+used are distinct modulo \(\Gamma\), since two consecutive neighbours of a
+point cannot be at distance \(2a\) or more. A component without
+non-hexagonal neighbours is closed under taking neighbours, and then it
+contains all of \(Y\): otherwise take \(z\in Y\) outside its lifts and the
+point \(x\) of the lifts closest to \(z\); one of the six neighbours of \(x\) is
+closer to \(z\) than \(x\). So if \(\mathsf B\ne\emptyset\) the number of
+components is at most \(6\#\mathsf B\) as before, and if \(\mathsf B=\emptyset\)
+there is one component, with one root and one one-bond point, which costs an
+extra factor at most \((0.318u)(4.62\sqrt u)\le1.5u^{3/2}\). Hence
+\[
+  \int e^{-u\delta}\le\Bigl(\frac{4N\cdot2\cdot49^6\mathsf v}{2u}\Bigr)^N(1+1.5u^{3/2}).
+\]
+With \(u=\beta/2\), Lemma~\ref{lem:lower} (the points of \(aA_2/\Gamma\)) and
+Lemma~\ref{lem:convex},
+\(\E\delta\le\frac2\beta\bigl[N\log(A_CeC_2/\pi)+\log(1+1.5(\beta/2)^{3/2})\bigr]\),
+where \(A_C=4e\cdot2\cdot49^6\mathsf v\), and therefore
+\(\E\delta\le(64N+3\log\beta+1)\,T\). The number of defective particles is at
+most \(C(R,\eps)\delta\), and by symmetry under permutations each particle is
+defective with the same probability.
+\end{proof}
+
+\begin{remark}
+For general \(2<n<m\) the same arguments give Theorem~\ref{thm:canonical} with
+unspecified constants: one uses \(h_\ell(x)=t\,h(xa/\ell)+
+na^{-m}(t^{m/n}-t)(m-n)^{-1}h_{m/2}(x/\ell)\), \(t=(a/\ell)^n\), with the
+functions of Corollary~\ref{cor:pure}, and Lemma~\ref{lem:nonhex}. In the hard
+wall case the surface term \(\sqrt N\) becomes \(\Sigma_n(N)\).
+\end{remark}
+
+\section{Infinite-volume Gibbs states}\label{sec:gibbs}
+
+Let \(\pi_\Lambda\) be the Poisson process of intensity one in a bounded
+region \(\Lambda\), let \(E(X)=\sum_{\{x,y\}\subset X}V(x-y)\) and
+\(W(X,\xi)=\sum_{x\in X,\,y\in\xi}V(x-y)\). A \emph{tempered Gibbs state} at
+\((\beta,\mu)\) is a probability measure \(\mathsf P\) on tempered
+configurations in the sense of Ruelle such that, for every bounded square
+\(\Lambda\), the conditional law of \(X_\Lambda=X\cap\Lambda\) given
+\(\xi'=X\setminus\Lambda\) has the density
+\(Z_\Lambda(\xi')^{-1}e^{-\beta(E(X_\Lambda)+W(X_\Lambda,\xi')-\mu\#X_\Lambda)}\) with
+respect to \(\pi_\Lambda\). The \((12,6)\) potential is superstable and lower
+regular. Hence such states exist and their correlation functions are bounded
+by powers of a constant (Ruelle~\cite{Ruelle}); and every one of them is
+translation invariant by Richthammer's theorem~\cite[Theorem~2 and Lemmas~2,
+4]{Richthammer}. Let \(\rho\) be the density of \(\mathsf P\), \(g_2(x-y)\) its
+second correlation function (the density of ordered pairs of particles), and \(\rho_u\) the density of the particles which
+are \((R,\eps)\)-defective at spacing \(\ell\), where \(\ell=a\) if \(\mu<e\) and
+\(\mu=\mu_t\), \(\ell=at^{-1/6}\), otherwise.
+
+\begin{proof}[Proof of Theorem~\ref{thm:gibbs}]
+Let \(\Lambda\) be a square of side \(\mathsf L\), and \(X=X_\Lambda\),
+\(N=\#X\). All error terms below are as \(\mathsf L\to\infty\), and
+\(V^-=\max(-V,0)\) is integrable.
+
+\emph{Step 1: an upper bound for the relative entropy.} Let
+\(\mathrm{Ent}\) denote the entropy of the law of \(X_\Lambda\) relative to
+\(\pi_\Lambda\). The law is the average over \(\xi'\) of the conditional laws,
+and relative entropy is convex, so
+\begin{equation}\label{eq:ent-up}
+  \mathrm{Ent}\le-\beta\,\E\bigl[E(X)+W(X,\xi')-\mu N\bigr]-\E\log Z_\Lambda(\xi').
+\end{equation}
+Since \(Z_\Lambda(\xi')\ge\pi_\Lambda(\emptyset)=e^{-\mathsf L^2}\), stability
+and the bound on the correlation functions show that the integrand is
+integrable, and in particular that \(\E E(X)\le O(\mathsf L^2)\).
+
+\emph{Step 2: the excess.} By translation invariance
+\(\E E(X)=\frac12\int V(z)g_2(z)\abs{\Lambda\cap(\Lambda+z)}\,dz\). It follows
+that \(\int V^+g_2<\infty\) and that the energy per unit area is
+\(U=\lim\E E(X)/\mathsf L^2=\frac12\int Vg_2\).
+
+\emph{Case \(e\le\mu\le12\abs e\).} Let \(t\in[1,2]\) with \(\mu=\mu_t\), let
+\(S_\Lambda\) be the set of sites of \(\ell A_2\) within \(2\ell\) of \(\Lambda\),
+\(\xi_\Lambda=\ell A_2\setminus S_\Lambda\), and let \(\delta_\Lambda\) be the excess
+\(\delta_t\) of \(X\) with respect to \((S_\Lambda,\xi_\Lambda)\). Since
+\(H(S_\Lambda)-\mu\#S_\Lambda=-p_t\mathsf L^2+O(\mathsf L)\) and
+\(\E\abs{W(X,\xi_\Lambda)}=O(\mathsf L)\),
+\begin{equation}\label{eq:excess-mean}
+  \E\,\delta_\Lambda=\E E(X)-\mu\rho\mathsf L^2+p_t\mathsf L^2+O(\mathsf L),
+\end{equation}
+so that \(d(\mathsf P):=\lim\E\delta_\Lambda/\mathsf L^2=U-\mu\rho+p_t\ge0\). It is
+the excess of the grand potential per unit area.
+
+\emph{Step 3: a lower bound for the entropy.} For \(\zeta>0\), the
+variational formula \(\mathrm{Ent}\ge\E F-\log\E_{\pi_\Lambda}e^F\) with
+\(F=N\log\zeta-\frac\beta2\delta_\Lambda\), together with
+Lemma~\ref{lem:volume} at \(u=\beta/2\) (here
+\(\mathrm{dist}(\Lambda,\xi_\Lambda)>1.01\ell\), so \(\nu=49\)), gives
+\begin{equation}\label{eq:ent-low}
+  \mathrm{Ent}\ge\rho\mathsf L^2\log\zeta-\tfrac\beta2\E\delta_\Lambda+\mathsf L^2
+  -\zeta\,\mathsf M_\Lambda\frac{\ell^2}{a^2}\frac{2\cdot49^6\mathsf v}{\beta},
+\end{equation}
+where \(\mathsf M_\Lambda=4\mathsf L^2/\ell^2+O(\mathsf L)\).
+
+\emph{Step 4: a lower bound for the partition function.} Let \(C\) be the
+sites of \(\ell A_2\) in \(\Lambda\) at distance at least \(2\ell\) from
+\(\partial\Lambda\), \(n_C=\rho_\ell\mathsf L^2+O(\mathsf L)\). Averaging over discs
+of radius \(r=(C_2\beta)^{-1/2}\) about them as in Lemma~\ref{lem:lower},
+\[
+  \log Z_\Lambda(\xi')\ge-\mathsf L^2+n_C\log(\pi r^2)
+  -\beta\,\E_u\bigl[E(C+u)+W(C+u,\xi')-\mu n_C\bigr].
+\]
+Here \(\E_uE(C+u)\le E(C)+C_2n_Cr^2\),
+\(E(C)-\mu n_C=-p_t\mathsf L^2+O(\mathsf L)\), and by translation invariance
+\(\E\,\E_u\abs{W(C+u,\xi')}=O(\mathsf L)\). Hence
+\begin{equation}\label{eq:Z-low}
+  \E\log Z_\Lambda(\xi')\ge-\mathsf L^2+n_C\log\frac{\pi}{eC_2\beta}
+  +\beta p_t\mathsf L^2-o(\mathsf L^2).
+\end{equation}
+
+\emph{Step 5.} In \eqref{eq:ent-up} we have
+\(-\beta\E W(X,\xi')\le\beta\E\sum_{x\in\Lambda,y\notin\Lambda}V^-(x-y)=o(\mathsf L^2)\).
+Insert \eqref{eq:Z-low}, eliminate \(\E E(X)\) by \eqref{eq:excess-mean}, and
+compare with \eqref{eq:ent-low}: the terms \(\beta p_t\mathsf L^2\) cancel.
+Dividing by \(\mathsf L^2\) and letting \(\mathsf L\to\infty\),
+\begin{equation}\label{eq:star}
+  \frac\beta2\,d+\rho\log\zeta\le\rho_\ell\log\frac{eC_2\beta}{\pi}
+  +\frac{C_3\zeta}{\beta},\qquad C_3=\frac4{a^2}\,2\cdot49^6\mathsf v
+  \le1.75\times10^{11},
+\end{equation}
+with \(C_2=2400\). Let \(L_\beta=\log(\beta/C_3)\in[1.7,\log\beta]\) and take
+\(\zeta=\beta/C_3\):
+\begin{equation}\label{eq:starstar}
+  \frac\beta2\,d\le(\rho_\ell-\rho)L_\beta+C_4,\qquad
+  C_4=\rho_\ell\log\frac{eC_2C_3}{\pi}+1\le52 .
+\end{equation}
+
+\emph{Part (b).} A point of \(X\) farther than \(R+4a\) from \(\partial\Lambda\)
+which is regular at spacing \(\ell\) in \(X\cup\xi_\Lambda\) is regular in the
+whole configuration. Hence \(\rho_u\le\lim C(R,\eps)\E\delta_\Lambda/\mathsf L^2
+=C(R,\eps)\,d\). By \eqref{eq:starstar} with \(\rho\ge0\),
+\(d\le2T(\rho_\ell\log\beta+52)\).
+
+\emph{Part (c).} Let \(\mu\ge e+40T\log\beta\). First, \(U\ge e\rho\) by
+Theorem~\ref{thm:ground}(a), so \(d\ge p_t-(\mu-e)\rho\). Since
+\(p_t=\rho_\ell(\mu-e_\ell)\), where \(e_\ell=\abs e(t^2-2t)\) is the energy per
+particle of \(\ell A_2\), this gives
+\begin{equation}\label{eq:dens1}
+  \rho_\ell-\rho\le\frac{d}{\mu-e}+\rho_\ell\,\frac{t-1}{7t-1}.
+\end{equation}
+Second,
+\begin{equation}\label{eq:dens2}
+  (\rho-\rho_\ell)^2\le\frac{2d}{\hat h_\ell(0)}=\frac{d\,\rho_\ell}{6\abs e(t^2-t)} .
+\end{equation}
+To see this let \(\kappa_\eta\ge0\) be a probability density with
+\(0\le\hat\kappa_\eta\le1\) supported in \(\abs k\le\eta\), and
+\(\phi=1_\Lambda*\kappa_\eta\). By \eqref{eq:identityt},
+\(\delta_\Lambda\ge\frac12\Psi\), \(\Psi=(2\pi)^{-2}\int\hat h_\ell\abs{\hat\mu}^2\),
+with \(\mu=\delta_X-\delta_{S_\Lambda}\), so
+\(\abs{\int\phi\,d\mu}^2\le\Psi\,\norm\phi_2^2/\min_{\abs k\le\eta}\hat h_\ell\le
+2\delta_\Lambda\mathsf L^2/\min_{\abs k\le\eta}\hat h_\ell\). Since
+\(\E\int\phi\,d\mu=(\rho-\rho_\ell)\mathsf L^2+o(\mathsf L^2)\), let
+\(\mathsf L\to\infty\) and then \(\eta\to0\).
+
+If \(t-1\le1/L_\beta\), use \eqref{eq:dens1} in \eqref{eq:starstar}; since
+\(L_\beta/(\mu-e)\le\beta/4\), this gives \(d\le4T(C_4+\rho_\ell/6)\le250T\), and
+then \eqref{eq:dens1} gives \(\rho_\ell-\rho<\rho_0/2\). If \(t-1>1/L_\beta\), use
+\eqref{eq:dens2} in \eqref{eq:starstar}:
+\(\frac\beta2d\le\sqrt{d\rho_\ell L_\beta^3/(6\abs e)}+C_4\), whence again
+\(d\le250T\), and \(\abs{\rho-\rho_\ell}\) is small by \eqref{eq:dens2}. In both
+cases \(\rho\ge\rho_0/2\), and the Palm probability that a particle is
+defective is \(\rho_u/\rho\le500\,C(R,\eps)T/\rho_0\le430\,C(R,\eps)T\).
+
+\emph{Part (a).} Now \(\mu<e\). Take free configurations,
+\(\delta_\Lambda=E(X)-eN\), and \eqref{eq:ent-low} with \(\ell=a\). In
+\eqref{eq:ent-up} use \(\log Z_\Lambda\ge-\mathsf L^2\). Comparing, one finds
+\(\rho[\log\zeta+\beta(e-\mu)]\le C_3\zeta/\beta\). With
+\(\zeta=(\beta/C_3)e^{-\beta(e-\mu)/2}\) this is
+\(\rho\,[L_\beta+\beta(e-\mu)/2]\le e^{-\beta(e-\mu)/2}\).
+\end{proof}
+
+\begin{remark}
+The same proof works for general \(2<n<m\) with unspecified constants. The
+theorem is about local order: by translation invariance no lattice is
+``pinned'', in accordance with~\cite{Mermin,FP81,FP86,Richthammer}. The
+displacement fluctuations of the particles are expected to grow slowly with
+distance, whereas here \(R\) is fixed and \(T\to0\). Long-range orientational
+order, which is expected, is not addressed.
+\end{remark}
+
+\section{Computations and formal verification}\label{sec:computations}
+
+\subsection{Interval programs}
+
+All programs use ball arithmetic (\code{python-flint}, an interface to
+Arb~\cite{Arb}); quantities obtained in floating point, namely the
+certificates, are read as exact rationals, and every property used is checked
+again. The certificates were produced by linear programming and by solving
+truncated linear systems; the generators are included, but nothing about them
+needs to be trusted. Table~\ref{tab:programs} lists the verifiers. The times
+are single core times on an Intel Xeon Platinum 8562Y+, and no step needs more
+than 0.4\,GB of memory. The script \code{replay.py} runs all of them, together
+with the checks below.
+
+\begin{table}[htbp]\small\centering
+\begin{tabular}{@{}llr@{}}
+\toprule
+Program & proves & time\\
+\midrule
+\code{verify\_pair.py} & Proposition~\ref{prop:lj} & 20\,s\\
+\code{verify\_pure\_power.py} & Proposition~\ref{prop:pure} & 19\,s\\
+\code{verify\_exponents.py} (\(23\) certificates) & Proposition~\ref{prop:exponents} & 107\,min\\
+\code{verify\_large\_exponents.py} & Proposition~\ref{prop:large} & 19\,s\\
+\code{verify\_local\_constants.py} & (N1)--(N4), Lemma~\ref{lem:explicit} & 20\,s\\
+\code{verify\_temperature\_constants.py} & constants of \S\S\ref{sec:canonical}, \ref{sec:gibbs} & 1\,s\\
+\bottomrule
+\end{tabular}
+\caption{The programs in \code{anc/verification/}.}\label{tab:programs}
+\end{table}
+
+\emph{Independent checks.} The directory \code{independent/} contains double
+precision programs that share no code with the verifiers and do not use the
+spectral representation of Lemma~\ref{lem:cardinal}: they evaluate \(h\) from
+its definition by the product formula and numerical Hankel transforms, and test
+the contact conditions, the signs, the values at the origin, Poisson summation
+on several lattices, the finite inequalities of Sections~\ref{sec:local} and
+\ref{sec:canonical}, the order of location of Lemma~\ref{lem:volume} on random
+configurations, and, for six non-integer or large pairs \((m,n)\), the
+function obtained by integrating the data \(d(q)\) of the certificates. These
+are tests, not proofs. \emph{Negative tests}
+(\code{negative\_tests.py}) perturb coefficients, replace the data by wrong
+values for which the contacts still hold, change constants, and alter single
+formulas in copies of the programs; every such input is rejected.
+
+\subsection{Lean}
+
+The project \code{anc/lean/} (Lean 4.34.1 with Mathlib) formalises the
+following for \(V(r)=r^{-12}-2r^{-6}\). The statements use only Mathlib notions;
+\(a\) and \(e\) are defined by lattice sums.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean name & content\\
+\midrule
+\code{LJ.energyBound} & \(E(X)>e\,\#X\) for \(\#X\ge2\); \(\min E/N\to e\)\\
+\code{LJ.periodicUniqueness} & Theorem~\ref{thm:ground}(b)\\
+\code{LJ.Local.localOrder} & Theorem~\ref{thm:local}, some \(C(R,\eps)\)\\
+\code{LJ.Local.matchedOfGood} & the correspondence after Definition~\ref{def:regular}\\
+\code{LJ.Local.smallExcess}, \code{groundStates} & consequences of
+\code{localOrder}\\
+\code{LJ.Local.surfaceEnergy} & \(\delta\ge c\sqrt N\) and \(\min\delta\asymp\sqrt N\)\\
+\code{LJ.Local.infiniteConfigurations} & Corollary~\ref{cor:infinite}\\
+\code{LJ.Local.localOrderPeriodic} & Theorem~\ref{thm:local} for periodic configurations\\
+\code{LJ.Local.hardWallGibbs} & hard walls (see below)\\
+\code{LJ.Local.periodicGibbs} & periodic boundary conditions\\
+\bottomrule
+\end{tabular}
+\end{center}
+In \code{hardWallGibbs} the container \(\Lambda\) is measurable, its
+\(a\)-neighbourhood has area at most \(\kappa N\), and it contains, with
+margin \(a/4\), an \(a/2\)-separated set of \(N\) points of excess at most
+\(\kappa\sqrt N\); the conclusion is that the expected number of defective
+particles is at most \(C(\beta^{-1}+N^{-1/2})N\). The constants in the Lean
+statements are not explicit. The interpolation framework is taken from sixteen
+files of the OpenAI mathematics repository (Apache 2.0, unmodified, in
+\code{OAI/}). The numerical part has its own certificate (nodes up to \(276\),
+fixed point ball arithmetic in the integers) which is checked by
+\code{native\_decide}. Accordingly, the axioms of the theorems are
+\code{propext}, \code{Classical.choice}, \code{Quot.sound} and twelve axioms
+generated by \code{native\_decide}: the proofs trust the Lean compiler and
+runtime, not only the kernel. All other steps are checked by the kernel.
+\code{Audit.lean} prints the axioms. A build of the project with prebuilt
+Mathlib took 12 minutes on one core and about 6\,GB of memory.
+
+Theorems~\ref{thm:gibbs}, \ref{thm:canonical}(a), the statements for general
+exponents, the explicit constants and Theorem~\ref{thm:ground}(c) are not
+formalised.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{0pt}
+
+\bibitem{Aumann} S.~Aumann, \emph{Spontaneous breaking of rotational symmetry
+with arbitrary defects and a rigidity estimate}, J. Stat. Phys. 160 (2015),
+168--208.
+
+\bibitem{AFS} Y.~Au Yeung, G.~Friesecke and B.~Schmidt, \emph{Minimizing atomic
+configurations of short range pair potentials in two dimensions:
+crystallization in the Wulff shape}, Calc. Var. Partial Differential Equations
+44 (2012), 81--100.
+
+\bibitem{BCD} H.~Bahouri, J.-Y.~Chemin and R.~Danchin, \emph{Fourier analysis
+and nonlinear partial differential equations}, Grundlehren 343, Springer, 2011.
+
+\bibitem{Betermin} L.~B\'etermin, \emph{Optimality of the triangular lattice
+for Lennard-Jones type lattice energies: a computer-assisted method}, J. Phys.
+A 56 (2023), 145204.
+
+\bibitem{BeterminZhang} L.~B\'etermin and P.~Zhang, \emph{Minimization of energy
+per particle among Bravais lattices in \(\R^2\): Lennard-Jones and Thomas-Fermi
+cases}, Commun. Contemp. Math. 17 (2015), 1450049.
+
+\bibitem{BlancLewin} X.~Blanc and M.~Lewin, \emph{The crystallization
+conjecture: a review}, EMS Surv. Math. Sci. 2 (2015), 255--306.
+
+\bibitem{CohnElkies} H.~Cohn and N.~Elkies, \emph{New upper bounds on sphere
+packings I}, Ann. of Math. 157 (2003), 689--714.
+
+\bibitem{CohnKumar} H.~Cohn and A.~Kumar, \emph{Universally optimal
+distribution of points on spheres}, J. Amer. Math. Soc. 20 (2007), 99--148.
+
+\bibitem{CKMRV} H.~Cohn, A.~Kumar, S.~D.~Miller, D.~Radchenko and M.~Viazovska,
+\emph{Universal optimality of the \(E_8\) and Leech lattices and interpolation
+formulas}, Ann. of Math. 196 (2022), 983--1082.
+
+\bibitem{Colbrook} M.~J.~Colbrook, \emph{The bulk energy of the planar
+Lennard-Jones potential}, preprint, 31 October 2026,
+\href{https://doi.org/10.5281/zenodo.23835694}{doi:10.5281/zenodo.23835694}.
+
+\bibitem{DVJ} D.~J.~Daley and D.~Vere-Jones, \emph{An introduction to the theory
+of point processes. Vol.~II}, 2nd ed., Springer, 2008.
+
+\bibitem{ELi} W.~E and D.~Li, \emph{On the crystallization of 2D hexagonal
+lattices}, Comm. Math. Phys. 286 (2009), 1099--1140.
+
+\bibitem{FaulhuberPetersen} M.~Faulhuber and P.~Petersen, \emph{Uniqueness of
+the hexagonal lattice's universal optimality},
+\href{https://arxiv.org/abs/2611.06278}{arXiv:2611.06278}, 2026.
+
+\bibitem{FP81} J.~Fr\"ohlich and C.~Pfister, \emph{On the absence of spontaneous
+symmetry breaking and of crystalline ordering in two-dimensional systems},
+Comm. Math. Phys. 81 (1981), 277--298.
+
+\bibitem{FP86} J.~Fr\"ohlich and C.-E.~Pfister, \emph{Absence of crystalline
+ordering in two dimensions}, Comm. Math. Phys. 104 (1986), 697--700.
+
+\bibitem{GardnerRadin} C.~S.~Gardner and C.~Radin, \emph{The infinite-volume
+ground state of the Lennard-Jones potential}, J. Stat. Phys. 20 (1979),
+719--724.
+
+\bibitem{GiulianiTheil} A.~Giuliani and F.~Theil, \emph{Long range order in
+atomistic models for solids}, J. Eur. Math. Soc. 24 (2022), 3505--3555.
+
+\bibitem{Harborth} H.~Harborth, \emph{L\"osung zu Problem 664A}, Elem. Math. 29
+(1974), 14--15.
+
+\bibitem{HeitmannRadin} R.~C.~Heitmann and C.~Radin, \emph{The ground state for
+sticky disks}, J. Stat. Phys. 22 (1980), 281--287.
+
+\bibitem{HMR} M.~Heydenreich, F.~Merkl and S.~W.~W.~Rolles, \emph{Spontaneous
+breaking of rotational symmetry in the presence of defects}, Electron. J.
+Probab. 19 (2014),
+\href{https://doi.org/10.1214/EJP.v19-2971}{doi:10.1214/EJP.v19-2971}.
+
+\bibitem{Hu} K.~Hu (FormalChem Collaboration), \emph{Exact zero-gap
+crystallization for the two-dimensional untruncated Lennard-Jones (12,6)
+potential}, preprint, 23 December 2026,
+\href{https://doi.org/10.5281/zenodo.25580247}{doi:10.5281/zenodo.25580247}.
+
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library},
+Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs (CPP 2020),
+367--381.
+
+\bibitem{Arb} F.~Johansson, \emph{Arb: efficient arbitrary-precision
+midpoint-radius interval arithmetic}, IEEE Trans. Comput. 66 (2017),
+1281--1292.
+
+\bibitem{MerklRolles} F.~Merkl and S.~W.~W.~Rolles, \emph{Spontaneous breaking
+of continuous rotational symmetry in two dimensions}, Electron. J. Probab. 14
+(2009), 1705--1726.
+
+\bibitem{Mermin} N.~D.~Mermin, \emph{Crystalline order in two dimensions},
+Phys. Rev. 176 (1968), 250--254.
+
+\bibitem{Montgomery} H.~L.~Montgomery, \emph{Minimal theta functions}, Glasgow
+Math. J. 30 (1988), 75--85.
+
+\bibitem{Lean} L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and
+programming language}, in Automated Deduction -- CADE 28, Lecture Notes in
+Comput. Sci. 12699, Springer, 2021, 625--635.
+
+\bibitem{OAIatomic} OpenAI, \emph{An atomic certificate for triangular-lattice
+universal optimality}, manuscript, 26 September 2026,
+\href{https://github.com/openai/math}{github.com/openai/math}.
+
+\bibitem{OAIpacking} OpenAI, \emph{A sharp Fourier certificate for planar circle
+packing}, manuscript, 23 September 2026,
+\href{https://github.com/openai/math}{github.com/openai/math}.
+
+\bibitem{OAIuniversal} OpenAI, \emph{Universal optimality of the triangular
+lattice}, manuscript, 23 September 2026,
+\href{https://github.com/openai/math}{github.com/openai/math}.
+
+\bibitem{PetracheSerfaty} M.~Petrache and S.~Serfaty, \emph{Crystallization for
+Coulomb and Riesz interactions as a consequence of the Cohn-Kumar conjecture},
+Proc. Amer. Math. Soc. 148 (2020), 3047--3057.
+
+\bibitem{QLLC} J.~Qiu, Y.~Li, W.~Li and H.~Chen, \emph{Single-crystal selection
+and the Wulff shape for the planar Lennard-Jones potential}, preprint, version
+4, 20 December 2026,
+\href{https://doi.org/10.5281/zenodo.25434874}{doi:10.5281/zenodo.25434874}.
+
+\bibitem{Radin81} C.~Radin, \emph{The ground state for soft disks}, J. Stat.
+Phys. 26 (1981), 365--373.
+
+\bibitem{Richthammer} T.~Richthammer, \emph{Translation-invariance of
+two-dimensional Gibbsian point processes}, Comm. Math. Phys. 274 (2007),
+81--122.
+
+\bibitem{Rudin} W.~Rudin, \emph{Fourier analysis on groups}, Interscience, 1962.
+
+\bibitem{Ruelle} D.~Ruelle, \emph{Superstable interactions in classical
+statistical mechanics}, Comm. Math. Phys. 18 (1970), 127--159.
+
+\bibitem{Theil} F.~Theil, \emph{A proof of crystallization in two dimensions},
+Comm. Math. Phys. 262 (2006), 209--236.
+
+\bibitem{Viazovska} M.~S.~Viazovska, \emph{The sphere packing problem in
+dimension 8}, Ann. of Math. 185 (2017), 991--1015.
+
+\end{thebibliography}
+\end{document}

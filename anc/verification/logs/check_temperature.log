@@ -1,0 +1,48 @@
+direct summation: a = 0.990193636287  e_tri = -3.382123478611
+direct summation: Z(2q) = 6.009813927966
+ok   t=1.0: h_b <= V on [0.75,6] (min V-h_b = 3.92e-14)
+ok   t=1.0: h_b = V on shells (max 6.1e-12)
+ok   t=1.0 trial 0 |X|-|S|=+0: delta direct 1.2580059 = W+Psi/2 1.2580059 (diff 8.9e-11)
+ok      W = 0.97197 >= 0, Psi = 0.57208 >= 0
+ok      delta_b = 1.25801 >= delta_a(rescaled) = 1.25801
+ok   t=1.0 trial 1 |X|-|S|=+0: delta direct 11.4477318 = W+Psi/2 11.4477318 (diff 1.2e-10)
+ok      W = 9.28752 >= 0, Psi = 4.32042 >= 0
+ok      delta_b = 11.44773 >= delta_a(rescaled) = 11.44773
+ok   t=1.0 trial 2 |X|-|S|=-2: delta direct 8.8601629 = W+Psi/2 8.8601629 (diff 1.5e-09)
+ok      W = 2.36308 >= 0, Psi = 12.99417 >= 0
+ok      delta_b = 8.86016 >= delta_a(rescaled) = 8.86016
+ok   t=1.0 trial 3 |X|-|S|=+1: delta direct 45135.0348339 = W+Psi/2 45135.0348339 (diff 6.3e-10)
+ok      W = 45131.36447 >= 0, Psi = 7.34073 >= 0
+ok      delta_b = 45135.03483 >= delta_a(rescaled) = 45135.03483
+ok   t=1.15: h_b <= V on [0.75,6] (min V-h_b = 6.05e-14)
+ok   t=1.15: h_b = V on shells (max 7.0e-12)
+ok   t=1.15 trial 0 |X|-|S|=+0: delta direct 2.2275443 = W+Psi/2 2.2275443 (diff 2.3e-10)
+ok      W = 1.66967 >= 0, Psi = 1.11575 >= 0
+ok      delta_b = 2.22754 >= delta_a(rescaled) = 1.51697
+ok   t=1.15 trial 1 |X|-|S|=+0: delta direct 22.3522472 = W+Psi/2 22.3522472 (diff 3.1e-10)
+ok      W = 17.59931 >= 0, Psi = 9.50588 >= 0
+ok      delta_b = 22.35225 >= delta_a(rescaled) = 15.39136
+ok   t=1.15 trial 2 |X|-|S|=-2: delta direct 17.7856968 = W+Psi/2 17.7856968 (diff 1.5e-09)
+ok      W = 3.77608 >= 0, Psi = 28.01923 >= 0
+ok      delta_b = 17.78570 >= delta_a(rescaled) = 9.20057
+ok   t=1.15 trial 3 |X|-|S|=+1: delta direct 42023.0941193 = W+Psi/2 42023.0941193 (diff 1.3e-09)
+ok      W = 42015.29880 >= 0, Psi = 15.59064 >= 0
+ok      delta_b = 42023.09412 >= delta_a(rescaled) = 31726.23309
+ok   t=1.6: h_b <= V on [0.75,6] (min V-h_b = 1.48e-13)
+ok   t=1.6: h_b = V on shells (max 9.8e-12)
+ok   t=1.6 trial 0 |X|-|S|=+0: delta direct 5.1350574 = W+Psi/2 5.1350573 (diff 2.5e-09)
+ok      W = 3.62334 >= 0, Psi = 3.02343 >= 0
+ok      delta_b = 5.13506 >= delta_a(rescaled) = 1.52365
+ok   t=1.6 trial 1 |X|-|S|=+0: delta direct 61.5837176 = W+Psi/2 61.5837176 (diff 7.8e-10)
+ok      W = 46.19554 >= 0, Psi = 30.77635 >= 0
+ok      delta_b = 61.58372 >= delta_a(rescaled) = 18.89132
+ok   t=1.6 trial 2 |X|-|S|=-2: delta direct 53.1224355 = W+Psi/2 53.1224355 (diff 2.2e-09)
+ok      W = 8.04196 >= 0, Psi = 90.16095 >= 0
+ok      delta_b = 53.12244 >= delta_a(rescaled) = 9.20538
+ok   t=1.6 trial 3 |X|-|S|=+1: delta direct 188536.0716058 = W+Psi/2 188536.0716058 (diff 2.1e-09)
+ok      W = 188513.52973 >= 0, Psi = 45.08374 >= 0
+ok      delta_b = 188536.07161 >= delta_a(rescaled) = 73438.27500
+ok   Jacobian |det D(s1,s2)| a^2 >= 3.394 on random triangles (min 3.39837)
+ok   T=0.002: N=37, E delta/(N T) = 0.979 (acceptance 0.20)
+ok   T=0.0005: N=37, E delta/(N T) = 1.016 (acceptance 0.21)
+R4 TEMPERATURE INDEPENDENT CHECK PASSED

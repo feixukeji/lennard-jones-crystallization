@@ -1,0 +1,27 @@
+ok   w >= eta on (0,4-sigma] off shells: min w = 4.1968e-06 at s=3.0200 (eta=3.50e-06)
+ok   w >= kappa1 (s-1)^2 on |s-1|<=0.02: min quotient 7.2612 (kappa1=4.7)
+ok   margin = 0.09841, M2 = 1.8839, M3 = 0.8801, v3 = 0.078572
+ok   packing numbers 6 and 10
+ok   |h| <= min(h(0), r^-12+2r^-6+2098 e^(-pi theta r^2/a^2)): max excess -2.24e-13
+ok   Lambda: hexagonal rho-packing gives 13.524 <= 442
+ok   Psi = sum G >= 0 (min over trials 33.1282)
+ok   large sieve: max sum_W G^2 / (Psi Lambda_W) = 0.3874 <= 1
+ok   greedy search: min sum V = -5.6187 >= 2e+0.098 = -6.6662 (lattice with one vacancy next to the origin: -5.7680)
+ok   propagation: max |error| / (11 a tau d^2) = 0.076 <= 1
+ok   disk N=1                     N=   1 delta=      3.382 delta/sqrt N=   3.382 nonhex=   1
+ok                                identity sum phi + Psi = 2 delta; w>=0, Psi=6.7642>=0
+ok   disk N=2                     N=   2 delta=      5.768 delta/sqrt N=   4.079 nonhex=   2
+ok                                identity sum phi + Psi = 2 delta; w>=0, Psi=11.5359>=0
+ok   disk N=7                     N=   7 delta=     11.158 delta/sqrt N=   4.218 nonhex=   6
+ok                                identity sum phi + Psi = 2 delta; w>=0, Psi=22.3170>=0
+ok   disk N=19                    N=  19 delta=     18.936 delta/sqrt N=   4.344 nonhex=  12
+ok                                identity sum phi + Psi = 2 delta; w>=0, Psi=37.8715>=0
+ok   disk N=61                    N=  61 delta=     34.437 delta/sqrt N=   4.409 nonhex=  24
+ok                                identity sum phi + Psi = 2 delta; w>=0, Psi=68.8743>=0
+ok   disk N=271                   N= 271 delta=     78.786 delta/sqrt N=   4.786 nonhex=  60
+ok   vacancy                      N= 270 delta=     82.167 delta/sqrt N=   5.001 nonhex=  66
+ok   two clusters                 N= 182 delta=     84.363 delta/sqrt N=   6.253 nonhex=  60
+ok   cluster of 5 near the centre N= 276 delta=17398643481722214154240.000 delta/sqrt N=1047275269041143152640.000 nonhex=  82
+ok   line                         N=  40 delta=     95.047 delta/sqrt N=  15.028 nonhex=  40
+ok                                identity sum phi + Psi = 2 delta; w>=0, Psi=190.0931>=0
+LOCAL CONSTANTS INDEPENDENT CHECK PASSED

@@ -1,0 +1,3 @@
+ok   reduced forms with integral 3/2 M^-1: [(1, -1, 1), (1, 1, 1)]
+ok   600 configurations: all placed, triangle condition, counts; max n_free/|B| = 1.00 (<= 7), max n_one/|B| = 0.08 (<= 6); components of type (i): 638, type (ii): 297
+COMBINATORIAL CHECK PASSED

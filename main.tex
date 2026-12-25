@@ -4,7 +4,7 @@
 \usepackage[a4paper,hmargin=28mm,vmargin=26mm]{geometry}
 \usepackage{xcolor}
 \usepackage[pdfencoding=auto,colorlinks=true,linkcolor=black,citecolor=teal,urlcolor=teal]{hyperref}
-\hypersetup{pdftitle={Crystallization for two-dimensional Lennard-Jones type potentials: all exponents and positive temperature}}
+\hypersetup{pdftitle={Crystallization for two-dimensional Lennard-Jones type potentials: all exponents and positive temperature},pdfauthor={Xulei Sun, Ruiyang Hu}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -34,8 +34,9 @@
 \DeclareRobustCommand{\code}[1]{\texttt{\renewcommand{\_}{\textunderscore\allowbreak}#1}}
 
 \title{Crystallization for two-dimensional Lennard-Jones type\\potentials: all exponents and positive temperature}
-\author{Xulei Sun\thanks{Yale University, \texttt{xulei.sun@yale.edu}.}}
-\date{24 December 2026}
+\author{Xulei Sun\thanks{Yale University, \texttt{xulei.sun@yale.edu}.}
+\and Ruiyang Hu\thanks{Shanghai Jiao Tong University, \texttt{huruiyang@sjtu.edu.cn}.}}
+\date{Version 2, 24 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -58,8 +59,9 @@ Gibbs states whose chemical potential is slightly above the
 zero-temperature threshold, that the expected proportion of particles
 without local triangular order is \(O(T)\) up to boundary terms. The
 sign conditions behind the functions \(h\) are verified with interval
-arithmetic. For \((12,6)\), most of the zero-temperature theory and two of the
-positive-temperature results are also formalised in Lean.
+arithmetic. All main theorems are also formalised in Lean, where the
+translation invariance of the Gibbs states, which we quote from the literature,
+is a hypothesis.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -276,11 +278,20 @@ and estimates of surface order. These works are not yet peer reviewed. Our
 construction is different: we apply an Ewald splitting to \(V\) and solve the
 interpolation problem for \(V\) itself, which also gives the whole family
 \(2<n<m\). We are not aware of earlier or concurrent proofs of the statements
-for general exponents, or of the positive-temperature results.
+for general exponents, or of positive-temperature results for the potentials
+considered here.
 
 For positive temperature, rigorous results on two-dimensional order concern
 models with a reference lattice or with restrictions on the
-defects~\cite{MerklRolles,HMR,Aumann,GiulianiTheil}.
+defects~\cite{MerklRolles,HMR,Aumann,GiulianiTheil}. A recent preprint of
+Vaseghi~\cite{Vaseghi} concerns freely moving particles with a repulsive
+Gaussian interaction (the Gaussian core model) at prescribed density, in the
+canonical ensemble on compatible periodic boxes: at low temperature the
+particles in a typical ball match the sites of a triangular lattice, with
+probability bounds that are uniform in the size of the box and a radius of the
+ball that grows as \(T\to0\). The analogous statements for the \(E_8\) and Leech
+lattices are proved there as well. As here, the proof combines an energy
+comparison based on a sharp minorant with an entropy estimate.
 
 \subsection{Method}
 
@@ -308,36 +319,37 @@ determine each particle, and with convexity of the free energy.
 
 All theorems have written proofs in this paper. Those proofs use numerical
 inequalities that are verified with interval arithmetic (the ball arithmetic
-of Arb~\cite{Arb}) by the programs in \code{anc/verification/}. Part of the
-\((12,6)\) theory is in addition formalised in Lean~4~\cite{Lean} with
+of Arb~\cite{Arb}) by the programs in \code{anc/verification/}. All theorems of
+this introduction are in addition formalised in Lean~4~\cite{Lean} with
 Mathlib~\cite{Mathlib}; there the numerical inequalities are checked by
-compiled code through \code{native\_decide}. Table~\ref{tab:basis} records
-this; Section~\ref{sec:computations} gives the details.
+compiled code through \code{native\_decide}. The formal proof for general
+exponents uses other auxiliary functions than Section~\ref{sec:family}.
+Table~\ref{tab:basis} records this; Section~\ref{sec:computations} gives the
+details.
 
 \begin{table}[htbp]\small\centering
 \begin{tabular}{@{}llll@{}}
 \toprule
 Statement & Proof & Interval programs & Lean \\
 \midrule
-Theorem~\ref{thm:minorant}, \((12,6)\) & \S\S\ref{sec:construction}, \ref{sec:lj} & \code{verify\_pair} & yes, as a lemma \\
+Theorem~\ref{thm:minorant}, \((12,6)\) & \S\S\ref{sec:construction}, \ref{sec:lj} & \code{verify\_pair} & yes \\
 Theorem~\ref{thm:minorant}, general & \S\ref{sec:family} & \code{verify\_exponents},
- & no \\
+ & yes, other \(h\) \\
  & & \code{verify\_large\_exponents} & \\
-Theorem~\ref{thm:ground}(a),(b), \((12,6)\) & \S\ref{sec:ground} & via Theorem~\ref{thm:minorant} & yes \\
-Theorem~\ref{thm:ground}(c) & \S\ref{sec:local} & via Theorem~\ref{thm:minorant} & no \\
-Theorem~\ref{thm:local}, \((12,6)\), some \(C(R,\eps)\) & \S\ref{sec:local} & via Theorem~\ref{thm:minorant} & yes \\
-Theorem~\ref{thm:local}, explicit \(C(R,\eps)\) & \S\ref{sec:local} & \code{verify\_local\_constants} & no \\
-Theorem~\ref{thm:surface}, \((12,6)\), order \(\sqrt N\) & \S\ref{sec:surface} & via Theorem~\ref{thm:minorant} & yes \\
-Theorem~\ref{thm:surface}, \(n\le3\) & \S\ref{sec:surface} & via Theorem~\ref{thm:minorant} & no \\
-Theorem~\ref{thm:canonical}(a) & \S\ref{sec:canonical} & \code{verify\_temperature\_constants} & no \\
-Theorem~\ref{thm:canonical}(b),(c) & \S\ref{sec:canonical} & \code{verify\_temperature\_constants} & qualitative \\
-Theorem~\ref{thm:gibbs} & \S\ref{sec:gibbs} & \code{verify\_temperature\_constants} & no \\
-Sticky disc certificate (Prop.~\ref{prop:sticky}) & \S\ref{sec:family} & \code{verify\_large\_exponents} & no \\
+Theorem~\ref{thm:ground}(a),(b) & \S\ref{sec:ground} & via Theorem~\ref{thm:minorant} & yes \\
+Theorem~\ref{thm:ground}(c) & \S\ref{sec:local} & via Theorem~\ref{thm:minorant} & yes \\
+Theorem~\ref{thm:local}, general & \S\ref{sec:local} & via Theorem~\ref{thm:minorant} & yes \\
+Theorem~\ref{thm:local}, explicit \(C(R,\eps)\) & \S\ref{sec:local} & \code{verify\_local\_constants} & yes \\
+Theorem~\ref{thm:surface} & \S\ref{sec:surface} & via Theorem~\ref{thm:minorant} & yes \\
+Theorem~\ref{thm:canonical} & \S\ref{sec:canonical} & \code{verify\_temperature\_constants} & yes \\
+Theorem~\ref{thm:gibbs} & \S\ref{sec:gibbs} & \code{verify\_temperature\_constants} & yes, see caption \\
+Sticky disc certificate (Prop.~\ref{prop:sticky}) & \S\ref{sec:family} & \code{verify\_large\_exponents} & yes, other \(h_{\rm HR}\) \\
 \bottomrule
 \end{tabular}
-\caption{Basis of the main statements. ``Qualitative'' means that Lean proves
-a version with unspecified constants and, for hard walls, a different
-hypothesis on the container.}\label{tab:basis}
+\caption{Basis of the main statements. ``Other \(h\)'' means that Lean proves
+the statement with a different auxiliary function. In
+Theorem~\ref{thm:gibbs} the translation invariance of the Gibbs states, quoted
+here from~\cite{Richthammer}, is a hypothesis in Lean.}\label{tab:basis}
 \end{table}
 
 \section{Setup and the linear programming bound}\label{sec:setup}
@@ -1922,7 +1934,7 @@ most \(C(R,\eps)\delta\), and by symmetry under permutations each particle is
 defective with the same probability.
 \end{proof}
 
-\begin{remark}
+\begin{remark}\label{rem:canonical}
 For general \(2<n<m\) the same arguments give Theorem~\ref{thm:canonical} with
 unspecified constants: one uses \(h_\ell(x)=t\,h(xa/\ell)+
 na^{-m}(t^{m/n}-t)(m-n)^{-1}h_{m/2}(x/\ell)\), \(t=(a/\ell)^n\), with the
@@ -2070,7 +2082,7 @@ defective is \(\rho_u/\rho\le500\,C(R,\eps)T/\rho_0\le430\,C(R,\eps)T\).
 \(\rho\,[L_\beta+\beta(e-\mu)/2]\le e^{-\beta(e-\mu)/2}\).
 \end{proof}
 
-\begin{remark}
+\begin{remark}\label{rem:gibbs}
 The same proof works for general \(2<n<m\) with unspecified constants. The
 theorem is about local order: by translation invariance no lattice is
 ``pinned'', in accordance with~\cite{Mermin,FP81,FP86,Richthammer}. The
@@ -2126,46 +2138,83 @@ formulas in copies of the programs; every such input is rejected.
 \subsection{Lean}
 
 The project \code{anc/lean/} (Lean 4.34.1 with Mathlib) formalises the
-following for \(V(r)=r^{-12}-2r^{-6}\). The statements use only Mathlib notions;
-\(a\) and \(e\) are defined by lattice sums.
+theorems of the introduction and several further statements. The formal
+statements use only Mathlib notions; \(a\) and \(e\) are defined by lattice
+sums. The names in the first part of the following table belong to the
+namespace \code{LJ.Gen} and hold for all real \(2<n<m\); those in the second
+part belong to \code{LJ.Local} and concern \(V(r)=r^{-12}-2r^{-6}\).
 \begin{center}\small
 \begin{tabular}{@{}ll@{}}
 \toprule
 Lean name & content\\
 \midrule
-\code{LJ.energyBound} & \(E(X)>e\,\#X\) for \(\#X\ge2\); \(\min E/N\to e\)\\
-\code{LJ.periodicUniqueness} & Theorem~\ref{thm:ground}(b)\\
-\code{LJ.Local.localOrder} & Theorem~\ref{thm:local}, some \(C(R,\eps)\)\\
-\code{LJ.Local.matchedOfGood} & the correspondence after Definition~\ref{def:regular}\\
-\code{LJ.Local.smallExcess}, \code{groundStates} & consequences of
-\code{localOrder}\\
-\code{LJ.Local.surfaceEnergy} & \(\delta\ge c\sqrt N\) and \(\min\delta\asymp\sqrt N\)\\
-\code{LJ.Local.infiniteConfigurations} & Corollary~\ref{cor:infinite}\\
-\code{LJ.Local.localOrderPeriodic} & Theorem~\ref{thm:local} for periodic configurations\\
-\code{LJ.Local.hardWallGibbs} & hard walls (see below)\\
-\code{LJ.Local.periodicGibbs} & periodic boundary conditions\\
+\code{sharpMinorants} & Theorem~\ref{thm:minorant}\\
+\code{groundStates}, \code{periodicGround} & Theorem~\ref{thm:ground}(a), (b)\\
+\code{stationaryGround} & Theorem~\ref{thm:ground}(c) and its converse\\
+\code{localOrder} & Theorem~\ref{thm:local}, \(C(R,\eps)=K\max(R,a)^6\eps^{-2}\)\\
+\code{surfaceEnergy} & Theorem~\ref{thm:surface}\\
+\code{infiniteConfigurations} & Corollary~\ref{cor:infinite}\\
+\code{pureMinorants} & Corollary~\ref{cor:pure}\\
+\code{stickyMinorant}, \code{stickyContacts} & Proposition~\ref{prop:sticky}\\
+\code{stickyLimit} & the limits of \(V\), \(a\), \(e\) as \(n\to\infty\)\\
+\midrule
+\code{localOrderExplicit} & Theorem~\ref{thm:local} with the explicit \(C(R,\eps)\)\\
+\code{localOrderPeriodicExplicit} & the same for periodic configurations\\
+\code{localOrderFrozenExplicit} & the same for frozen boundary conditions\\
+\code{surfaceEnergyExplicit} & the bound \(\delta(X)\ge7.8\times10^{-9}\sqrt N\)\\
+\code{canonicalFrozen}, \code{canonicalHardWall} & Theorem~\ref{thm:canonical}(a), (b), same constants\\
+\code{canonicalPeriodic} & Theorem~\ref{thm:canonical}(c), same constants\\
+\code{defectsLower} & at least \(\sqrt{N/10}\) defective points\\
+\code{frozenFree}, \code{hardWallFree} & free energies and lower bounds of \S\ref{sec:canonical}\\
+\code{gibbsStates} & Theorem~\ref{thm:gibbs}, translation invariant states\\
+\code{numericalValues} & the decimals of \(a\) and \(e\)\\
 \bottomrule
 \end{tabular}
 \end{center}
-In \code{hardWallGibbs} the container \(\Lambda\) is measurable, its
-\(a\)-neighbourhood has area at most \(\kappa N\), and it contains, with
-margin \(a/4\), an \(a/2\)-separated set of \(N\) points of excess at most
-\(\kappa\sqrt N\); the conclusion is that the expected number of defective
-particles is at most \(C(\beta^{-1}+N^{-1/2})N\). The constants in the Lean
-statements are not explicit. The interpolation framework is taken from sixteen
-files of the OpenAI mathematics repository (Apache 2.0, unmodified, in
-\code{OAI/}). The numerical part has its own certificate (nodes up to \(276\),
-fixed point ball arithmetic in the integers) which is checked by
-\code{native\_decide}. Accordingly, the axioms of the theorems are
-\code{propext}, \code{Classical.choice}, \code{Quot.sound} and twelve axioms
-generated by \code{native\_decide}: the proofs trust the Lean compiler and
-runtime, not only the kernel. All other steps are checked by the kernel.
-\code{Audit.lean} prints the axioms. A build of the project with prebuilt
-Mathlib took 12 minutes on one core and about 6\,GB of memory.
 
-Theorems~\ref{thm:gibbs}, \ref{thm:canonical}(a), the statements for general
-exponents, the explicit constants and Theorem~\ref{thm:ground}(c) are not
-formalised.
+In \code{gibbsStates} translation invariance is a hypothesis; the paper obtains
+it from~\cite{Richthammer}. The bounds for the correlation functions
+from~\cite{Ruelle} are not assumed: the finite second moments that the argument
+needs are proved.
+
+The formal proofs follow the paper with the following exceptions.
+\begin{itemize}
+\item \emph{General exponents.} Instead of the family of Section~\ref{sec:family}
+the project uses
+\[
+  \phi_\tau(s)=\partial_\tau\frac{e^{-\tau s}}{M(\tau)},\qquad
+  M(\tau)=\tau\sum_{v\in A_2\setminus0}\abs v^2e^{-\tau\abs v^2},\qquad\tau>0.
+\]
+The density \(\varrho\) in \(V(a\sqrt s)=\int_0^\infty\varrho(u)e^{-us}\,du\)
+changes sign once, from negative to positive, and \(\int_0^\infty\varrho M\,du=0\)
+because \(a\) is the optimal spacing. Hence
+\(W(\sigma)=\int_\sigma^\infty\varrho M\,du\) is positive, and an integration by
+parts gives \(V(a\sqrt s)=\int_0^\infty W(\sigma)\phi_\sigma(s)\,d\sigma\). It
+therefore suffices to have a sharp minorant of \(\phi_\tau\) for every
+\(\tau>0\), and this one-parameter family is certified numerically. The
+function \(h\) obtained in this way, and its limit \(h_{\rm HR}\), need not be
+the ones of Section~\ref{sec:family}.
+\item \emph{Surface energy for \(n\le3\).} The lower bound is proved by counting
+the missing neighbours of the regular points, without Lemma~\ref{lem:hhat}.
+\item \emph{Gibbs states.} The inequalities are derived directly from the DLR
+equations, without relative entropy, and a comparison with the lattice at a
+second spacing replaces \eqref{eq:dens1} and \eqref{eq:dens2}.
+\end{itemize}
+Not formalised are Remarks~\ref{rem:canonical} and~\ref{rem:gibbs} on general
+exponents at positive temperature, and the certificates of
+Section~\ref{sec:family}, whose place is taken by the family above.
+
+The interpolation framework is taken from sixteen files of the OpenAI
+mathematics repository (Apache 2.0, unmodified, in \code{OAI/}). The numerical
+part has its own certificates and uses fixed point ball arithmetic in the
+integers; the soundness of the checkers is proved, and the checks are evaluated
+by \code{native\_decide}. Accordingly, the axioms of the theorems are
+\code{propext}, \code{Classical.choice}, \code{Quot.sound} and axioms
+generated by \code{native\_decide}, \(36\) in all and at most \(25\) for a single
+theorem: the proofs trust the Lean compiler and runtime, not only the kernel.
+All other steps are checked by the kernel. \code{Audit.lean} prints the axioms
+and checks that the theorems have the types given in the statement files. A
+build of the project with prebuilt Mathlib took 18 minutes on four cores.
 
 \begin{thebibliography}{99}\small
 \setlength{\itemsep}{0pt}
@@ -2304,6 +2353,10 @@ statistical mechanics}, Comm. Math. Phys. 18 (1970), 127--159.
 
 \bibitem{Theil} F.~Theil, \emph{A proof of crystallization in two dimensions},
 Comm. Math. Phys. 262 (2006), 209--236.
+
+\bibitem{Vaseghi} S.~Vaseghi, \emph{Local crystal order and planar vacancies in
+the low-temperature Gaussian core model}, preprint, 30 November 2026,
+\href{https://doi.org/10.5281/zenodo.24694500}{doi:10.5281/zenodo.24694500}.
 
 \bibitem{Viazovska} M.~S.~Viazovska, \emph{The sphere packing problem in
 dimension 8}, Ann. of Math. 185 (2017), 991--1015.

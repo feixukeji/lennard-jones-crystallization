@@ -25,8 +25,10 @@ noncomputable def tau0 : ℝ := kappa
 lemma kappa_pos : 0 < kappa := div_pos Real.pi_pos b_pos
 lemma tau0_pos : 0 < tau0 := kappa_pos
 
+variable [Pot]
+
 /-- The spectral weight: `W(s) = ∫₀^∞ wt(τ) e^{-τ s} dτ`. -/
-noncomputable def wt (τ : ℝ) : ℝ := (aLJ ^ 12)⁻¹ * τ ^ 5 / 120 - (aLJ ^ 6)⁻¹ * τ ^ 2
+noncomputable def wt (τ : ℝ) : ℝ := Pot.A * τ ^ 5 / 120 - Pot.B * τ ^ 2
 
 noncomputable def VL (s : ℝ) : ℝ := ∫ τ in (0 : ℝ)..tau0, wt τ * Real.exp (-τ * s)
 
@@ -37,11 +39,11 @@ noncomputable def VS (s : ℝ) : ℝ := W s - VL s
 
 noncomputable def VLhat (y : ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..tau0,
-    kappa * ((aLJ ^ 12)⁻¹ * τ ^ 4 / 120 - (aLJ ^ 6)⁻¹ * τ) * Real.exp (-(kappa ^ 2 * y) / τ)
+    kappa * (Pot.A * τ ^ 4 / 120 - Pot.B * τ) * Real.exp (-(kappa ^ 2 * y) / τ)
 
 noncomputable def VLhat' (y : ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..tau0,
-    -(kappa ^ 3) * ((aLJ ^ 12)⁻¹ * τ ^ 3 / 120 - (aLJ ^ 6)⁻¹) * Real.exp (-(kappa ^ 2 * y) / τ)
+    -(kappa ^ 3) * (Pot.A * τ ^ 3 / 120 - Pot.B) * Real.exp (-(kappa ^ 2 * y) / τ)
 
 lemma continuous_wt : Continuous wt := by unfold wt; fun_prop
 
@@ -51,6 +53,7 @@ lemma continuous_wt : Continuous wt := by unfold wt; fun_prop
 noncomputable def expSum (n : ℕ) (x : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (n + 1), x ^ j / (j.factorial : ℝ)
 
+omit [Pot] in
 lemma hasDerivAt_expSum (n : ℕ) (x : ℝ) :
     HasDerivAt (expSum n) (expSum n x - x ^ n / (n.factorial : ℝ)) x := by
   induction n with
@@ -119,19 +122,19 @@ lemma integral_pow_mul_exp_le (n : ℕ) {s : ℝ} (hs : 0 < s) {T : ℝ} (hT : 0
 
 /-- The polynomial in `1/s` such that `VS(s) = e^{-τ₀ s} Lpoly(s)`. -/
 noncomputable def Lpoly (s : ℝ) : ℝ :=
-  (aLJ ^ 12)⁻¹ * (s ^ 6)⁻¹ * expSum 5 (tau0 * s) -
-    2 * (aLJ ^ 6)⁻¹ * (s ^ 3)⁻¹ * expSum 2 (tau0 * s)
+  Pot.A * (s ^ 6)⁻¹ * expSum 5 (tau0 * s) -
+    2 * Pot.B * (s ^ 3)⁻¹ * expSum 2 (tau0 * s)
 
 lemma VL_eq {s : ℝ} (hs : s ≠ 0) : VL s = W s - Real.exp (-tau0 * s) * Lpoly s := by
   have h : ∀ τ : ℝ, wt τ * Real.exp (-τ * s) =
-      (aLJ ^ 12)⁻¹ / 120 * (τ ^ 5 * Real.exp (-τ * s)) -
-        (aLJ ^ 6)⁻¹ * (τ ^ 2 * Real.exp (-τ * s)) := by
+      Pot.A / 120 * (τ ^ 5 * Real.exp (-τ * s)) -
+        Pot.B * (τ ^ 2 * Real.exp (-τ * s)) := by
     intro τ; unfold wt; ring
   unfold VL
   simp_rw [h]
   rw [intervalIntegral.integral_sub
-    ((by fun_prop : Continuous fun τ : ℝ => (aLJ ^ 12)⁻¹ / 120 * (τ ^ 5 * Real.exp (-τ * s))).intervalIntegrable _ _)
-    ((by fun_prop : Continuous fun τ : ℝ => (aLJ ^ 6)⁻¹ * (τ ^ 2 * Real.exp (-τ * s))).intervalIntegrable _ _),
+    ((by fun_prop : Continuous fun τ : ℝ => Pot.A / 120 * (τ ^ 5 * Real.exp (-τ * s))).intervalIntegrable _ _)
+    ((by fun_prop : Continuous fun τ : ℝ => Pot.B * (τ ^ 2 * Real.exp (-τ * s))).intervalIntegrable _ _),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
     integral_pow_mul_exp 5 hs, integral_pow_mul_exp 2 hs]
   unfold W Lpoly
@@ -177,32 +180,29 @@ lemma continuous_VL : Continuous VL :=
   continuous_iff_continuousAt.mpr fun s => (hasDerivAt_VL s).continuousAt
 
 /-- `|wt τ| ≤ Kw τ²` on `[0, τ₀]`. -/
-noncomputable def Kw : ℝ := (aLJ ^ 12)⁻¹ * tau0 ^ 3 / 120 + (aLJ ^ 6)⁻¹
-
-lemma a12_inv_pos : 0 < (aLJ ^ 12)⁻¹ := inv_pos.mpr (pow_pos aLJ_pos 12)
-lemma a6_inv_pos : 0 < (aLJ ^ 6)⁻¹ := inv_pos.mpr (pow_pos aLJ_pos 6)
+noncomputable def Kw : ℝ := Pot.A * tau0 ^ 3 / 120 + Pot.B
 
 lemma Kw_nonneg : 0 ≤ Kw := by
   unfold Kw
-  have := a12_inv_pos
-  have := a6_inv_pos
+  have := Pot.A_pos
+  have := Pot.B_nonneg
   have := tau0_pos
   positivity
 
 lemma abs_inner_poly_le {τ : ℝ} (h0 : 0 ≤ τ) (h1 : τ ≤ tau0) :
-    |(aLJ ^ 12)⁻¹ * τ ^ 3 / 120 - (aLJ ^ 6)⁻¹| ≤ Kw := by
-  have ha := a12_inv_pos
-  have hb := a6_inv_pos
+    |Pot.A * τ ^ 3 / 120 - Pot.B| ≤ Kw := by
+  have ha := Pot.A_pos
+  have hb := Pot.B_nonneg
   have h3 : τ ^ 3 ≤ tau0 ^ 3 := pow_le_pow_left₀ h0 h1 3
-  have h4 : 0 ≤ (aLJ ^ 12)⁻¹ * τ ^ 3 / 120 := by positivity
-  have h5 : (aLJ ^ 12)⁻¹ * τ ^ 3 / 120 ≤ (aLJ ^ 12)⁻¹ * tau0 ^ 3 / 120 := by
+  have h4 : 0 ≤ Pot.A * τ ^ 3 / 120 := by positivity
+  have h5 : Pot.A * τ ^ 3 / 120 ≤ Pot.A * tau0 ^ 3 / 120 := by
     apply div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h3 ha.le) (by norm_num)
   unfold Kw
   rw [abs_le]
   constructor <;> linarith
 
 lemma abs_wt_le {τ : ℝ} (h0 : 0 ≤ τ) (h1 : τ ≤ tau0) : |wt τ| ≤ Kw * τ ^ 2 := by
-  have h : wt τ = τ ^ 2 * ((aLJ ^ 12)⁻¹ * τ ^ 3 / 120 - (aLJ ^ 6)⁻¹) := by
+  have h : wt τ = τ ^ 2 * (Pot.A * τ ^ 3 / 120 - Pot.B) := by
     unfold wt; ring
   rw [h, abs_mul, abs_of_nonneg (sq_nonneg τ), mul_comm]
   exact mul_le_mul_of_nonneg_right (abs_inner_poly_le h0 h1) (sq_nonneg τ)
@@ -238,6 +238,7 @@ lemma abs_VL'_le_pow {s : ℝ} (hs : 0 < s) : |VL' s| ≤ Kw * (6 / s ^ 4) := by
   · refine mul_le_mul_of_nonneg_left ?_ Kw_nonneg
     simpa [Nat.factorial] using integral_pow_mul_exp_le 3 hs tau0_pos.le
 
+omit [Pot] in
 /-- Generic decay: bounded near `0`, `O(s^{-k})` at infinity, gives `O((1+s)^{-k})`. -/
 lemma decay_of_bounds {f : ℝ → ℝ} {k : ℕ} {M C : ℝ}
     (h0 : ∀ s, 0 ≤ s → s ≤ 1 → |f s| ≤ M) (h1 : ∀ s, 1 ≤ s → |f s| ≤ C / s ^ k) :
@@ -282,6 +283,7 @@ lemma decay_VL' : ∃ D, 0 ≤ D ∧ ∀ s, 0 ≤ s → |VL' s| ≤ D / (1 + s) 
 
 /-! ### The dual side -/
 
+omit [Pot] in
 lemma kappa_sq_div_tau0 : kappa ^ 2 / tau0 = kappa := by
   unfold tau0
   have := kappa_pos.ne'
@@ -296,6 +298,7 @@ lemma exp_dual_le {y τ : ℝ} (hy : 0 ≤ y) (h0 : 0 < τ) (h1 : τ ≤ tau0) :
   rw [h2]
   exact div_le_div_of_nonneg_left (by positivity) h0 h1
 
+omit [Pot] in
 lemma measurable_exp_dual (y : ℝ) : Measurable fun τ : ℝ => Real.exp (-(kappa ^ 2 * y) / τ) :=
   Real.measurable_exp.comp (measurable_const.div measurable_id)
 
@@ -329,10 +332,10 @@ lemma abs_VLhat_le {y : ℝ} (hy : 0 ≤ y) :
   have hk := kappa_pos
   have hK := Kw_nonneg
   have ht := tau0_pos
-  refine (abs_integral_dual_le (p := fun τ => kappa * ((aLJ ^ 12)⁻¹ * τ ^ 4 / 120 - (aLJ ^ 6)⁻¹ * τ))
+  refine (abs_integral_dual_le (p := fun τ => kappa * (Pot.A * τ ^ 4 / 120 - Pot.B * τ))
     (C := kappa * Kw * tau0) hy (by positivity) (fun τ hτ => ?_))
-  have h : (aLJ ^ 12)⁻¹ * τ ^ 4 / 120 - (aLJ ^ 6)⁻¹ * τ =
-      τ * ((aLJ ^ 12)⁻¹ * τ ^ 3 / 120 - (aLJ ^ 6)⁻¹) := by ring
+  have h : Pot.A * τ ^ 4 / 120 - Pot.B * τ =
+      τ * (Pot.A * τ ^ 3 / 120 - Pot.B) := by ring
   rw [h, abs_mul, abs_mul, abs_of_pos hk, abs_of_pos hτ.1, mul_assoc,
     mul_comm Kw tau0]
   exact mul_le_mul_of_nonneg_left
@@ -342,14 +345,14 @@ lemma abs_VLhat'_le {y : ℝ} (hy : 0 ≤ y) :
     |VLhat' y| ≤ kappa ^ 3 * Kw * Real.exp (-(kappa * y)) * tau0 := by
   have hk := kappa_pos
   have hK := Kw_nonneg
-  refine (abs_integral_dual_le (p := fun τ => -(kappa ^ 3) * ((aLJ ^ 12)⁻¹ * τ ^ 3 / 120 - (aLJ ^ 6)⁻¹))
+  refine (abs_integral_dual_le (p := fun τ => -(kappa ^ 3) * (Pot.A * τ ^ 3 / 120 - Pot.B))
     (C := kappa ^ 3 * Kw) hy (by positivity) (fun τ hτ => ?_))
   rw [abs_mul, abs_neg, abs_of_pos (pow_pos hk 3)]
   exact mul_le_mul_of_nonneg_left (abs_inner_poly_le hτ.1.le hτ.2) (pow_pos hk 3).le
 
 lemma hasDerivAt_VLhat {y : ℝ} (hy : 0 < y) : HasDerivAt VLhat (VLhat' y) y := by
-  set p : ℝ → ℝ := fun τ => kappa * ((aLJ ^ 12)⁻¹ * τ ^ 4 / 120 - (aLJ ^ 6)⁻¹ * τ) with hp
-  set q : ℝ → ℝ := fun τ => -(kappa ^ 3) * ((aLJ ^ 12)⁻¹ * τ ^ 3 / 120 - (aLJ ^ 6)⁻¹) with hq
+  set p : ℝ → ℝ := fun τ => kappa * (Pot.A * τ ^ 4 / 120 - Pot.B * τ) with hp
+  set q : ℝ → ℝ := fun τ => -(kappa ^ 3) * (Pot.A * τ ^ 3 / 120 - Pot.B) with hq
   have hpc : Continuous p := by rw [hp]; fun_prop
   have hqc : Continuous q := by rw [hq]; fun_prop
   have h := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
@@ -384,6 +387,7 @@ lemma hasDerivAt_VLhat {y : ℝ} (hy : 0 < y) : HasDerivAt VLhat (VLhat' y) y :=
 
 /-! ### Fourier transform of the long range part -/
 
+omit [Pot] in
 lemma integral_gaussian_plane {c : ℝ} (hc : 0 < c) :
     ∫ x : Plane, Real.exp (-c * ‖x‖ ^ 2) = π / c := by
   have h := GaussianFourier.integral_rexp_neg_mul_sq_norm (V := Plane) hc
@@ -426,6 +430,7 @@ lemma integrable_VL_joint :
         _ ≤ Kw * tau0 * (π / b) :=
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hτ.2 Kw_nonneg) (by positivity)
 
+omit [Pot] in
 lemma fourier_gaussian_real {c : ℝ} (hc : 0 < c) (ξ : Plane) :
     𝓕 (fun x : Plane => (Real.exp (-c * ‖x‖ ^ 2) : ℂ)) ξ =
       (π / c : ℝ) * Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2) / c) := by
@@ -486,7 +491,7 @@ theorem fourier_VL (ξ : Plane) :
     unfold kappa
     field_simp
   have h3 : wt τ * (π / (τ * b)) =
-      kappa * ((aLJ ^ 12)⁻¹ * τ ^ 4 / 120 - (aLJ ^ 6)⁻¹ * τ) := by
+      kappa * (Pot.A * τ ^ 4 / 120 - Pot.B * τ) := by
     have hτ0 : τ ≠ 0 := hτ.1.ne'
     unfold wt kappa
     field_simp

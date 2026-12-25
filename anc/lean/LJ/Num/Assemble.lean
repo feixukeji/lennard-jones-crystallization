@@ -16,6 +16,12 @@ open LJ (data1 data2 Hf T1 T2 sys rhs)
 
 attribute [local irreducible] mkA6 kappaR zetaR memo mkCtx mkEnv
 
+set_option linter.unusedSectionVars false
+
+section generic
+
+variable [LJ.Pot] [PotB] [PotOk]
+
 /-- The three groups of node cells. -/
 def nodesA : List ℕ := (List.range 15).map nodeNat
 def nodesB : List ℕ := (List.range' 15 15).map nodeNat
@@ -55,22 +61,20 @@ lemma cover_sound {qs rs : String} {side first : ℕ} (ok : EnvOk (parseQuad qs)
     have e : ((366592 : ℕ) : ℝ) / 4096 = 179 / 2 := by norm_num
     rw [e]; exact h2
 
-theorem certificate_of_checks (qs rs inv : String)
-    (hquad : checkQuad qs = true) (hblock : checkBlock qs inv = true)
-    (hres : checkRes qs rs = true) (horigin : originCheck qs rs = true)
+/-- The certificate from the checks, for any potential in the class `LJ.Pot`; the behaviour at the
+dual origin is a hypothesis. -/
+theorem certificate_core (qs rs : String) {Ap Am : Fv →ₗ[ℝ] Fv} (hA : BlockOk Ap Am)
+    (hquad : checkQuad qs = true) (hres : checkRes qs rs = true)
     (hP : checkP qs = true) (htail : checkTail rs = true)
-    (h0 : Cover qs rs 0 512) (h1 : Cover qs rs 1 16) : LJ.Certificate := by
+    (h0 : Cover qs rs 0 512) (h1 : Cover qs rs 1 16)
+    (hdual : ∀ x1 x2 : X, Close (parseRef rs) x1 x2 → sys (x1, x2) = rhs →
+      ∀ y : ℝ, 0 < y → y ≤ 1 / 256 → T2 y < Hf (data2 x2) (data1 x1) y) : LJ.Certificate := by
   unfold checkRes at hres
   dsimp only at hres
   simp only [Bool.and_eq_true, decide_eq_true_iff] at hres
   obtain ⟨⟨⟨⟨hctx, href⟩, hqr⟩, hr0⟩, hr1⟩ := hres
   have ok := envOk_of_check qs rs hquad hctx href
   have hqr' : ∀ k < 12, (qR k).pos = true := allUpto_spec hqr
-  obtain ⟨Ap, Am, hA⟩ := blockOk_of_check qs inv hquad hblock
-  unfold originCheck at horigin
-  dsimp only at horigin
-  simp only [Bool.and_eq_true] at horigin
-  have horig := horigin.2
   unfold checkP at hP
   dsimp only at hP
   simp only [Bool.and_eq_true] at hP
@@ -97,7 +101,7 @@ theorem certificate_of_checks (qs rs inv : String)
   · intro x1 x2 hsys y hy hne
     have hx := close x1 x2 hsys
     rcases le_or_gt y (1 / 256) with c1 | c1
-    · exact dual_origin ok horig hx hsys hy c1
+    · exact hdual x1 x2 hx hsys y hy c1
     have key : 0 < Fs 1 x1 x2 0 y := by
       rcases le_or_gt y (179 / 2) with c2 | c2
       · refine cover_sound ok h1 hx hsys ?_ c2 hne
@@ -106,5 +110,21 @@ theorem certificate_of_checks (qs rs inv : String)
       · exact far_pos ok hPc htl hx hsys 1 (Or.inr rfl) c2.le hne
     rw [Fs_zero_dual x1 x2 hy] at key
     linarith
+
+end generic
+
+/-- The `(12,6)` potential. -/
+theorem certificate_of_checks (qs rs inv : String)
+    (hquad : checkQuad qs = true) (hblock : checkBlock qs inv = true)
+    (hres : checkRes qs rs = true) (horigin : originCheck qs rs = true)
+    (hP : checkP qs = true) (htail : checkTail rs = true)
+    (h0 : Cover qs rs 0 512) (h1 : Cover qs rs 1 16) : LJ.Certificate := by
+  obtain ⟨Ap, Am, hA⟩ := blockOk_of_check qs inv hquad hblock
+  unfold originCheck at horigin
+  dsimp only at horigin
+  simp only [Bool.and_eq_true] at horigin
+  have ok := envOk_of_check qs rs hquad horigin.1.1 horigin.1.2
+  exact certificate_core qs rs hA hquad hres hP htail h0 h1 fun x1 x2 hx hsys y hy hy1 =>
+    dual_origin ok horigin.2 hx (F2_zero hsys) hy hy1
 
 end LJCheck

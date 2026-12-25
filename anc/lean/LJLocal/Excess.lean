@@ -312,7 +312,7 @@ lemma eta_exists (D : AuxData) {τ : ℝ} (hτ : 0 < τ) (S : ℝ) :
       have := inv_anti₀ (by positivity) h4
       rwa [inv_inv] at this
     have hW : W s = t ^ 2 - 2 * t := by
-      unfold W
+      rw [W_eq]
       rw [ht, inv_pow, mul_pow, ← pow_mul, ← pow_mul, mul_inv, mul_inv]
       ring
     have hf : D.main.f s ≤ C := by

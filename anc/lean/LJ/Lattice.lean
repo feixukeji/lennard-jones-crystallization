@@ -278,14 +278,84 @@ lemma half_lt_aLJ_pow_six : 1 / 2 < aLJ ^ 6 := by
     rw [zetaA2_twelve]; exact six_le_sum_inv_pow (by norm_num)
   linarith
 
+lemma aLJ6_le_one : aLJ ^ 6 ≤ 1 := by
+  rw [aLJ_pow_six, div_le_one zetaA2_six_pos, zetaA2_six, zetaA2_twelve]
+  refine (summable_hex_inv_pow (by norm_num)).tsum_le_tsum (fun p => ?_)
+    (summable_hex_inv_pow (by norm_num))
+  have h1 := one_le_hexNat p
+  have h0 : (0 : ℝ) < (hexNat p.1 : ℝ) := by linarith
+  exact inv_anti₀ (pow_pos h0 3) (pow_le_pow_right₀ h1 (by norm_num))
+
+lemma aLJ6_inv_bounds : 1 ≤ (aLJ ^ 6)⁻¹ ∧ (aLJ ^ 6)⁻¹ ≤ 2 := by
+  have h1 := half_lt_aLJ_pow_six
+  have h2 := aLJ6_le_one
+  have h0 : (0 : ℝ) < aLJ ^ 6 := by linarith
+  refine ⟨(one_le_inv₀ h0).mpr h2, ?_⟩
+  rw [inv_le_comm₀ h0 (by norm_num)]
+  linarith
+
+lemma aLJ12_inv_bounds : 1 ≤ (aLJ ^ 12)⁻¹ ∧ (aLJ ^ 12)⁻¹ ≤ 4 := by
+  have e : (aLJ ^ 12)⁻¹ = (aLJ ^ 6)⁻¹ * (aLJ ^ 6)⁻¹ := by rw [← mul_inv, ← pow_add]
+  obtain ⟨h1, h2⟩ := aLJ6_inv_bounds
+  rw [e]
+  constructor <;> nlinarith
+
+/-- The profile `W(s) = A s⁻⁶ - 2 B s⁻³` to be interpolated, together with the free data
+`(c₁, d₁)`, `(c₂, d₂)` of the two coefficient lists.  The construction and its verification use
+only the bounds recorded here.  The Lennard-Jones potential is the global instance `ljPot`; the
+pure power `r⁻¹²` is `purePot` (`LJ/Pure.lean`). -/
+class Pot where
+  A : ℝ
+  B : ℝ
+  c₁ : ℝ
+  d₁ : ℝ
+  c₂ : ℝ
+  d₂ : ℝ
+  one_le_A : 1 ≤ A
+  A_le : A ≤ 4
+  B_nonneg : 0 ≤ B
+  B_le : B ≤ 2
+  data_le₁ : |c₁| + |d₁| ≤ 10
+  data_le₂ : |c₂| + |d₂| ≤ 10
+
+lemma Pot.A_pos [Pot] : 0 < Pot.A := one_pos.trans_le Pot.one_le_A
+
+lemma potA_bounds [Pot] : 1 ≤ Pot.A ∧ Pot.A ≤ 4 := ⟨Pot.one_le_A, Pot.A_le⟩
+lemma potB_bounds [Pot] : 0 ≤ Pot.B ∧ Pot.B ≤ 2 := ⟨Pot.B_nonneg, Pot.B_le⟩
+
+/-- The `(12,6)` potential at its optimal spacing. -/
+noncomputable instance ljPot : Pot where
+  A := (aLJ ^ 12)⁻¹
+  B := (aLJ ^ 6)⁻¹
+  c₁ := 19 / 10
+  d₁ := 8
+  c₂ := 4
+  d₂ := -39 / 10
+  one_le_A := aLJ12_inv_bounds.1
+  A_le := aLJ12_inv_bounds.2
+  B_nonneg := zero_le_one.trans aLJ6_inv_bounds.1
+  B_le := aLJ6_inv_bounds.2
+  data_le₁ := by
+    rw [abs_of_pos (by norm_num : (0 : ℝ) < 19 / 10), abs_of_pos (by norm_num : (0 : ℝ) < 8)]
+    norm_num
+  data_le₂ := by
+    rw [abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_neg (by norm_num : (-39 / 10 : ℝ) < 0)]
+    norm_num
+
 /-- The potential in the variable `s = r² / a²`. -/
-noncomputable def W (s : ℝ) : ℝ := (aLJ ^ 12)⁻¹ * (s ^ 6)⁻¹ - 2 * (aLJ ^ 6)⁻¹ * (s ^ 3)⁻¹
+noncomputable def W [Pot] (s : ℝ) : ℝ := Pot.A * (s ^ 6)⁻¹ - 2 * Pot.B * (s ^ 3)⁻¹
 
 /-- Derivative of `W`. -/
-noncomputable def W' (s : ℝ) : ℝ :=
-  (aLJ ^ 12)⁻¹ * (-6 * (s ^ 7)⁻¹) - 2 * (aLJ ^ 6)⁻¹ * (-3 * (s ^ 4)⁻¹)
+noncomputable def W' [Pot] (s : ℝ) : ℝ :=
+  Pot.A * (-6 * (s ^ 7)⁻¹) - 2 * Pot.B * (-3 * (s ^ 4)⁻¹)
 
-lemma hasDerivAt_W {s : ℝ} (hs : s ≠ 0) : HasDerivAt W (W' s) s := by
+/-- `W` for the `(12,6)` potential. -/
+lemma W_eq (s : ℝ) : W s = (aLJ ^ 12)⁻¹ * (s ^ 6)⁻¹ - 2 * (aLJ ^ 6)⁻¹ * (s ^ 3)⁻¹ := rfl
+
+lemma W'_eq (s : ℝ) :
+    W' s = (aLJ ^ 12)⁻¹ * (-6 * (s ^ 7)⁻¹) - 2 * (aLJ ^ 6)⁻¹ * (-3 * (s ^ 4)⁻¹) := rfl
+
+lemma hasDerivAt_W [Pot] {s : ℝ} (hs : s ≠ 0) : HasDerivAt W (W' s) s := by
   have h6 : HasDerivAt (fun s : ℝ => (s ^ 6)⁻¹) (-6 * (s ^ 7)⁻¹) s := by
     have h := (hasDerivAt_pow 6 s).inv (pow_ne_zero 6 hs)
     refine h.congr_deriv ?_
@@ -305,14 +375,15 @@ lemma V_eq_W {r s : ℝ} (hr : r ^ 2 = aLJ ^ 2 * s) : V r = W s := by
   have h6 : r ^ 6 = aLJ ^ 6 * s ^ 3 := by
     calc r ^ 6 = (r ^ 2) ^ 3 := by ring
       _ = _ := by rw [hr]; ring
-  unfold V W
+  rw [W_eq]
+  unfold V
   rw [h12, h6, mul_inv, mul_inv]
   ring
 
 lemma V_norm_triPoint (p : ℤ × ℤ) : V ‖triPoint aLJ p‖ = W (hexNat p) :=
   V_eq_W (norm_triPoint_sq aLJ p)
 
-lemma summable_W : Summable (fun p : NZ => W (hexNat p.1)) := by
+lemma summable_W [Pot] : Summable (fun p : NZ => W (hexNat p.1)) := by
   have h6 := summable_hex_inv_pow (k := 6) (by norm_num)
   have h3 := summable_hex_inv_pow (k := 3) (by norm_num)
   exact (h6.mul_left _).sub (h3.mul_left _)
@@ -329,7 +400,7 @@ lemma W_nat_neg {n : ℕ} (hn : 1 ≤ n) : W n < 0 := by
   have hn0 : (0 : ℝ) < n := by linarith
   have hfac : W n = (aLJ ^ 6 * (n : ℝ) ^ 3)⁻¹ * ((aLJ ^ 6 * (n : ℝ) ^ 3)⁻¹ - 2) := by
     have hm : (n : ℝ) ≠ 0 := hn0.ne'
-    unfold W
+    rw [W_eq]
     rw [show aLJ ^ 12 = (aLJ ^ 6) ^ 2 by ring, show (n : ℝ) ^ 6 = ((n : ℝ) ^ 3) ^ 2 by ring]
     generalize hx : aLJ ^ 6 = x
     rw [hx] at h6
@@ -372,7 +443,7 @@ lemma tsum_hexNat_W' : ∑' p : NZ, (hexNat p.1 : ℝ) * W' (hexNat p.1) = 0 := 
     have h0 : (hexNat p.1 : ℝ) ≠ 0 := by
       have := one_le_hexNat p
       positivity
-    unfold W'
+    rw [W'_eq]
     field_simp
     ring
   rw [tsum_congr he, (h6.mul_left _).tsum_add (h3.mul_left _), tsum_mul_left, tsum_mul_left,

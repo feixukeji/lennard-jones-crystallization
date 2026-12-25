@@ -15,28 +15,6 @@ attribute [local irreducible] mkA6 kappaR zetaR memo mkCtx mkEnv
 
 /-! ### Elementary bounds on the constants -/
 
-lemma aLJ6_le_one : aLJ ^ 6 ≤ 1 := by
-  rw [LJ.aLJ_pow_six, div_le_one LJ.zetaA2_six_pos, LJ.zetaA2_six, LJ.zetaA2_twelve]
-  refine (LJ.summable_hex_inv_pow (by norm_num)).tsum_le_tsum (fun p => ?_)
-    (LJ.summable_hex_inv_pow (by norm_num))
-  have h1 := LJ.one_le_hexNat p
-  have h0 : (0 : ℝ) < (OAI.SharpPlanar.hexNat p.1 : ℝ) := by linarith
-  exact inv_anti₀ (pow_pos h0 3) (pow_le_pow_right₀ h1 (by norm_num))
-
-lemma a6_bounds : 1 ≤ (aLJ ^ 6)⁻¹ ∧ (aLJ ^ 6)⁻¹ ≤ 2 := by
-  have h1 := LJ.half_lt_aLJ_pow_six
-  have h2 := aLJ6_le_one
-  have h0 : (0 : ℝ) < aLJ ^ 6 := by linarith
-  refine ⟨(one_le_inv₀ h0).mpr h2, ?_⟩
-  rw [inv_le_comm₀ h0 (by norm_num)]
-  linarith
-
-lemma a12_bounds : 1 ≤ (aLJ ^ 12)⁻¹ ∧ (aLJ ^ 12)⁻¹ ≤ 4 := by
-  have e : (aLJ ^ 12)⁻¹ = (aLJ ^ 6)⁻¹ * (aLJ ^ 6)⁻¹ := by rw [← mul_inv, ← pow_add]
-  obtain ⟨h1, h2⟩ := a6_bounds
-  rw [e]
-  constructor <;> nlinarith
-
 lemma kappa_bounds : 36 / 10 ≤ kappa ∧ kappa ≤ 37 / 10 := by
   unfold LJ.kappa
   have hb1 : (866 : ℝ) / 1000 ≤ b := by
@@ -53,6 +31,12 @@ lemma kappa_bounds : 36 / 10 ≤ kappa ∧ kappa ≤ 37 / 10 := by
   constructor
   · rw [le_div_iff₀ hb]; nlinarith
   · rw [div_le_iff₀ hb]; nlinarith
+
+set_option linter.unusedSectionVars false
+
+section generic
+
+variable [LJ.Pot] [PotB] [PotOk]
 
 /-! ### The direct origin -/
 
@@ -87,8 +71,8 @@ lemma VS_lower {s : ℝ} (hs : 0 < s) (hs8 : s ≤ 1 / 8) : (100000 : ℝ) ≤ V
     refine (mul_le_mul_of_nonneg_left e2 (Real.exp_pos _).le).trans_eq ?_
     rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   have h20 : 0 ≤ expSum 2 x := Finset.sum_nonneg fun j _ => by positivity
-  have a6 := a6_bounds
-  have a12 := a12_bounds
+  have a6 := LJ.potB_bounds
+  have a12 := LJ.potA_bounds
   have hs3 : s ^ 3 ≤ 1 / 512 := by
     refine (pow_le_pow_left₀ hs.le hs8 3).trans (by norm_num)
   have hs6 : s ^ 6 ≤ 1 / 262144 := by
@@ -96,25 +80,25 @@ lemma VS_lower {s : ℝ} (hs : 0 < s) (hs8 : s ≤ 1 / 8) : (100000 : ℝ) ≤ V
   have h6 : (262144 : ℝ) ≤ (s ^ 6)⁻¹ := by
     rw [le_inv_comm₀ (by norm_num) (pow_pos hs 6)]
     exact hs6.trans (by norm_num)
-  have main : (1 / 2 : ℝ) ≤ Real.exp (-x) * ((aLJ ^ 12)⁻¹ * expSum 5 x -
-      2 * (aLJ ^ 6)⁻¹ * s ^ 3 * expSum 2 x) := by
-    have t1 : 53 / 100 ≤ Real.exp (-x) * ((aLJ ^ 12)⁻¹ * expSum 5 x) := by
-      have h3 : 1 ≤ (aLJ ^ 12)⁻¹ * expSum 5 x := one_le_mul_of_one_le_of_one_le a12.1 e5
+  have main : (1 / 2 : ℝ) ≤ Real.exp (-x) * (LJ.Pot.A * expSum 5 x -
+      2 * LJ.Pot.B * s ^ 3 * expSum 2 x) := by
+    have t1 : 53 / 100 ≤ Real.exp (-x) * (LJ.Pot.A * expSum 5 x) := by
+      have h3 : 1 ≤ LJ.Pot.A * expSum 5 x := one_le_mul_of_one_le_of_one_le a12.1 e5
       exact he1.trans (le_mul_of_one_le_right (Real.exp_pos _).le h3)
-    have t2 : Real.exp (-x) * (2 * (aLJ ^ 6)⁻¹ * s ^ 3 * expSum 2 x) ≤ 4 / 512 := by
-      have e3 : Real.exp (-x) * (2 * (aLJ ^ 6)⁻¹ * s ^ 3 * expSum 2 x) =
-          (2 * (aLJ ^ 6)⁻¹) * s ^ 3 * (Real.exp (-x) * expSum 2 x) := by ring
+    have t2 : Real.exp (-x) * (2 * LJ.Pot.B * s ^ 3 * expSum 2 x) ≤ 4 / 512 := by
+      have e3 : Real.exp (-x) * (2 * LJ.Pot.B * s ^ 3 * expSum 2 x) =
+          (2 * LJ.Pot.B) * s ^ 3 * (Real.exp (-x) * expSum 2 x) := by ring
       rw [e3]
-      have h4 : 2 * (aLJ ^ 6)⁻¹ * s ^ 3 ≤ 4 * (1 / 512) :=
+      have h4 : 2 * LJ.Pot.B * s ^ 3 ≤ 4 * (1 / 512) :=
         mul_le_mul (by linarith [a6.2]) hs3 (by positivity) (by norm_num)
       have h5 := mul_le_mul h4 h2 (mul_nonneg (Real.exp_pos _).le h20) (by norm_num)
       linarith
     rw [mul_sub]
     linarith
-  have e6 : Real.exp (-x) * ((aLJ ^ 12)⁻¹ * (s ^ 6)⁻¹ * expSum 5 x -
-        2 * (aLJ ^ 6)⁻¹ * (s ^ 3)⁻¹ * expSum 2 x) =
-      (s ^ 6)⁻¹ * (Real.exp (-x) * ((aLJ ^ 12)⁻¹ * expSum 5 x -
-        2 * (aLJ ^ 6)⁻¹ * s ^ 3 * expSum 2 x)) := by
+  have e6 : Real.exp (-x) * (LJ.Pot.A * (s ^ 6)⁻¹ * expSum 5 x -
+        2 * LJ.Pot.B * (s ^ 3)⁻¹ * expSum 2 x) =
+      (s ^ 6)⁻¹ * (Real.exp (-x) * (LJ.Pot.A * expSum 5 x -
+        2 * LJ.Pot.B * s ^ 3 * expSum 2 x)) := by
     have hs0 : s ≠ 0 := hs.ne'
     field_simp
   rw [e6]
@@ -180,7 +164,7 @@ end env
 lemma continuousOn_VLhat : ContinuousOn VLhat (Ici 0) := by
   intro y0 _
   unfold LJ.VLhat
-  set f : ℝ → ℝ := fun τ => kappa * ((aLJ ^ 12)⁻¹ * τ ^ 4 / 120 - (aLJ ^ 6)⁻¹ * τ) with hf
+  set f : ℝ → ℝ := fun τ => kappa * (LJ.Pot.A * τ ^ 4 / 120 - LJ.Pot.B * τ) with hf
   have hfc : Continuous f := by rw [hf]; fun_prop
   refine intervalIntegral.continuousWithinAt_of_dominated_interval (bound := fun τ => |f τ|)
     (Filter.Eventually.of_forall fun y => ?_) ?_ (hfc.abs.intervalIntegrable _ _) ?_
@@ -195,6 +179,8 @@ lemma continuousOn_VLhat : ContinuousOn VLhat (Ici 0) := by
     exact neg_nonpos.mpr (div_nonneg (mul_nonneg (sq_nonneg _) hy) hτ.1.le)
   · exact Filter.Eventually.of_forall fun τ _ =>
       (by fun_prop : Continuous fun y : ℝ => f τ * Real.exp (-(kappa ^ 2 * y) / τ)).continuousWithinAt
+
+end generic
 
 /-- `F₂(0) = 0` (the Fourier transform of the auxiliary function vanishes at the origin). -/
 lemma F2_zero {x1 x2 : X} (hsys : sys (x1, x2) = rhs) :
@@ -318,6 +304,8 @@ lemma F2_zero {x1 x2 : X} (hsys : sys (x1, x2) = rhs) :
   rw [g0, mul_zero, Real.exp_zero, one_mul] at h0
   exact h0.symm
 
+variable [LJ.Pot] [PotB] [PotOk]
+
 lemma hasDerivAt_HJ (p q : CardinalData) (k : ℕ) (s : ℝ) :
     HasDerivAt (HJ p q k) ((k + 1) * HJ p q (k + 1) s) s := by
   have h := ((OAI.SharpPlanar.cardinalSeries_hasDerivAt p k s).add
@@ -340,7 +328,7 @@ variable {q : Quad} {r : Coef × Coef} (ok : EnvOk q r)
 set_option maxHeartbeats 1000000 in
 include ok in
 lemma dual_origin (hc : originCheckCore (mkEnv q r) = true) {x1 x2 : X} (hx : Close r x1 x2)
-    (hsys : sys (x1, x2) = rhs) {y : ℝ} (hy : 0 < y) (hy1 : y ≤ 1 / 256) :
+    (hF0 : Hf (data2 x2) (data1 x1) 0 - T2 0 = 0) {y : ℝ} (hy : 0 < y) (hy1 : y ≤ 1 / 256) :
     T2 y < Hf (data2 x2) (data1 x1) y := by
   unfold originCheckCore at hc
   set z1 := (mkEnv q r).X.kappa * RB.ofFrac 1 256 with hz1
@@ -356,7 +344,7 @@ lemma dual_origin (hc : originCheckCore (mkEnv q r) = true) {x1 x2 : X} (hx : Cl
   rw [Bool.and_eq_true, decide_eq_true_iff, decide_eq_true_iff] at hc
   obtain ⟨hL, hmain⟩ := hc
   have hg := mem_g1At hzm hg1
-  have a6m : (mkEnv q r).X.a6.Mem ((aLJ ^ 6)⁻¹) := by rw [mkEnv_X]; exact mem_a6 ok.ctx
+  have a6m : (mkEnv q r).X.a6.Mem (LJ.Pot.B) := by rw [mkEnv_X]; exact mem_a6 ok.ctx
   have cv6m : (cv6 (mkEnv q r).X).Mem cv6R := by rw [mkEnv_X]; exact mem_cv6 ok.ctx
   have hE : ∀ p : ℕ, 1 ≤ p → (rbexp (-z1) * gUp z1 g1 p).Mem (Ei p z) := by
     intro p hp
@@ -371,7 +359,7 @@ lemma dual_origin (hc : originCheckCore (mkEnv q r) = true) {x1 x2 : X} (hx : Cl
   have Vdm := RB.mem_mul kk (RB.mem_sub (RB.mem_mul a6kk E2m) (dv 4 (by norm_num) cv6m))
   have Vvm := RB.mem_mul hkm (RB.mem_sub (RB.mem_mul cv6m E6m) (dv 2 (by norm_num) a6kk))
   have Lm' := RB.mem_add Vdm (RB.mem_mul mem_pthR Vvm)
-  set a6v : ℝ := (aLJ ^ 6)⁻¹ with ha6v
+  set a6v : ℝ := LJ.Pot.B with ha6v
   set Vd : ℝ := LJ.kappa * LJ.kappa * (a6v * (LJ.kappa * LJ.kappa) * Ei 2 z - cv6R / (4 : ℕ)) with hVd
   set Vv : ℝ := LJ.kappa * (cv6R * Ei 6 z - a6v * (LJ.kappa * LJ.kappa) / (2 : ℕ)) with hVv
   set L : ℝ := Vd + pth * Vv with hLv
@@ -541,10 +529,10 @@ lemma dual_origin (hc : originCheckCore (mkEnv q r) = true) {x1 x2 : X} (hx : Cl
           show (3 : ℤ) - ((1 : ℕ) : ℤ) = 2 by norm_num, ← ha6v]
         simp
         ring
-      have a6pos : 0 < a6v := by rw [ha6v]; exact LJ.a6_inv_pos
+      have a6pos : 0 ≤ a6v := by rw [ha6v]; exact LJ.Pot.B_nonneg
       have cv6pos : 0 < cv6R := by
         unfold cv6R
-        have := LJ.a12_inv_pos
+        have := LJ.Pot.A_pos
         positivity
       have E2 := Ei_antitone 2 hkt htz
       have E6 := Ei_antitone 6 hkt htz
@@ -557,7 +545,7 @@ lemma dual_origin (hc : originCheckCore (mkEnv q r) = true) {x1 x2 : X} (hx : Cl
       have b1 : Vd ≤ VJ 1 t := by
         rw [e1, hVd]
         refine mul_le_mul_of_nonneg_left (sub_le_sub ?_ ?_) (mul_self_nonneg _)
-        · exact mul_le_mul_of_nonneg_left E2 (mul_nonneg a6pos.le (mul_self_nonneg _))
+        · exact mul_le_mul_of_nonneg_left E2 (mul_nonneg a6pos (mul_self_nonneg _))
         · have := mul_le_mul_of_nonneg_left E5 cv6pos.le
           push_cast; linarith
       have b0 : Vv ≤ VJ 0 t := by
@@ -565,7 +553,7 @@ lemma dual_origin (hc : originCheckCore (mkEnv q r) = true) {x1 x2 : X} (hx : Cl
         refine mul_le_mul_of_nonneg_left ?_ hk0.le
         have h6 := mul_le_mul_of_nonneg_left E6 cv6pos.le
         have h3 := mul_le_mul_of_nonneg_left E3
-          (mul_nonneg a6pos.le (mul_self_nonneg LJ.kappa))
+          (mul_nonneg a6pos (mul_self_nonneg LJ.kappa))
         unfold cv3R
         rw [← ha6v]
         push_cast
@@ -632,7 +620,7 @@ lemma dual_origin (hc : originCheckCore (mkEnv q r) = true) {x1 x2 : X} (hx : Cl
     rw [h2.deriv]
     exact hderiv t ht
   have h := hmono (left_mem_Icc.mpr (by norm_num)) ⟨hy.le, hy1⟩ hy
-  have h0 : F 0 = 0 := F2_zero hsys
+  have h0 : F 0 = 0 := hF0
   rw [h0] at h
   exact sub_pos.mp h
 

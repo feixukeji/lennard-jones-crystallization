@@ -22,12 +22,16 @@ namespace LJ
 open OAI.SharpPlanar (b b_pos b_sq h h_pos B B_pos Node X residues CardinalData cardinal cardinalSeries
   K S Scoords positiveData Q Q_pos D)
 
+section Generic
+
+variable [Pot]
+
 /-! ### The two columns -/
 
-/-- Column 1: `C = -1/2`, `c₀ = 19/10`, `d₀ = 8`. -/
-noncomputable def data1 (x : X) : CardinalData := ⟨-1/2, 19/10, 8, x⟩
-/-- Column 2: `C = 1/2`, `c₀ = 4`, `d₀ = -39/10`. -/
-noncomputable def data2 (x : X) : CardinalData := ⟨1/2, 4, -39/10, x⟩
+/-- Column 1: `C = -1/2`; for `(12,6)`, `c₀ = 19/10`, `d₀ = 8`. -/
+noncomputable def data1 (x : X) : CardinalData := ⟨-1/2, Pot.c₁, Pot.d₁, x⟩
+/-- Column 2: `C = 1/2`; for `(12,6)`, `c₀ = 4`, `d₀ = -39/10`. -/
+noncomputable def data2 (x : X) : CardinalData := ⟨1/2, Pot.c₂, Pot.d₂, x⟩
 
 /-- The extra coordinates alone. -/
 noncomputable def extras (p : CardinalData) : CardinalData := ⟨p.C, p.c₀, p.d₀, 0⟩
@@ -37,6 +41,7 @@ noncomputable def Hf (p q : CardinalData) (s : ℝ) : ℝ := cardinal p s + K q 
 
 noncomputable def Hf' (p q : CardinalData) (s : ℝ) : ℝ := cardinalSeries p 1 s + K q 1 s
 
+omit [Pot] in
 lemma hasDerivAt_Hf (p q : CardinalData) (s : ℝ) : HasDerivAt (Hf p q) (Hf' p q s) s :=
   (OAI.SharpPlanar.cardinal_hasDerivAt p s).add (OAI.SharpPlanar.K_hasDerivAt q 0 s)
 
@@ -61,6 +66,7 @@ noncomputable def jet (u0 u1 : ℝ → ℝ) (ni : Node × Bool) : ℝ :=
   if ni.2 then (u1 ni.1.val - D ni.1.val * u0 ni.1.val) / Q ni.1.val
   else u0 ni.1.val / Q ni.1.val
 
+omit [Pot] in
 lemma node_exp_summable {c : ℝ} (hc : 0 < c) :
     Summable (fun ni : Node × Bool => Real.exp (-c * (ni.1.val : ℝ))) := by
   have hn : Summable (fun n : ℕ => Real.exp (-c * (n : ℝ))) := by
@@ -114,6 +120,7 @@ lemma memℓp_jet {u0 u1 : ℝ → ℝ} {A c : ℝ} (hc : 0 < c) (hA : 0 ≤ A)
 /-- The interpolation operator `L(x₁, x₂) = (x₁ - S x₂, x₂ - S x₁)`. -/
 noncomputable def sys (x : X × X) : X × X := (x.1 - S x.2, x.2 - S x.1)
 
+omit [Pot] in
 lemma Q_D_split (p : CardinalData) (ell : ℕ) (s : ℝ) :
     K p ell s = K (positiveData p.x) ell s + K (extras p) ell s := by
   have hd : ∀ j t, OAI.SharpPlanar.density p j t =
@@ -142,6 +149,7 @@ lemma Q_D_split (p : CardinalData) (ell : ℕ) (s : ℝ) :
 
 /-! ### Bounds -/
 
+omit [Pot] in
 lemma abs_Pmoment_le (ell : ℕ) (s : ℝ) : |OAI.SharpPlanar.Pmoment ell s| ≤ 25 * π ^ ell := by
   have hπ : (1 : ℝ) ≤ π ^ ell := one_le_pow₀ (by linarith [Real.pi_gt_three])
   unfold OAI.SharpPlanar.Pmoment
@@ -196,6 +204,7 @@ lemma bound_cardinalSeries (p : CardinalData) (ell : ℕ) :
   · rw [abs_mul]
     exact mul_le_mul_of_nonneg_left (OAI.SharpPlanar.basisMoment_bound _ _ _ _) (abs_nonneg _)
 
+omit [Pot] in
 lemma bound_K (p : CardinalData) (ell : ℕ) :
     ∃ M, 0 ≤ M ∧ ∀ s, 0 ≤ s → |K p ell s| ≤ M * Real.exp (-OAI.SharpPlanar.kappa * s) := by
   refine ⟨(25 * |p.C| + OAI.SharpPlanar.densityBound * (|p.c₀| + |p.d₀| + ‖p.x‖)) *
@@ -232,6 +241,7 @@ lemma bound_Hf (p q : CardinalData) :
     refine (abs_add_le _ _).trans ?_
     linarith [hA1 s]
 
+omit [Pot] in
 lemma exp_le_decay {c : ℝ} (hc : 0 < c) (k : ℕ) :
     ∃ C, 0 ≤ C ∧ ∀ s, 0 ≤ s → Real.exp (-c * s) ≤ C / (1 + s) ^ k := by
   refine ⟨(k.factorial : ℝ) * Real.exp c / c ^ k, by positivity, fun s hs => ?_⟩
@@ -269,6 +279,7 @@ noncomputable def dprof' (ε : ℝ) (p q : CardinalData) (y : ℝ) : ℝ :=
   ε * VLhat' y + (Real.exp (-(π * h) * y) * (-(π * h)) * Hf q p y +
     Real.exp (-(π * h) * y) * Hf' q p y)
 
+omit [Pot] in
 lemma hasDerivAt_exp_lin (c s : ℝ) :
     HasDerivAt (fun s => Real.exp (c * s)) (Real.exp (c * s) * c) s := by
   have := ((hasDerivAt_id s).const_mul c).exp
@@ -282,6 +293,7 @@ lemma hasDerivAt_dprof (ε : ℝ) (p q : CardinalData) {y : ℝ} (hy : 0 < y) :
     HasDerivAt (dprof ε p q) (dprof' ε p q y) y :=
   ((hasDerivAt_VLhat hy).const_mul ε).add ((hasDerivAt_exp_lin _ y).mul (hasDerivAt_Hf q p y))
 
+omit [Pot] in
 lemma pi_h_pos : 0 < π * h := mul_pos Real.pi_pos h_pos
 
 lemma bound_damped (p q : CardinalData) (k : ℕ) :
@@ -339,6 +351,7 @@ lemma bound_VLhat :
     rw [hneg]
     nlinarith [mul_nonneg a1 he]
 
+omit [Pot] in
 lemma combine_bound {a c A C D s : ℝ} {k : ℕ} (hs : 0 ≤ s) (ha : |a| ≤ A / (1 + s) ^ k)
     (hc : |c| ≤ C / (1 + s) ^ k) (ε : ℝ) (hD : |ε| * A + C ≤ D) :
     |ε * a + c| ≤ D / (1 + s) ^ k := by
@@ -430,6 +443,7 @@ noncomputable def mkPair (ε : ℝ) (p q : CardinalData) : RadialPair where
 
 /-! ### Right-hand sides -/
 
+omit [Pot] in
 lemma rate_pos : 0 < tau0 - π * h := by
   unfold tau0 kappa
   have hb : b < 1 := by nlinarith [b_sq, b_pos]
@@ -442,6 +456,7 @@ lemma rate_pos : 0 < tau0 - π * h := by
       _ = π := mul_one _
   linarith
 
+omit [Pot] in
 lemma expSum_div_le {n m : ℕ} (hnm : n ≤ m) {t s : ℝ} (ht : 0 ≤ t) (hs : 1 ≤ s) :
     |(s ^ m)⁻¹ * expSum n (t * s)| ≤ expSum n t := by
   have hs0 : 0 < s := by linarith
@@ -461,17 +476,17 @@ lemma expSum_div_le {n m : ℕ} (hnm : n ≤ m) {t s : ℝ} (ht : 0 ≤ t) (hs :
 /-- Explicit derivative of the short range part. -/
 lemma deriv_VS_eq {s : ℝ} (hs : s ≠ 0) :
     W' s - VL' s = Real.exp (-tau0 * s) *
-      (-6 * (aLJ ^ 12)⁻¹ * ((s ^ 7)⁻¹ * expSum 6 (tau0 * s)) +
-        6 * (aLJ ^ 6)⁻¹ * ((s ^ 4)⁻¹ * expSum 3 (tau0 * s))) := by
+      (-6 * Pot.A * ((s ^ 7)⁻¹ * expSum 6 (tau0 * s)) +
+        6 * Pot.B * ((s ^ 4)⁻¹ * expSum 3 (tau0 * s))) := by
   have h : ∀ τ : ℝ, wt τ * (-τ * Real.exp (-τ * s)) =
-      -((aLJ ^ 12)⁻¹ / 120) * (τ ^ 6 * Real.exp (-τ * s)) +
-        (aLJ ^ 6)⁻¹ * (τ ^ 3 * Real.exp (-τ * s)) := by
+      -(Pot.A / 120) * (τ ^ 6 * Real.exp (-τ * s)) +
+        Pot.B * (τ ^ 3 * Real.exp (-τ * s)) := by
     intro τ; unfold wt; ring
   unfold VL'
   simp_rw [h]
   rw [intervalIntegral.integral_add
-    ((by fun_prop : Continuous fun τ : ℝ => -((aLJ ^ 12)⁻¹ / 120) * (τ ^ 6 * Real.exp (-τ * s))).intervalIntegrable _ _)
-    ((by fun_prop : Continuous fun τ : ℝ => (aLJ ^ 6)⁻¹ * (τ ^ 3 * Real.exp (-τ * s))).intervalIntegrable _ _),
+    ((by fun_prop : Continuous fun τ : ℝ => -(Pot.A / 120) * (τ ^ 6 * Real.exp (-τ * s))).intervalIntegrable _ _)
+    ((by fun_prop : Continuous fun τ : ℝ => Pot.B * (τ ^ 3 * Real.exp (-τ * s))).intervalIntegrable _ _),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
     integral_pow_mul_exp 6 hs, integral_pow_mul_exp 3 hs]
   unfold W'
@@ -484,16 +499,16 @@ lemma deriv_VS_eq {s : ℝ} (hs : s ≠ 0) :
 lemma bound_VS :
     ∃ A, 0 ≤ A ∧ ∀ s, 1 ≤ s → |VS s| ≤ A * Real.exp (-tau0 * s) ∧
       |W' s - VL' s| ≤ A * Real.exp (-tau0 * s) := by
-  have ha := a12_inv_pos
-  have hb := a6_inv_pos
+  have ha := Pot.A_pos
+  have hb := Pot.B_nonneg
   have ht := tau0_pos.le
   have hE : ∀ n, 0 ≤ expSum n tau0 := fun n => Finset.sum_nonneg fun j _ => by positivity
-  set A := (aLJ ^ 12)⁻¹ * expSum 5 tau0 + 2 * (aLJ ^ 6)⁻¹ * expSum 2 tau0 +
-    (6 * (aLJ ^ 12)⁻¹ * expSum 6 tau0 + 6 * (aLJ ^ 6)⁻¹ * expSum 3 tau0) with hA
-  have p1 : 0 ≤ (aLJ ^ 12)⁻¹ * expSum 5 tau0 := mul_nonneg ha.le (hE 5)
-  have p2 : 0 ≤ 2 * (aLJ ^ 6)⁻¹ * expSum 2 tau0 := mul_nonneg (by positivity) (hE 2)
-  have p3 : 0 ≤ 6 * (aLJ ^ 12)⁻¹ * expSum 6 tau0 := mul_nonneg (by positivity) (hE 6)
-  have p4 : 0 ≤ 6 * (aLJ ^ 6)⁻¹ * expSum 3 tau0 := mul_nonneg (by positivity) (hE 3)
+  set A := Pot.A * expSum 5 tau0 + 2 * Pot.B * expSum 2 tau0 +
+    (6 * Pot.A * expSum 6 tau0 + 6 * Pot.B * expSum 3 tau0) with hA
+  have p1 : 0 ≤ Pot.A * expSum 5 tau0 := mul_nonneg ha.le (hE 5)
+  have p2 : 0 ≤ 2 * Pot.B * expSum 2 tau0 := mul_nonneg (by positivity) (hE 2)
+  have p3 : 0 ≤ 6 * Pot.A * expSum 6 tau0 := mul_nonneg (by positivity) (hE 6)
+  have p4 : 0 ≤ 6 * Pot.B * expSum 3 tau0 := mul_nonneg (by positivity) (hE 3)
   refine ⟨A, by rw [hA]; linarith, fun s hs => ?_⟩
   have hs0 : s ≠ 0 := by positivity
   have he := Real.exp_pos (-tau0 * s)
@@ -504,29 +519,30 @@ lemma bound_VS :
     have h2 := expSum_div_le (n := 2) (m := 3) (by norm_num) ht hs
     unfold Lpoly
     refine (abs_sub _ _).trans ?_
-    have e1 : |(aLJ ^ 12)⁻¹ * (s ^ 6)⁻¹ * expSum 5 (tau0 * s)| =
-        (aLJ ^ 12)⁻¹ * |(s ^ 6)⁻¹ * expSum 5 (tau0 * s)| := by
+    have e1 : |Pot.A * (s ^ 6)⁻¹ * expSum 5 (tau0 * s)| =
+        Pot.A * |(s ^ 6)⁻¹ * expSum 5 (tau0 * s)| := by
       rw [mul_assoc, abs_mul, abs_of_pos ha]
-    have e2 : |2 * (aLJ ^ 6)⁻¹ * (s ^ 3)⁻¹ * expSum 2 (tau0 * s)| =
-        2 * (aLJ ^ 6)⁻¹ * |(s ^ 3)⁻¹ * expSum 2 (tau0 * s)| := by
-      rw [mul_assoc (2 * (aLJ ^ 6)⁻¹), abs_mul,
-        abs_of_pos (by positivity : 0 < 2 * (aLJ ^ 6)⁻¹)]
+    have e2 : |2 * Pot.B * (s ^ 3)⁻¹ * expSum 2 (tau0 * s)| =
+        2 * Pot.B * |(s ^ 3)⁻¹ * expSum 2 (tau0 * s)| := by
+      rw [mul_assoc (2 * Pot.B), abs_mul,
+        abs_of_nonneg (by positivity : 0 ≤ 2 * Pot.B)]
     rw [e1, e2]
     have h3 := mul_le_mul_of_nonneg_left h1 ha.le
-    have h4 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 2 * (aLJ ^ 6)⁻¹)
+    have h4 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 2 * Pot.B)
     rw [hA]; linarith
   · rw [deriv_VS_eq hs0, abs_mul, abs_of_pos he, mul_comm]
     refine mul_le_mul_of_nonneg_right ?_ he.le
     have h1 := expSum_div_le (n := 6) (m := 7) (by norm_num) ht hs
     have h2 := expSum_div_le (n := 3) (m := 4) (by norm_num) ht hs
     refine (abs_add_le _ _).trans ?_
-    rw [abs_mul, abs_mul (6 * (aLJ ^ 6)⁻¹), abs_mul (-6), abs_neg,
+    rw [abs_mul, abs_mul (6 * Pot.B), abs_mul (-6), abs_neg,
       abs_of_pos (by norm_num : (0 : ℝ) < 6), abs_of_pos ha,
-      abs_of_pos (by positivity : 0 < 6 * (aLJ ^ 6)⁻¹)]
-    have h3 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 6 * (aLJ ^ 12)⁻¹)
-    have h4 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 6 * (aLJ ^ 6)⁻¹)
+      abs_of_nonneg (by positivity : 0 ≤ 6 * Pot.B)]
+    have h3 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 6 * Pot.A)
+    have h4 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 6 * Pot.B)
     rw [hA]; linarith
 
+omit [Pot] in
 lemma one_le_node (n : Node) : (1 : ℝ) ≤ (n.val : ℝ) := by
   exact_mod_cast n.property.1
 
@@ -714,6 +730,7 @@ lemma interpolation_of_eq (p q : CardinalData) (t t' : ℝ → ℝ)
 
 /-! ### The density pair -/
 
+omit [Pot] in
 lemma K_zero (ell : ℕ) (s : ℝ) : K ⟨0, 0, 0, 0⟩ ell s = 0 := by
   have h0 : ∀ j t, OAI.SharpPlanar.density ⟨0, 0, 0, 0⟩ j t = 0 := by
     intro j t
@@ -737,7 +754,9 @@ lemma memℓp_delta : Memℓp (jet (fun _ => 0) delta1) 1 := by
 /-- The node `n = 1`. -/
 def node1 : Node := ⟨1, by norm_num, by decide⟩
 
-/-! ### Assembly -/
+end Generic
+
+/-! ### Assembly for the Lennard-Jones potential -/
 
 theorem auxData_explicit (cert : Certificate) : ∃ D : AuxData, ∃ x1 x2 : X,
     sys (x1, x2) = rhs ∧ D.main.f = prof 1 (data1 x1) (data2 x2) := by

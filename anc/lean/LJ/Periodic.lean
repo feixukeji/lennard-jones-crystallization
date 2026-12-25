@@ -193,7 +193,7 @@ lemma summable_W_shift (B : Module.Basis (Fin 2) ℝ Plane) (x : Plane) :
       have h6 : (s ^ 6)⁻¹ ≤ (s ^ 3)⁻¹ :=
         inv_anti₀ (by positivity) (pow_le_pow_right₀ h1.le (by norm_num))
       have hW : |W s| ≤ ((aLJ ^ 12)⁻¹ + 2 * (aLJ ^ 6)⁻¹) * (s ^ 3)⁻¹ := by
-        unfold W
+        rw [W_eq]
         refine (abs_sub _ _).trans ?_
         rw [abs_of_nonneg (by positivity), abs_of_nonneg (by positivity), add_mul]
         exact add_le_add (mul_le_mul_of_nonneg_left h6 ha.le) le_rfl
@@ -870,11 +870,14 @@ lemma covol_of_contacts (D : AuxData)
     linear_combination h4
   exact mul_left_cancel₀ (mul_ne_zero hg hn) h3
 
-/-- Uniqueness: a minimiser is the triangular lattice. -/
-lemma optimal_of_energy (D : AuxData) (heq : C.energy = eTri) :
+/-- Uniqueness from the contacts: no energy enters. -/
+lemma optimal_of_contacts (D : AuxData)
+    (h1 : ∀ i j n, ¬(j = i ∧ n = 0) → ∃ m : Node, sval C i j n = (m.val : ℝ))
+    (h2 : ∀ k : Fin 2 → ℤ, k ≠ 0 →
+      RadialPair.sfac (upt C) (dvec (nbasis C) k) = 0 ∨
+        ∃ m : Node, b * ‖dvec (nbasis C) k‖ ^ 2 = (m.val : ℝ)) :
     IsOptimalTriangular C.carrier := by
   classical
-  obtain ⟨h1, h2⟩ := (lower_and_contacts C D).2 heq
   have hcov := covol_of_contacts C D h1 h2
   set i0 : Fin C.n := ⟨0, C.n_pos⟩ with hi0
   set gens : Set Plane := {z | ∃ j n, z = upt C j - upt C i0 + lvec (nbasis C) n} with hgens
@@ -1067,6 +1070,11 @@ lemma optimal_of_energy (D : AuxData) (heq : C.energy = eTri) :
     refine ⟨j, (mem_lattice_iff C _).mpr ⟨n, ?_⟩⟩
     rw [hφap, hjn, ← hpt]
     abel
+
+/-- Uniqueness: a minimiser is the triangular lattice. -/
+lemma optimal_of_energy (D : AuxData) (heq : C.energy = eTri) :
+    IsOptimalTriangular C.carrier :=
+  optimal_of_contacts C D ((lower_and_contacts C D).2 heq).1 ((lower_and_contacts C D).2 heq).2
 
 end Config
 

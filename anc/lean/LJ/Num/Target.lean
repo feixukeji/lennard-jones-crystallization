@@ -12,18 +12,21 @@ open LJ (aLJ kappa tau0 VS VL VLhat VLhat' T1 T1' T2 T2' Lpoly expSum)
 
 attribute [local irreducible] mkA6 kappaR zetaR
 
+set_option linter.unusedSectionVars false
+variable [LJ.Pot] [PotB] [PotOk]
+
 /-! ### `T₁` -/
 
 /-- Coefficient of `s^{-q}` in `Lpoly`. -/
 noncomputable def coefR (q : ℕ) : ℝ :=
   match q with
-  | 6 => (aLJ ^ 12)⁻¹
-  | 5 => (aLJ ^ 12)⁻¹ * kappa
-  | 4 => (aLJ ^ 12)⁻¹ * (kappa * kappa) / 2
-  | 3 => (aLJ ^ 12)⁻¹ * (kappa * kappa * kappa) / 6 - 2 * (aLJ ^ 6)⁻¹
-  | 2 => (aLJ ^ 12)⁻¹ * (kappa * kappa * kappa * kappa) / 24 - 2 * ((aLJ ^ 6)⁻¹ * kappa)
-  | 1 => (aLJ ^ 12)⁻¹ * (kappa * kappa * kappa * kappa * kappa) / 120 -
-      (aLJ ^ 6)⁻¹ * (kappa * kappa)
+  | 6 => LJ.Pot.A
+  | 5 => LJ.Pot.A * kappa
+  | 4 => LJ.Pot.A * (kappa * kappa) / 2
+  | 3 => LJ.Pot.A * (kappa * kappa * kappa) / 6 - 2 * LJ.Pot.B
+  | 2 => LJ.Pot.A * (kappa * kappa * kappa * kappa) / 24 - 2 * (LJ.Pot.B * kappa)
+  | 1 => LJ.Pot.A * (kappa * kappa * kappa * kappa * kappa) / 120 -
+      LJ.Pot.B * (kappa * kappa)
   | _ => 0
 
 noncomputable def rate : ℝ := kappa - π * h
@@ -357,8 +360,8 @@ end t1jet
 
 /-! ### `e^{πθy} V̂_L(y)` -/
 
-noncomputable def cv6R : ℝ := (aLJ ^ 12)⁻¹ * (kappa * kappa * kappa * kappa * kappa) / 120
-noncomputable def cv3R : ℝ := -((aLJ ^ 6)⁻¹ * (kappa * kappa))
+noncomputable def cv6R : ℝ := LJ.Pot.A * (kappa * kappa * kappa * kappa * kappa) / 120
+noncomputable def cv3R : ℝ := -(LJ.Pot.B * (kappa * kappa))
 
 noncomputable def pth : ℝ := π * h
 
@@ -408,18 +411,18 @@ lemma VLhat_eq {y : ℝ} (hy : 0 < y) :
   have t : tau0 = kappa := rfl
   have hz : 0 < kappa * y := mul_pos hk hy
   have hsub := intervalIntegral.smul_integral_comp_mul_left (a := 0) (b := 1)
-    (f := fun τ => kappa * ((aLJ ^ 12)⁻¹ * τ ^ 4 / 120 - (aLJ ^ 6)⁻¹ * τ) *
+    (f := fun τ => kappa * (LJ.Pot.A * τ ^ 4 / 120 - LJ.Pot.B * τ) *
       Real.exp (-(kappa ^ 2 * y) / τ)) kappa
   rw [mul_zero, mul_one] at hsub
   unfold VLhat
   rw [t, ← hsub, smul_eq_mul]
   have i6 := Ei_integrable 4 hz
   have i3 := Ei_integrable 1 hz
-  have e : (∫ x in (0 : ℝ)..1, kappa * ((aLJ ^ 12)⁻¹ * (kappa * x) ^ 4 / 120 -
-        (aLJ ^ 6)⁻¹ * (kappa * x)) * Real.exp (-(kappa ^ 2 * y) / (kappa * x))) =
-      (kappa * (aLJ ^ 12)⁻¹ * kappa ^ 4 / 120) *
+  have e : (∫ x in (0 : ℝ)..1, kappa * (LJ.Pot.A * (kappa * x) ^ 4 / 120 -
+        LJ.Pot.B * (kappa * x)) * Real.exp (-(kappa ^ 2 * y) / (kappa * x))) =
+      (kappa * LJ.Pot.A * kappa ^ 4 / 120) *
         (∫ x in (0 : ℝ)..1, x ^ (4 : ℤ) * Real.exp (-(kappa * y) / x)) -
-      (kappa * (aLJ ^ 6)⁻¹ * kappa) *
+      (kappa * LJ.Pot.B * kappa) *
         (∫ x in (0 : ℝ)..1, x ^ (1 : ℤ) * Real.exp (-(kappa * y) / x)) := by
     rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
       ← intervalIntegral.integral_sub (i6.const_mul _) (i3.const_mul _)]

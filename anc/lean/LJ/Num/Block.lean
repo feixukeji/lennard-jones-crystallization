@@ -16,6 +16,9 @@ open OAI.SharpPlanar (b b_pos h h_pos B B_pos Node X u v complexU complexV densi
 
 attribute [local irreducible] mkA6 kappaR zetaR
 
+set_option linter.unusedSectionVars false
+variable [LJ.Pot] [PotB] [PotOk]
+
 /-! ### Coordinates -/
 
 /-- The `k`-th coordinate of the finite block. -/

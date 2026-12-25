@@ -711,12 +711,14 @@ theorem nonhex_per_le (D : AuxData) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1 /
     rwa [Nat.cast_mul, Nat.cast_pow, Nat.cast_sub hm, Nat.cast_mul, Nat.cast_two] at this
   exact h3.trans (h2.trans (mul_le_mul_of_nonneg_left (hK2 m) hK.le))
 
-/-- Local order for periodic configurations. -/
-theorem localOrderPeriodic_of_aux (D : AuxData) : LocalOrderPeriodic := by
+/-- A linear bound for free configurations holds for periodic ones with the same constant. -/
+theorem periodic_of_free {R ε C : ℝ} (hC : 0 < C)
+    (hS1 : ∀ (N : ℕ) (x : Fin N → Plane), Function.Injective x → (nBad R ε x : ℝ) ≤ C * excess x)
+    (hdet : b1.1 * b2.2 - b1.2 * b2.1 ≠ 0) (x : Fin N → Plane)
+    (hx : Function.Injective (lifted b1 b2 x)) :
+    (Nat.card {i : Fin N // ¬ Good R ε (lifted b1 b2 x) (i, 0)} : ℝ) ≤
+      C * perExcess b1 b2 x := by
   classical
-  intro R ε hR hε
-  obtain ⟨C, hC, hS1⟩ := localOrder_of_aux D R ε hR hε
-  refine ⟨C, hC, fun N b1 b2 hdet x hx => ?_⟩
   obtain ⟨K2, hK2⟩ := block_excess_le hdet x hx
   obtain ⟨k, hk⟩ := near_in_block hdet x R
   set A := Finset.univ.filter fun i => ¬ Good R ε (lifted b1 b2 x) (i, 0) with hA
@@ -750,6 +752,12 @@ theorem localOrderPeriodic_of_aux (D : AuxData) : LocalOrderPeriodic := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   rw [e2] at h2
   exact h3.trans (h2.trans (mul_le_mul_of_nonneg_left (hK2 m) hC.le))
+
+/-- Local order for periodic configurations. -/
+theorem localOrderPeriodic_of_aux (D : AuxData) : LocalOrderPeriodic := by
+  intro R ε hR hε
+  obtain ⟨C, hC, hS1⟩ := localOrder_of_aux D R ε hR hε
+  exact ⟨C, hC, fun _ _ _ hdet x hx => periodic_of_free hC hS1 hdet x hx⟩
 
 /-- The pair energies are dominated by the excess per period. -/
 lemma pair_le_perExcess (D : AuxData) (hdet : b1.1 * b2.2 - b1.2 * b2.1 ≠ 0)

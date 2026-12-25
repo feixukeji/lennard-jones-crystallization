@@ -121,6 +121,30 @@ attribute [local irreducible] mkA6 kappaR zetaR
 
 /-! ### The context -/
 
+/-- The enclosures in `PotB` are correct.  The hypothesis is the division check made by
+`checkCtx`; it is only needed for the `(12,6)` potential. -/
+class PotOk [LJ.Pot] [PotB] : Prop where
+  a6 : (zetaR 6 100).pos = true → (PotB.a6).Mem LJ.Pot.B
+  a12 : (zetaR 6 100).pos = true → (PotB.a12).Mem LJ.Pot.A
+  c1 : (PotB.c1).Mem LJ.Pot.c₁
+  d1 : (PotB.d1).Mem LJ.Pot.d₁
+  c2 : (PotB.c2).Mem LJ.Pot.c₂
+  d2 : (PotB.d2).Mem LJ.Pot.d₂
+
+instance ljPotOk : PotOk where
+  a6 h := mem_mkA6 h
+  a12 h := by
+    have h1 := RB.mem_mul (mem_mkA6 h) (mem_mkA6 h)
+    have e : (LJ.aLJ ^ 6)⁻¹ * (LJ.aLJ ^ 6)⁻¹ = (LJ.aLJ ^ 12)⁻¹ := by
+      rw [← mul_inv, ← pow_add]
+    rwa [e] at h1
+  c1 := (by simpa using RB.mem_ofFrac 19 (q := 10) (by norm_num) :
+    (RB.ofFrac 19 10).Mem ((19 : ℝ) / 10))
+  d1 := (by simpa using RB.mem_ofInt 8 : (RB.ofInt 8).Mem (8 : ℝ))
+  c2 := (by simpa using RB.mem_ofInt 4 : (RB.ofInt 4).Mem (4 : ℝ))
+  d2 := (by simpa [neg_div] using RB.mem_ofFrac (-39) (q := 10) (by norm_num) :
+    (RB.ofFrac (-39) 10).Mem ((-39 : ℝ) / 10))
+
 structure CtxOk (q : Quad) : Prop where
   quad : QuadOk q
   z12 : (zetaR 6 100).pos = true
@@ -134,6 +158,9 @@ lemma ctxOk_of_check (s : String) (h1 : checkQuad s = true) (h2 : checkCtx (pars
   refine ⟨quadOk_of_check s h1, hz, fun p hp => ?_⟩
   have := allUpto_spec hall p hp
   rwa [Bool.and_eq_true] at this
+
+set_option linter.unusedSectionVars false
+variable [LJ.Pot] [PotB] [PotOk]
 
 section ctx
 
@@ -185,14 +212,10 @@ lemma mem_zTab {p j : ℕ} (hp : p < nPt q) (hj : j ≤ 22) :
   exact mem_sqTab (mem_zBase (mem_zOf (mem_tPt q p) (ok.den p hp).1)) hj
 
 include ok in
-lemma mem_a6 : (mkCtx q).a6.Mem ((LJ.aLJ ^ 6)⁻¹) := mem_mkA6 ok.z12
+lemma mem_a6 : (mkCtx q).a6.Mem LJ.Pot.B := PotOk.a6 ok.z12
 
 include ok in
-lemma mem_a12 : (mkCtx q).a12.Mem ((LJ.aLJ ^ 12)⁻¹) := by
-  have h := RB.mem_mul (mem_a6 ok) (mem_a6 ok)
-  have e : (LJ.aLJ ^ 6)⁻¹ * (LJ.aLJ ^ 6)⁻¹ = (LJ.aLJ ^ 12)⁻¹ := by
-    rw [← mul_inv, ← pow_add]
-  rwa [e] at h
+lemma mem_a12 : (mkCtx q).a12.Mem LJ.Pot.A := PotOk.a12 ok.z12
 
 lemma mem_kappa : (mkCtx q).kappa.Mem LJ.kappa := mem_kappaR
 
@@ -253,22 +276,14 @@ structure Rep (L : ListD) (p : CardinalData) : Prop where
   x : p.x = xref L.co
 
 lemma rep1 (co : Coef) : Rep (list1 co) (LJ.data1 (xref co)) := by
-  refine ⟨?_, ?_, ?_, rfl⟩
-  · have := RB.mem_ofFrac (-1) (q := 2) (by norm_num)
-    simpa [list1, LJ.data1, neg_div] using this
-  · have := RB.mem_ofFrac 19 (q := 10) (by norm_num)
-    simpa [list1, LJ.data1] using this
-  · have := RB.mem_ofInt 8
-    simpa [list1, LJ.data1] using this
+  refine ⟨?_, PotOk.c1, PotOk.d1, rfl⟩
+  have := RB.mem_ofFrac (-1) (q := 2) (by norm_num)
+  simpa [list1, LJ.data1, neg_div] using this
 
 lemma rep2 (co : Coef) : Rep (list2 co) (LJ.data2 (xref co)) := by
-  refine ⟨?_, ?_, ?_, rfl⟩
-  · have := RB.mem_ofFrac 1 (q := 2) (by norm_num)
-    simpa [list2, LJ.data2] using this
-  · have := RB.mem_ofInt 4
-    simpa [list2, LJ.data2] using this
-  · have := RB.mem_ofFrac (-39) (q := 10) (by norm_num)
-    simpa [list2, LJ.data2, neg_div] using this
+  refine ⟨?_, PotOk.c2, PotOk.d2, rfl⟩
+  have := RB.mem_ofFrac 1 (q := 2) (by norm_num)
+  simpa [list2, LJ.data2] using this
 
 lemma mem_coefC {L : ListD} {p : CardinalData} (hr : Rep L p) (k : ℕ) :
     (coefC L k).Mem (cR p k L.co) := by

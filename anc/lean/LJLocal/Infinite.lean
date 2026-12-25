@@ -12,7 +12,7 @@ open LJ
 
 /-- A particle that is regular with the larger radius `R + 4a` inside the trace on a disc is
 regular in the whole configuration. -/
-lemma good_of_good_trace {R ε : ℝ} (hR : 0 < R) (X : Set Plane) (m : ℕ) (T : Finset Plane)
+lemma good_of_good_trace {R ε : ℝ} (hR : 0 < R) (X : Set Plane) (m : ℝ) (T : Finset Plane)
     (hT : (T : Set Plane) = X ∩ Metric.closedBall 0 m) {y : Plane} (hy : y ∈ T)
     (hyX : y ∈ X) (i : Fin T.card) (hi : ((T.equivFin.symm i).1 : Plane) = y)
     (h : Good (R + 4 * aLJ) ε (fun i : Fin T.card => ((T.equivFin.symm i).1 : Plane)) i) :

@@ -14,6 +14,9 @@ open LJ (data1 data2 extras Hf Hf' T1 T1' T2 T2' sys rhs aLJ kappa trunc truncFu
 
 attribute [local irreducible] mkA6 kappaR zetaR memo mkCtx mkEnv
 
+set_option linter.unusedSectionVars false
+variable [LJ.Pot] [PotB] [PotOk]
+
 /-! ### The sine product -/
 
 noncomputable def PJ (k : ℕ) (s : ℝ) : ℝ := Pmoment k s / (k.factorial : ℝ)
@@ -349,8 +352,8 @@ lemma barrier {q : Quad} (ok : CtxOk q) (hc : checkPCore (mkCtx q) = true) {s : 
 /-! ### The targets far out -/
 
 lemma abs_coefR_le (i : ℕ) (hi : i < 6) : |coefR (i + 1)| ≤ 10000 := by
-  have a6 := a6_bounds
-  have a12 := a12_bounds
+  have a6 := LJ.potB_bounds
+  have a12 := LJ.potA_bounds
   have k := kappa_bounds
   have k0 : (0 : ℝ) ≤ kappa := LJ.kappa_pos.le
   have k2 : kappa * kappa ≤ 1369 / 100 := by
@@ -361,11 +364,11 @@ lemma abs_coefR_le (i : ℕ) (hi : i < 6) : |coefR (i + 1)| ≤ 10000 := by
     have := mul_le_mul k3 k.2 k0 (by norm_num); linarith
   have k5 : kappa * kappa * kappa * kappa * kappa ≤ 700 := by
     have := mul_le_mul k4 k.2 k0 (by norm_num); linarith
-  have p6 : (0 : ℝ) ≤ (aLJ ^ 6)⁻¹ := by linarith [a6.1]
-  have p12 : (0 : ℝ) ≤ (aLJ ^ 12)⁻¹ := by linarith [a12.1]
-  have m : ∀ x B : ℝ, 0 ≤ x → x ≤ B → 0 ≤ (aLJ ^ 12)⁻¹ * x ∧ (aLJ ^ 12)⁻¹ * x ≤ 4 * B :=
+  have p6 : (0 : ℝ) ≤ LJ.Pot.B := by linarith [a6.1]
+  have p12 : (0 : ℝ) ≤ LJ.Pot.A := by linarith [a12.1]
+  have m : ∀ x B : ℝ, 0 ≤ x → x ≤ B → 0 ≤ LJ.Pot.A * x ∧ LJ.Pot.A * x ≤ 4 * B :=
     fun x B hx hB => ⟨mul_nonneg p12 hx, mul_le_mul a12.2 hB hx (by norm_num)⟩
-  have m6 : ∀ x B : ℝ, 0 ≤ x → x ≤ B → 0 ≤ (aLJ ^ 6)⁻¹ * x ∧ (aLJ ^ 6)⁻¹ * x ≤ 2 * B :=
+  have m6 : ∀ x B : ℝ, 0 ≤ x → x ≤ B → 0 ≤ LJ.Pot.B * x ∧ LJ.Pot.B * x ≤ 2 * B :=
     fun x B hx hB => ⟨mul_nonneg p6 hx, mul_le_mul a6.2 hB hx (by norm_num)⟩
   have kk0 : 0 ≤ kappa * kappa := mul_nonneg k0 k0
   have h5 := m _ _ (mul_nonneg (mul_nonneg (mul_nonneg kk0 k0) k0) k0) k5
@@ -469,8 +472,8 @@ lemma abs_VJ_far {l : ℕ} (hl : l ≤ 2) {y : ℝ} (hy : 1 ≤ y) :
     exact h1.trans (h2.trans (by norm_num))
   have c6 : |cv6R| ≤ 30 := by
     have h := abs_coefR_le 0 (by norm_num)
-    have a12 := a12_bounds
-    have p12 : (0 : ℝ) ≤ (aLJ ^ 12)⁻¹ := by linarith [a12.1]
+    have a12 := LJ.potA_bounds
+    have p12 : (0 : ℝ) ≤ LJ.Pot.A := by linarith [a12.1]
     have k5 : kappa * kappa * kappa * kappa * kappa ≤ 700 := by
       have e : kappa * kappa * kappa * kappa * kappa = kappa ^ 5 := by ring
       rw [e]
@@ -480,8 +483,8 @@ lemma abs_VJ_far {l : ℕ} (hl : l ≤ 2) {y : ℝ} (hy : 1 ≤ y) :
     have := mul_le_mul a12.2 k5 (by positivity) (by norm_num : (0 : ℝ) ≤ 4)
     linarith
   have c3 : |cv3R| ≤ 30 := by
-    have a6 := a6_bounds
-    have p6 : (0 : ℝ) ≤ (aLJ ^ 6)⁻¹ := by linarith [a6.1]
+    have a6 := LJ.potB_bounds
+    have p6 : (0 : ℝ) ≤ LJ.Pot.B := by linarith [a6.1]
     have k2 : kappa * kappa ≤ 1369 / 100 := by
       have := mul_le_mul k.2 k.2 k0.le (by norm_num : (0 : ℝ) ≤ 37 / 10); linarith
     unfold cv3R

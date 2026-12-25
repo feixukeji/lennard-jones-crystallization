@@ -14,6 +14,9 @@ open LJ (data1 data2 extras Hf Hf' T1 T1' T2 T2' sys rhs trunc truncFun Top Pop 
 
 attribute [local irreducible] mkA6 kappaR zetaR memo mkCtx mkEnv
 
+set_option linter.unusedSectionVars false
+variable [LJ.Pot] [PotB] [PotOk]
+
 /-! ### Coordinates of the finite block -/
 
 noncomputable def Rx : X →ₗ[ℝ] Fv where

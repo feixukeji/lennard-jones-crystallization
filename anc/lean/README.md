@@ -1,6 +1,6 @@
-# Lean formalization for the (12, 6) potential
+# Lean formalization
 
-Lean 4.34.1 with Mathlib (revision pinned in `lakefile.toml`). The project formalizes part of the paper for V(r) = r^-12 - 2 r^-6. Below, e is the energy per particle of the optimal triangular lattice and "excess" means E(X) - eN.
+Lean 4.34.1 with Mathlib (revision pinned in `lakefile.toml`). The project formalizes the theorems of the paper: those of Sections 5 to 8 for all real exponents 2 < n < m, with the explicit constants for (12, 6), and those on positive temperature for V(r) = r^-12 - 2 r^-6. Below, e is the energy per particle of the optimal triangular lattice and "excess" means E(X) - eN. `STATUS.md` compares the paper with the formalization statement by statement, says where the proofs differ and what is not formalized.
 
 ## Build
 
@@ -10,14 +10,37 @@ lake build
 lake env lean Audit.lean
 ```
 
-With the prebuilt Mathlib cache the build took 12 minutes on one core and about 6 GB of memory. `Audit.lean` prints the axioms and the statements of the main theorems.
+With the prebuilt Mathlib cache the build took 18 minutes on four cores; each thread needs about 2 GB of memory (set `LEAN_NUM_THREADS` if memory is short). `Audit.lean` prints the axioms and the statements of the main theorems.
 
 ## Where to read the statements
 
-The definitions and statements are in `LJ/Statement.lean`, `LJLocal/Statement.lean` and `LJLocal/StatementPer.lean`. They use only Mathlib notions; the spacing a and the energy e are defined by lattice sums. The theorems without premises are in `LJ/Unconditional.lean` and `LJLocal/Unconditional.lean`.
+The definitions and statements are in `LJ/Statement.lean`, `LJ/StatementMinorant.lean` and the files `LJLocal/Statement*.lean`. They use only Mathlib notions; the spacing a and the energy e are defined by lattice sums. `Audit.lean` checks that each theorem has the type given there.
+
+All real exponents 2 < n < m, namespace `LJ.Gen`:
 
 | Name | Content |
 | --- | --- |
+| `sharpMinorants` | Theorem 1.2, sharp minorants |
+| `groundStates`, `periodicGround`, `stationaryGround` | Theorem 1.3 (a), (b), (c) |
+| `localOrder` | Theorem 1.4, with a constant K max(R, a)^6 / eps^2 |
+| `surfaceEnergy` | Theorem 1.5, all three cases n < 3, n = 3, n > 3 |
+| `infiniteConfigurations` | Infinite configurations |
+| `pureMinorants` | Interpolating minorants of the powers \|x\|^(-2q), q > 1 |
+| `stickyLimit`, `stickyMinorant`, `stickyContacts` | The sticky disc limit |
+
+The potential (12, 6):
+
+| Name | Content |
+| --- | --- |
+| `LJ.sharpMinorant`, `LJ.pureMinorant` | Sharp minorants of V and of r^-12 |
+| `LJ.Local.localOrderExplicit`, `localOrderPeriodicExplicit`, `localOrderFrozenExplicit` | Theorem 1.4 with the constant C(R, eps) of the paper |
+| `LJ.Local.surfaceEnergyExplicit` | The lower bound 7.8e-9 sqrt(N) |
+| `LJ.Local.canonicalFrozen`, `canonicalHardWall`, `canonicalPeriodic` | Theorem 1.6 (a), (b), (c) |
+| `LJ.Local.numericalValues` | a = 0.990193636... and e = -3.382123478611... |
+| `LJ.Local.defectsLower` | At least sqrt(N/10) defective points |
+| `LJ.Local.frozenFree`, `hardWallFree` | Free energies |
+| `LJ.Local.gibbsStates` | Theorem 1.7 for translation invariant tempered Gibbs states |
+| `LJ.Local.stationaryGround` | Theorem 1.3 (c) |
 | `LJ.energyBound` | E(X) > eN for every set of N >= 2 points, and min E/N tends to e |
 | `LJ.periodicUniqueness` | Among periodic configurations only isometric copies of the optimal triangular lattice have energy e per particle |
 | `LJ.Local.localOrder` | The number of particles without local triangular order is at most a constant times the excess |
@@ -28,19 +51,19 @@ The definitions and statements are in `LJ/Statement.lean`, `LJLocal/Statement.le
 | `LJ.Local.hardWallGibbs` | Positive temperature, hard walls |
 | `LJ.Local.periodicGibbs` | Positive temperature, periodic boundary conditions |
 
-The constants in these statements are not explicit. Section 11.2 of the paper compares them with the theorems of the paper and lists what is not formalized: general exponents, frozen boundaries, infinite-volume Gibbs states, stationary point processes and explicit constants.
+The constants in the statements from `LJ.energyBound` on are not explicit. In Theorem 1.7 translation invariance, which the paper quotes from Richthammer, is a hypothesis.
 
 ## Layout
 
 | Path | Content |
 | --- | --- |
-| `LJ/` | Energy bound and periodic uniqueness; `LJ/Num/` proves that the checkers are sound, `LJ/Cert/` runs them |
+| `LJ/` | Energy bound and periodic uniqueness; `LJ/Num/` proves that the checkers are sound, `LJ/Cert/` runs them; `LJ/Mix/` and `LJ/Gen/` treat general exponents |
 | `LJCheck/` | The numerical checkers, in fixed point ball arithmetic over the integers |
 | `LJLocal/` | Local order, surface energy and positive temperature |
 | `OAI/` | Files copied unmodified from the OpenAI mathematics repository, see `OAI/NOTICE.md` |
 | `data/` | Input of the checkers: quadrature nodes, reference coefficients, approximate inverses |
-| `scripts/generate_data.py` | Generator of `data/`; its output is verified in Lean and need not be trusted |
+| `scripts/generate_data.py`, `generate_pure.py`, `generate_tau.py` | Generators of `data/`; their output is verified in Lean and need not be trusted |
 
 ## Axioms
 
-There is no `sorry`. The unconditional theorems depend on `propext`, `Classical.choice`, `Quot.sound` and on twelve axioms generated by `native_decide`, one for each numerical check in `LJ/Cert/`. They therefore trust the Lean compiler and runtime in addition to the kernel. The versions which take the numerical certificate as a premise (names ending in `_of_certificate`) depend only on the three standard axioms.
+There is no `sorry`. The unconditional theorems depend on `propext`, `Classical.choice`, `Quot.sound` and on axioms generated by `native_decide`, one for each numerical check in `LJ/Cert/` that is used: twelve for the first theorems on (12, 6), at most 25 for the theorems on general exponents, 36 in all. They therefore trust the Lean compiler and runtime in addition to the kernel. The versions which take the numerical certificate as a premise (names ending in `_of_certificate`) depend only on the three standard axioms.

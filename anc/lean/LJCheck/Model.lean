@@ -161,6 +161,26 @@ structure Ctx where
 
 def mkA6 : RB := zetaR 3 1000 * RB.inv (zetaR 6 100)
 
+/-- Enclosures of the coefficients and of the free data of `LJ.Pot`. -/
+class PotB where
+  a6 : RB
+  a12 : RB
+  c1 : RB
+  d1 : RB
+  c2 : RB
+  d2 : RB
+
+/-- The `(12,6)` potential. -/
+instance ljPotB : PotB where
+  a6 := mkA6
+  a12 := mkA6 * mkA6
+  c1 := RB.ofFrac 19 10
+  d1 := RB.ofInt 8
+  c2 := RB.ofInt 4
+  d2 := RB.ofFrac (-39) 10
+
+variable [PotB]
+
 /-- `e^{-iπ t n}` for `n = n0Nat k`, `k < 139`, from `b = e^{iπ t/8192}`. -/
 def phaseRow (b : CB) : Array CB :=
   let tab := sqTab b 22
@@ -170,7 +190,6 @@ def mkCtx (q : Quad) : Ctx :=
   let n := nPt q
   let t := memo n (tPt q)
   let z := memo n (fun p => zOf (aget t p))
-  let a6 := mkA6
   { nq := q.nq
     npt := n
     t := t
@@ -179,8 +198,8 @@ def mkCtx (q : Quad) : Ctx :=
     z := z
     tTab := memo n (fun p => sqTab (tBase (aget t p)) 22)
     zTab := memo n (fun p => sqTab (zBase (aget z p)) 22)
-    a6 := a6
-    a12 := a6 * a6
+    a6 := PotB.a6
+    a12 := PotB.a12
     kappa := kappaR
     A := memo 72 (fun i => Acoef (i / 12) (i % 12))
     Bc := memo 72 (fun i => Bcoef (i / 12) (i % 12))
@@ -199,8 +218,8 @@ structure ListD where
   d0 : RB
   co : Coef
 
-def list1 (co : Coef) : ListD := ⟨RB.ofFrac (-1) 2, RB.ofFrac 19 10, RB.ofInt 8, co⟩
-def list2 (co : Coef) : ListD := ⟨RB.ofFrac 1 2, RB.ofInt 4, RB.ofFrac (-39) 10, co⟩
+def list1 (co : Coef) : ListD := ⟨RB.ofFrac (-1) 2, PotB.c1, PotB.d1, co⟩
+def list2 (co : Coef) : ListD := ⟨RB.ofFrac 1 2, PotB.c2, PotB.d2, co⟩
 
 def coefC (L : ListD) (k : Nat) : RB := if k = 0 then L.c0 else ⟨L.co.c.getD k 0, 0⟩
 def coefD (L : ListD) (k : Nat) : RB := if k = 0 then L.d0 else ⟨L.co.d.getD k 0, 0⟩

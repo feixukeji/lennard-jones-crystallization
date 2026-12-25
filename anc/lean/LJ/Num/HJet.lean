@@ -14,6 +14,9 @@ open OAI.SharpPlanar (b b_pos h h_pos B B_pos Pcoeff Node X u v complexU complex
 
 attribute [local irreducible] mkA6 kappaR zetaR
 
+set_option linter.unusedSectionVars false
+variable [LJ.Pot] [PotB] [PotOk]
+
 /-! ### Exponential sums -/
 
 /-- `Re ∑_{r<n} m_r (iπ f_r ρ)^k / k! e^{iπ f_r c}`. -/

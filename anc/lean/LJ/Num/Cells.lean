@@ -14,6 +14,9 @@ open LJ (data1 data2 extras Hf Hf' T1 T1' T2 T2' sys rhs)
 
 attribute [local irreducible] mkA6 kappaR zetaR
 
+set_option linter.unusedSectionVars false
+variable [LJ.Pot] [PotB] [PotOk]
+
 /-! ### The jets of `F₁` and `F₂` -/
 
 noncomputable def HJ (p q : CardinalData) (k : ℕ) (s : ℝ) : ℝ := Hex p q k s 1
@@ -174,17 +177,10 @@ lemma envOk_of_check (qs rs : String) (hq : checkQuad qs = true)
   exact ⟨ctxOk_of_check qs hq hc, hr.1, hr.2⟩
 
 lemma extras1 (x : X) : |(data1 x).c₀| + |(data1 x).d₀| ≤ 10 := by
-  have e1 : (data1 x).c₀ = 19 / 10 := rfl
-  have e2 : (data1 x).d₀ = 8 := rfl
-  rw [e1, e2, abs_of_pos (by norm_num : (0 : ℝ) < 19 / 10), abs_of_pos (by norm_num : (0 : ℝ) < 8)]
-  norm_num
+  exact LJ.Pot.data_le₁
 
 lemma extras2 (x : X) : |(data2 x).c₀| + |(data2 x).d₀| ≤ 10 := by
-  have e1 : (data2 x).c₀ = 4 := rfl
-  have e2 : (data2 x).d₀ = -39 / 10 := rfl
-  rw [e1, e2, abs_of_pos (by norm_num : (0 : ℝ) < 4),
-    abs_of_neg (by norm_num : (-39 / 10 : ℝ) < 0)]
-  norm_num
+  exact LJ.Pot.data_le₂
 
 section env
 

@@ -10,7 +10,7 @@ python3 replay.py --only lennard            # steps whose name contains "lennard
 python3 verify_pair.py certificates/lennard_jones.json
 ```
 
-`replay.py` writes one log per step and `summary.txt` (result, wall time, peak memory) to `logs_replay/`. The logs of the reference run are in `logs/`; `logs/summary.txt` lists the time and memory of each of the 48 steps. A verifier stops at the first failed inequality and exits with a nonzero status.
+`replay.py` writes one log per step and `summary.txt` (result, wall time, peak memory) to `logs_replay/`. The logs of the reference run are in `logs/`. The file `logs/summary.txt` lists the time and memory of the 48 original steps. The geometry check has its own reference log. A verifier stops at the first failed inequality and exits with a nonzero status.
 
 ## Verifiers
 
@@ -21,7 +21,8 @@ python3 verify_pair.py certificates/lennard_jones.json
 | `verify_exponents.py` | Monotonicity in the exponent q = n/2 on one unit interval; 23 certificates cover 1 < q <= 24 | Section 5.3 |
 | `verify_large_exponents.py` | The same for all q >= 24, and the sticky disk certificate | Sections 5.4, 5.5 |
 | `verify_local_constants.py` | The inputs (N1)-(N4) and the explicit constant K_1 = 4.01e7 | Section 7.3 |
-| `verify_temperature_constants.py` | The constants of the positive temperature theorems | Sections 9, 10 |
+| `verify_temperature_constants.py` | The explicit constants for Theorems 1.6 and 1.7 | Sections 9, 10 |
+| `verify_geometry.py` | Circumradius, altitude, exclusion and separation estimates for the hexagonal neighbourhood | Appendix A |
 
 In the programs the damping parameter θ = 2/5 of the paper is called `h`, and Π(s) is the sine product `P(s)`.
 

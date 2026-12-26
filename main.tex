@@ -36,32 +36,29 @@
 \title{Crystallization for two-dimensional Lennard-Jones type\\potentials: all exponents and positive temperature}
 \author{Xulei Sun\thanks{Yale University, \texttt{xulei.sun@yale.edu}.}
 \and Ruiyang Hu\thanks{Shanghai Jiao Tong University, \texttt{huruiyang@sjtu.edu.cn}.}}
-\date{Version 2, 24 December 2026}
+\date{Version 3, 25 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We study particles in the plane with the pair potential
-\(V(r)=(n r^{-m}-m r^{-n})/(m-n)\) for arbitrary real exponents
-\(2<n<m\); the classical Lennard-Jones potential is \((m,n)=(12,6)\).
-We construct radial functions \(h\le V\) with nonnegative Fourier
-transform for which the linear programming bound is attained by the
-optimally scaled triangular lattice. This gives the minimal energy per
-particle among all configurations and the uniqueness of the minimiser
-among periodic ones; for \((12,6)\) the energy bound was recently
-obtained by Colbrook with a different construction. We then show that
-the number of particles whose neighbourhood is not close to a piece of
-the triangular lattice is bounded linearly by the energy excess,
-determine the order of the surface energy for every exponent, and
-characterise the minimising stationary point processes. At positive
-temperature \(T\) we prove, for canonical ensembles with frozen,
-hard-wall and periodic boundary conditions, and for all infinite-volume
-Gibbs states whose chemical potential is slightly above the
-zero-temperature threshold, that the expected proportion of particles
-without local triangular order is \(O(T)\) up to boundary terms. The
-sign conditions behind the functions \(h\) are verified with interval
-arithmetic. All main theorems are also formalised in Lean, where the
-translation invariance of the Gibbs states, which we quote from the literature,
-is a hypothesis.
+For planar particles with pair potential
+\(V(r)=(nr^{-m}-mr^{-n})/(m-n)\), \(2<n<m\), we prove that the density
+of local defects lies between \(ce^{-C/T}\) and \(Ce^{-c/T}\) at low
+temperature. The bounds hold for every infinite-volume Gibbs state,
+uniformly on compact intervals of chemical potentials above the minimum
+energy per particle \(e\). They also hold for the defect probability of
+a typical particle. We determine the pressure to exponential accuracy
+using an anharmonic lattice integral. Sixfold orientational correlations
+tend to one uniformly up to distances \(e^{c/T}\). We give finite-size
+bounds for frozen, hard-wall and periodic canonical ensembles.
+
+At zero temperature sharp Fourier minorants give the optimal triangular
+lattice energy and periodic uniqueness. We bound the number of local
+defects linearly by energy excess and determine the order of the surface
+energy. For \((m,n)=(12,6)\) Colbrook obtained the energy bound by a
+different construction. The numerical inequalities use interval
+arithmetic. Lean proofs cover the zero-temperature theorems and the
+explicit positive-temperature bounds of Theorems~\ref{thm:canonical}
+and~\ref{thm:gibbs}, with translation invariance assumed in the latter.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -78,8 +75,16 @@ Let \(x_1,\dots,x_N\) be distinct points of the plane and consider the energy
 \[
   E(X)=\sum_{i<j}V(\abs{x_i-x_j}),\qquad X=\{x_1,\dots,x_N\}.
 \]
+A local defect is a particle around which no rotated triangular lattice
+matches the configuration to a prescribed accuracy in a fixed disc.
+Our low-temperature result gives upper and lower bounds of exponential
+order for the density of such particles. The spacing is selected by the
+chemical potential. The same estimates on the geometry of nearly
+equilateral triangles yield orientational correlations on a growing
+range of distances.
+
 The crystallization problem asks whether configurations of low energy look
-like a lattice; see the review of Blanc and Lewin~\cite{BlancLewin}. For
+like a lattice. See the review of Blanc and Lewin~\cite{BlancLewin}. For
 the Lennard-Jones potential \(V(r)=r^{-12}-2r^{-6}\) the natural candidate
 is the triangular lattice with a suitable spacing.
 
@@ -113,8 +118,8 @@ is \emph{\((R,\eps)\)-defective}.
 If no lattice vector has length in \([R-\eps,R+\eps]\), then for a regular
 point \(\pi\) restricts to a one-to-one correspondence between
 \(L\cap\bar B_R\) and \((Y-x)\cap\bar B_R\) with errors at most \(\eps\).
-Without this proviso such a correspondence cannot be required: on the shell
-radii arbitrarily small dilations of \(L\) destroy it.
+At a shell radius arbitrarily small dilations of \(L\) can destroy
+this correspondence.
 
 \subsection{Zero temperature}
 
@@ -167,7 +172,7 @@ There are constants \(0<c<C\) depending on \(m,n\) such that
 \(\delta(X)\ge 7.8\times10^{-9}\sqrt N\).
 \end{theorem}
 
-The constants are far from optimal: for disc-shaped pieces of \(L\) with a few
+For comparison, on disc-shaped pieces of \(L\) with a few
 hundred points, \(\delta/\sqrt N\) is about \(5\) when \((m,n)=(12,6)\).
 
 \subsection{Positive temperature}
@@ -198,17 +203,17 @@ interactions.
 \begin{theorem}[canonical ensembles]\label{thm:canonical}
 Let \(\beta\ge4\times10^{10}\), \(R>0\) and \(0<\eps\le a/4\).
 \begin{enumerate}
-\item[(a)] Frozen boundary: the expected proportion of mobile particles that
+\item[(a)] With frozen boundaries the expected proportion of mobile particles that
 are \((R,\eps)\)-defective at spacing \(\ell\) is at most \(76\,C(R,\eps)\,T\).
-\item[(b)] Hard walls: the expected proportion of \((R,\eps)\)-defective
+\item[(b)] With hard walls the expected proportion of \((R,\eps)\)-defective
 particles is at most \(C(R,\eps)\bigl(c_BT+2(180k+70)N^{-1/2}\bigr)\), with an
 explicit \(c_B\) depending on \(\rho\) and \(k\).
-\item[(c)] Periodic boundary conditions: each particle is \((R,\eps)\)-defective
+\item[(c)] Under periodic boundary conditions each particle is \((R,\eps)\)-defective
 with probability at most \(C(R,\eps)\bigl(64+(3\log\beta+1)/N\bigr)T\).
 \end{enumerate}
 \end{theorem}
 
-In (b) the term of order \(N^{-1/2}\) cannot be removed: every configuration
+In (b) the boundary term is necessary since every configuration
 of \(N\) points has at least \(\sqrt{N/10}\) points that are
 \((R,\eps)\)-defective when \(R\ge1.3a\) and \(\eps\le a/201\).
 
@@ -229,12 +234,122 @@ probability at most \(430\,C(R,\eps)\,T\).
 \end{enumerate}
 \end{theorem}
 
-The interval \(e<\mu<e+O(T\log\beta)\), where one expects the transition from
-gas to solid, is not resolved: there only the bound (b) per unit area is
-available. Theorem~\ref{thm:gibbs} concerns local order. It does not
-contradict the absence of translational long-range order in two
-dimensions~\cite{Mermin,FP81,FP86,Richthammer}: every Gibbs state here is
-translation invariant.
+Theorems~\ref{thm:canonical} and~\ref{thm:gibbs} give explicit constants.
+In particular the frozen and periodic bounds require no restriction on
+the shape of \(S\) or the shortest period. We next give the sharp order
+in temperature for infinite-volume states, and bounds with separate
+geometric errors in finite volume.
+
+\subsection{Exponential bounds at low temperature}
+
+We now take arbitrary real \(2<n<m\). Put \(a_0=\sqrt3/2\) and
+\[
+ \ell_t=a t^{-1/n},\qquad r_t=\rho_{\ell_t}=(a_0\ell_t^2)^{-1},
+ \qquad e_t=|e|\,\frac{n t^{m/n}-mt}{m-n}.
+\]
+Thus \(e_t\) is the energy per particle of \(\ell_t A_2\).
+The zero-temperature chemical potential and pressure are
+\[
+ g_t=\tfrac n2t e_t',\qquad \mu_t=e_t+g_t,\qquad p_t=r_t g_t .
+\]
+These agree with the preceding notation for \((12,6)\). For \(\mu>e\)
+there is a unique \(t_0>1\) with \(\mu_{t_0}=\mu\).
+The reference pressure is
+\begin{equation}\label{eq:pref}
+ p_{\rm ref}(\beta,\mu)=
+ \max_{1-\eta\le t\le t_+}
+ r_t\{\mu-e_t+T[f_\beta(\ell_t)-\log\beta]\}.
+\end{equation}
+Here \(t_+>t_0\), \(\eta>0\) is small, and \(f_\beta\) is the log integral
+per site of the anharmonic displacements defined in
+\eqref{eq:vibref}. We use the classical configurational measure, with
+no momentum factor.
+
+\begin{theorem}[defect density and pressure]\label{thm:exp}
+Fix a compact interval \(I\subset(e,\infty)\), with \(\mu_{t_+}>\max I\),
+and \(R,\eps>0\). For \(\mu\in I\), let \(\rho\) be the intensity of
+any infinite-volume Gibbs state and \(\rho_u\) the intensity of
+\((R,\eps)\)-defective particles at spacing \(\ell_{t_0}\).
+For \(z\in\{\rho_u,\rho_u/\rho\}\) and all sufficiently small \(T>0\),
+uniformly in the state and in \(\mu\), we have
+\begin{align}
+ c e^{-C/T}\le z&\le C e^{-c/T},\label{eq:twoexp}\\
+ |p(\beta,\mu)-p_{\rm ref}(\beta,\mu)|&\le C e^{-c/T}.\label{eq:presexp}
+\end{align}
+The second choice of \(z\) is the Palm probability of a defect.
+The same bounds hold at the spacing of the maximiser in \eqref{eq:pref}.
+The pressure has the expansion
+\[
+ p(\beta,\mu)=p_{t_0}+Tr_{t_0}\{\log T+f_{\rm har}(\ell_{t_0})\}+o(T),
+\]
+where \(f_{\rm har}\) is given by the lattice Hessian in \eqref{eq:harmonic}.
+\end{theorem}
+
+Here a Gibbs state is a law on locally finite configurations satisfying the conditional distributions of
+Section~\ref{sec:gibbs}, with finite normalising integrals.
+Section~\ref{sec:dlrall} proves translation invariance and gives the
+normalisation of \(p\). For the next statement measure lengths in units
+of \(\ell_{t_0}\). At a \(q\)-hexagonal particle (Definition~\ref{def:hex}
+in these units) set
+\(\psi=\frac16\sum_{j=1}^6(p_j/|p_j|)^6\), identifying vectors with
+complex numbers. Set \(\psi=0\) elsewhere on the configuration.
+Let \(U(z)\) be the mark of the closest particle within \(0.7\) of \(z\),
+or zero if there is none. Break ties lexicographically.
+
+\begin{corollary}[sixfold orientation]\label{cor:six}
+Under the hypotheses of Theorem~\ref{thm:exp}, for any fixed sufficiently
+small \(q>0\),
+\[
+ \operatorname{Re}\E[U(y)\overline{U(0)}]\ge
+ 1-C\{\sqrt T+(1+|y|)^2 e^{-c/T}\}.
+\]
+In particular the correlation tends to \(1\) uniformly on
+\(|y|\le e^{c'/T}\) for some \(c'>0\).
+\end{corollary}
+
+For lengths \(u\ge1\) define
+\[
+ b_n(u)=\begin{cases}
+ u^{2-n}&2<n<3,\\
+ (1+\log u)/u& n=3,\\
+ 1/u& n>3 .
+ \end{cases}
+\]
+Write \(b(S)\) for the number of sites in \(S\) with a nearest lattice
+neighbour outside \(S\), and \(w_\Gamma\) for the length of a shortest
+nonzero period in \(\Gamma\). In the frozen case let \(h_\Lambda\) count
+the sites of \(S\) whose closed Voronoi cells are not contained in
+\(\Lambda\) up to sets of area zero.
+
+\begin{theorem}[finite-volume bounds]\label{thm:expfinite}
+Take the ensembles of Theorem~\ref{thm:canonical} with \(2<n<m\).
+For frozen boundaries allow \(\ell=\ell_t\), \(1\le t\le t_+\) with
+\(t_+>1\) fixed. Write \(D_N\) for the expected fraction of mobile
+particles which are \((R,\eps)\)-defective, using spacing \(\ell\) in
+the full frozen configuration and \(a\) for hard walls and in the periodic
+lift. For fixed \(R,\eps>0\) there is an \(\alpha>0\) such that, with
+\(B=\lfloor e^{\alpha\beta}\rfloor\), for all sufficiently small \(T>0\),
+\[
+ D_N\le C\begin{cases}
+ b_n(u)+u^2 b(S)/N+h_\Lambda/N,\quad 1\le u\le B &\text{frozen},\\
+ b_n(\min(B,\sqrt N))&\text{hard walls},\\
+ b_n(\min(B,\max(1,w_\Gamma)))&\text{periodic}.
+ \end{cases}
+\]
+For \(1\le u\le\lfloor e^{\alpha_1\sqrt\beta}\rfloor\) with some
+\(\alpha_1>0\), the frozen bound holds also with the term \(h_\Lambda/N\)
+omitted. Constants may depend on \(m,n,R,\eps,t_+\) and the perimeter constant \(k\).
+\end{theorem}
+
+For frozen domains made of whole cells, or with \(h_\Lambda\le C b(S)\),
+the extra term is absorbed by the boundary term.
+With this convention, \(N/b(S)\ge B^3\), \(\sqrt N\ge B\) and \(w_\Gamma\ge B\),
+respectively, suffice for \(D_N\le Ce^{-c/T}\). For \(n>3\) the three
+errors in addition to \(C/B\) can be taken to be
+\(C(b(S)/N)^{1/3}\), \(C/\sqrt N\) and \(C/w_\Gamma\), respectively.
+An arbitrarily large index still allows \(w_\Gamma=a\).
+
+
 
 \subsection{Relation to earlier and concurrent work}\label{sec:related}
 
@@ -242,7 +357,7 @@ Crystallization in two dimensions was proved for sticky discs by Heitmann and
 Radin~\cite{HeitmannRadin}, building on Harborth~\cite{Harborth}, for soft
 discs by Radin~\cite{Radin81}, and by Theil~\cite{Theil} for a class of
 long-range potentials close to sticky discs, which does not contain the
-\((12,6)\) potential; see also~\cite{ELi} for three-body interactions and
+\((12,6)\) potential. See also~\cite{ELi} for three-body interactions and
 \cite{AFS} for the Wulff shape of short-range ground states. Among lattices,
 the optimality of the triangular lattice for Lennard-Jones type energies is
 studied in~\cite{Montgomery,BeterminZhang,Betermin}, and Gardner and
@@ -253,10 +368,10 @@ The linear programming method goes back to Cohn and Elkies~\cite{CohnElkies}
 for sphere packing and to Cohn and Kumar~\cite{CohnKumar} for energies. Sharp
 auxiliary functions built by interpolating a function and its transform were
 found by Viazovska~\cite{Viazovska} and by Cohn, Kumar, Miller, Radchenko and
-Viazovska~\cite{CKMRV}; see also~\cite{PetracheSerfaty} for consequences for
+Viazovska~\cite{CKMRV}. See also~\cite{PetracheSerfaty} for consequences for
 Riesz energies. In the plane, sharp functions were recently constructed for
 circle packing~\cite{OAIpacking} and for completely monotone
-potentials~\cite{OAIuniversal,OAIatomic}; uniqueness among periodic
+potentials~\cite{OAIuniversal,OAIatomic}. Uniqueness among periodic
 configurations in the latter setting is in~\cite{FaulhuberPetersen}. Our
 interpolation framework, including the node set and the family of cardinal
 functions, is the one of~\cite{OAIpacking,OAIuniversal}. The potential \(V\) is
@@ -270,28 +385,37 @@ uniqueness among periodic configurations and \(o(N)\) statements on local
 order for sequences of asymptotically minimal energy, with a Lean
 verification. Among the open problems listed there are other
 exponents, positive temperature, and the characterisation of the stationary
-point processes of minimal energy; compare Theorems~\ref{thm:ground}(c),
+point processes of minimal energy. Compare Theorems~\ref{thm:ground}(c),
 \ref{thm:canonical} and~\ref{thm:gibbs}. Qiu, Li, Li and Chen~\cite{QLLC} give a computer-assisted
-proof that free ground states select one orientation and approach a Wulff shape; they also report work of
+proof that free ground states select one orientation and approach a Wulff shape. They also report work of
 C.~Yue containing a quantitative bound on the number of exceptional particles
-and estimates of surface order. These works are not yet peer reviewed. Our
-construction is different: we apply an Ewald splitting to \(V\) and solve the
+and estimates of surface order. These works are not yet peer reviewed. We apply an Ewald splitting to \(V\) and solve the
 interpolation problem for \(V\) itself, which also gives the whole family
 \(2<n<m\). We are not aware of earlier or concurrent proofs of the statements
 for general exponents, or of positive-temperature results for the potentials
 considered here.
 
-For positive temperature, rigorous results on two-dimensional order concern
+At positive temperature several results on two-dimensional order concern
 models with a reference lattice or with restrictions on the
 defects~\cite{MerklRolles,HMR,Aumann,GiulianiTheil}. A recent preprint of
 Vaseghi~\cite{Vaseghi} concerns freely moving particles with a repulsive
 Gaussian interaction (the Gaussian core model) at prescribed density, in the
-canonical ensemble on compatible periodic boxes: at low temperature the
+canonical ensemble on compatible periodic boxes. At low temperature the
 particles in a typical ball match the sites of a triangular lattice, with
 probability bounds that are uniform in the size of the box and a radius of the
 ball that grows as \(T\to0\). The analogous statements for the \(E_8\) and Leech
 lattices are proved there as well. As here, the proof combines an energy
 comparison based on a sharp minorant with an entropy estimate.
+
+He~\cite{He} studies orientational order in the planar hard-disk gas at
+large fugacity. Following Sections 8 and 10 of that paper, we vary
+a Gaussian mass to compare centred displacement integrals and use local
+lattice coordinates on a graph with holes. Here the
+pair interaction has an infinite tail. We control its Hessian on such
+graphs and identify the linear change of the vibrational integral with
+a change in area. Our correlation estimate concerns the limit \(T\to0\)
+on distances up to \(e^{c/T}\). Translation invariance of the particle
+law is consistent with this conclusion~\cite{Mermin,FP81,FP86,Richthammer}.
 
 \subsection{Method}
 
@@ -299,7 +423,7 @@ Theorem~\ref{thm:minorant} is proved by writing \(V\) as a smooth long-range
 part plus a short-range part (an Ewald splitting), so that the remaining
 interpolation problem has exponentially decaying data on both sides of the
 Fourier transform. The interpolation operator does not depend on the
-potential; it is inverted by computing a finite block and estimating the rest.
+potential. It is inverted by computing a finite block and estimating the rest.
 For \((12,6)\) the sign conditions are checked directly. For general exponents
 we show that the interpolating function is monotone in the exponent in a
 suitable normalisation, which reduces a two-parameter family to one parameter,
@@ -310,24 +434,26 @@ Section~\ref{sec:setup} splits the excess into a term measuring the distances
 at which \(h<V\) and a nonnegative Fourier term \(\Psi\). A large sieve
 inequality turns \(\Psi\) into square summability of the field
 \(G(z)=\sum_{y\in X}h(z-y)\) at separated points \(z\), and this gives the
-linear dependence on \(\delta\) in Theorem~\ref{thm:local}. At positive
-temperature the local estimates are combined with a bound for the volume of
+linear dependence on \(\delta\) in Theorem~\ref{thm:local}. For
+Theorems~\ref{thm:canonical} and~\ref{thm:gibbs} we combine the local estimates with a bound for the volume of
 low-energy regions of configuration space, in which two nearly unit bonds
 determine each particle, and with convexity of the free energy.
+For the exponential estimates we compare the full vibrational entropy
+with that of the lattice. Section~\ref{sec:exp} starts with an outline
+of this argument.
 
 \subsection{What the statements rest on}\label{sec:basis}
 
-All theorems have written proofs in this paper. Those proofs use numerical
-inequalities that are verified with interval arithmetic (the ball arithmetic
-of Arb~\cite{Arb}) by the programs in \code{anc/verification/}. All theorems of
-this introduction are in addition formalised in Lean~4~\cite{Lean} with
-Mathlib~\cite{Mathlib}; there the numerical inequalities are checked by
-compiled code through \code{native\_decide}. The formal proof for general
-exponents uses other auxiliary functions than Section~\ref{sec:family}.
-Table~\ref{tab:basis} records this; Section~\ref{sec:computations} gives the
-details.
+All theorems have written proofs. The numerical inequalities use
+the ball arithmetic of Arb~\cite{Arb} in \code{anc/verification/}.
+Theorems~\ref{thm:minorant}--\ref{thm:gibbs} also have Lean~4~\cite{Lean}
+proofs with Mathlib~\cite{Mathlib}. These check numerical inequalities
+by compiled code through \code{native\_decide}. For general exponents
+the formal proof uses different auxiliary functions.
+Table~\ref{tab:basis} and Section~\ref{sec:computations} give the scope.
 
 \begin{table}[htbp]\small\centering
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
 Statement & Proof & Interval programs & Lean \\
@@ -343,13 +469,15 @@ Theorem~\ref{thm:local}, explicit \(C(R,\eps)\) & \S\ref{sec:local} & \code{veri
 Theorem~\ref{thm:surface} & \S\ref{sec:surface} & via Theorem~\ref{thm:minorant} & yes \\
 Theorem~\ref{thm:canonical} & \S\ref{sec:canonical} & \code{verify\_temperature\_constants} & yes \\
 Theorem~\ref{thm:gibbs} & \S\ref{sec:gibbs} & \code{verify\_temperature\_constants} & yes, see caption \\
-Sticky disc certificate (Prop.~\ref{prop:sticky}) & \S\ref{sec:family} & \code{verify\_large\_exponents} & yes, other \(h_{\rm HR}\) \\
+Thm.~\ref{thm:exp}, Cor.~\ref{cor:six} & \S\ref{sec:exp}, A--D & via \S\S\ref{sec:family}, \ref{sec:local} and geometry & no \\
+Theorem~\ref{thm:expfinite} & \S\S\ref{sec:exp}, \ref{sec:expfinite}, A--D & as above & no \\
+Sticky discs (Prop.~\ref{prop:sticky}) & \S\ref{sec:family} & \code{verify\_large\_exponents} & yes, other \(h_{\rm HR}\) \\
 \bottomrule
 \end{tabular}
-\caption{Basis of the main statements. ``Other \(h\)'' means that Lean proves
+\caption{Basis of the main statements. Geometry refers to \code{verify\_geometry}. ``Other \(h\)'' means that Lean proves
 the statement with a different auxiliary function. In
-Theorem~\ref{thm:gibbs} the translation invariance of the Gibbs states, quoted
-here from~\cite{Richthammer}, is a hypothesis in Lean.}\label{tab:basis}
+Theorem~\ref{thm:gibbs} translation invariance is a hypothesis in Lean
+and is proved here in Section~\ref{sec:dlrall}.}\label{tab:basis}
 \end{table}
 
 \section{Setup and the linear programming bound}\label{sec:setup}
@@ -362,7 +490,7 @@ Throughout, \(2<n<m\), and \(V,a,e,L\) are as in the introduction. We put
   Z(s)=6\,\zeta(s/2)\,L(s/2,\chi_{-3}).
 \]
 The energy per particle of \(a'A_2\) is
-\((n a'^{-m}Z(m)-m a'^{-n}Z(n))/(2(m-n))\); it is smallest exactly at
+\((n a'^{-m}Z(m)-m a'^{-n}Z(n))/(2(m-n))\). It is smallest exactly at
 \(a'=a\), where \(a^{-m}Z(m)=a^{-n}Z(n)\), and therefore
 \(e=-\frac12a^{-n}Z(n)\).
 
@@ -382,7 +510,7 @@ lattice with shortest length \(k_1=4\pi/(\sqrt3a)\). Hence
 \subsection{Sharp minorants}\label{sec:properties}
 
 A function \(h\) as in Theorem~\ref{thm:minorant} will be called a
-\emph{sharp minorant}; the functions constructed below have in addition a
+\emph{sharp minorant}. The functions constructed below have in addition a
 Fourier transform that decays exponentially, and
 \[
   \hat h=0 \text{ on }L^*,\qquad h=V \text{ only at } \abs x^2/a^2\in\cN,
@@ -397,12 +525,12 @@ Poisson summation gives
 \subsection{Three types of configurations and the excess identity}
 
 We treat together three situations, in each of which \(X\) is a finite set
-of points that may move:
+of mobile points.
 \begin{enumerate}
-\item[(F)] \emph{free}: \(Y=X\);
-\item[(B)] \emph{frozen boundary}: \(S\subset L\) is finite,
-\(Y=X\cup(L\setminus S)\), and \(X\) is disjoint from \(L\setminus S\);
-\item[(P)] \emph{periodic}: \(\Gamma\subset L\) is a sublattice,
+\item[(F)] For \emph{free} configurations \(Y=X\).
+\item[(B)] With a \emph{frozen boundary} \(S\subset L\) is finite,
+\(Y=X\cup(L\setminus S)\), and \(X\) is disjoint from \(L\setminus S\).
+\item[(P)] In the \emph{periodic} case \(\Gamma\subset L\) is a sublattice,
 \(Y=X+\Gamma\), and \(X\) contains one point from each class.
 \end{enumerate}
 The excess is, respectively,
@@ -438,7 +566,7 @@ In case (F) put \(\Psi=\sum_{x\in X}G(x)\). Fourier inversion gives
   S(k)=\sum_{x\in X}e^{ik\cdot x},
 \]
 and \(\sum\varphi=2E(X)-\sum_{x\ne y}h(x-y)=2E(X)-\Psi+\#X\,h(0)
-=2\delta-\Psi\). In case (P) put \(\Psi=\sum_{x\in X}G(x)\); Poisson
+=2\delta-\Psi\). In case (P) put \(\Psi=\sum_{x\in X}G(x)\). Poisson
 summation gives \(\Psi=\abs{\R^2/\Gamma}^{-1}\sum_{k\in\Gamma^*}\hat h(k)
 \abs{S(k)}^2\ge0\), and the same computation applies. In case (B) let
 \(\mu=\delta_X-\delta_S\), where \(\delta_X\) is the counting measure of
@@ -447,7 +575,7 @@ summation gives \(\Psi=\abs{\R^2/\Gamma}^{-1}\sum_{k\in\Gamma^*}\hat h(k)
 \abs{\hat\mu}^2\ge0\). Split \(V=h+w\) in \(H(X)-H(S)\). The
 \(w\)-part of \(H(S)\) vanishes, and that of \(H(X)\) is the sum of \(w\)
 over all unordered pairs of \(Y\), because pairs of frozen points contribute
-nothing; this is \(\frac12\sum_{Y}\varphi\). For the \(h\)-part,
+nothing. This is \(\frac12\sum_{Y}\varphi\). For the \(h\)-part,
 \eqref{eq:poisson0} gives \(\sum_{y\in L\setminus S}h(x-y)=-\sum_{s\in
 S}h(x-s)\), so that
 \[
@@ -585,7 +713,7 @@ For \(\mathrm{Re}\,\gamma>0\) the transform of \(e^{-\pi\gamma\abs x^2}\) is
 \(\gamma^{-1}=\lambda(t)\), and with \(s=b\abs\xi^2\),
 \(-\pi\abs\xi^2/\gamma=-\pi\theta s+\pi iz(t)s\). Represent
 \(p_{\mathfrak a}(s)=\int_{-1}^1e^{\pi its}d\mu(t)\) with the symmetrised
-measure \(\mu\) on \([-1,1]\) and integrate; the symmetries
+measure \(\mu\) on \([-1,1]\) and integrate. The symmetries
 \(\lambda(-t)=\overline{\lambda(t)}\), \(z(-t)=-\overline{z(t)}\) give
 \(Kp_{\mathfrak a}\). Both functions are radial, so the transform of the
 second is the first.
@@ -608,7 +736,7 @@ On \([0,1]\) the quantities \(\abs{\lambda(t)}\), \(\abs{z(t)}\) and
 \end{gather}
 whenever \(w\ge\norm{\mathfrak a}\), \(c\ge\abs C\) (with \(s>0\) in the
 second bound). For the last estimate one splits \(\nu_{\mathfrak a}\) at
-\(5/6\): on \((5/6,1]\) only the term \(l=6\) occurs in the density, which is
+\(5/6\). On \((5/6,1]\) only the term \(l=6\) occurs in the density, which is
 therefore at most \(2\pi w\), and the only atom is \(2p_6C\) at \(t=1\).
 
 \subsection{The interpolation system}
@@ -644,7 +772,7 @@ at most
 The factor in front of the exponential is less than \(22\) on \([0,1]\) and
 less than \(5.3\) on \([5/6,1]\). A unit coefficient has variation at most
 \(36\), and \(36\cdot22\sum_{n\ge1}e^{-0.187n}<4000\). For the tail split at
-\(5/6\) as for \eqref{eq:derivative2}: the part on \([0,5/6]\) contributes at
+\(5/6\) as for \eqref{eq:derivative2}. The part on \([0,5/6]\) contributes at
 most \(22(36w+25c)e^{-0.70n}\le800(w+c)e^{-0.70n}\), and the part on
 \((5/6,1]\) at most
 \(5.3\bigl[2\pi w\int_{5/6}^1e^{-q_\theta(t)n}dt+2ce^{-q_\theta(1)n}\bigr]
@@ -667,8 +795,8 @@ the parts of \(r\) with \(n\le M\) and \(n>M\), and
 \]
 \end{proposition}
 \begin{proof}
-The bound on \(N_*\) is computed: the entries of \(D\) are enclosed by
-quadrature and \((I\mp D)^{-1}\) are computed in ball arithmetic, which
+To bound \(N_*\), we enclose the entries of \(D\) by
+quadrature and compute \((I\mp D)^{-1}\) in ball arithmetic, which
 proves their existence. On nodes \(\le M\) the operator \(\cL\) has the block
 \(\cL_{FF}(x_1,x_2)=(x_1-Dx_2,x_2-Dx_1)\), which is diagonalised by
 \(x_1\pm x_2\), so \(\norm{\cL_{FF}^{-1}}\le N_*\). The blocks of
@@ -684,7 +812,7 @@ invertible. The equations \(\cL x=r\) give
 The integrals over each interval \([(j-1)/6,j/6]\) are computed with the
 \(150\)-point Gauss--Legendre rule. The integrands are analytic on the disc
 of radius \(1/6\) about the midpoint, where \(\abs t\le13/12\),
-\(\abs\lambda<5\), \(\abs z<6.2\) and \(\mathrm{Im}\,z\ge-0.081\); since the
+\(\abs\lambda<5\), \(\abs z<6.2\) and \(\mathrm{Im}\,z\ge-0.081\), since the
 rule is exact for polynomials of degree \(299\) and has positive weights, its
 error is at most \(\frac13 2^{-299}\) times the supremum of the integrand on
 the disc. These errors are added to the radii of all balls.
@@ -717,7 +845,7 @@ and both sides may be differentiated term by term near \(\sigma=1\). At
 that is \(h(0)+2e=\tilde g(0)\). The derivative of the left side at
 \(\sigma=1\) is
 \(\frac{d}{d\sigma}\sum_{v\in L\setminus0}V(\sigma\abs v)=0\), because \(a\)
-minimises the lattice energy; that of the right side is
+minimises the lattice energy. That of the right side is
 \(-2\tilde g(0)\), since the term \(w=0\) is \(\sigma^{-2}\tilde g(0)\) and the
 other terms are stationary. Hence \(\tilde g(0)=0\) and \(h(0)=-2e\).
 \end{proof}
@@ -732,7 +860,7 @@ In this section \((m,n)=(12,6)\), and the data are
 Here \(W(\tau)=a^{-12}\tau^5/120-a^{-6}\tau^2\) and
 \(\hat V_L(y)=\kappa\bigl[a^{-12}\kappa^5E_6(\kappa y)/120-a^{-6}\kappa^2E_3(\kappa y)\bigr]\),
 where \(E_p(z)=\int_1^\infty e^{-zu}u^{-p}du\). The data were found by linear
-programming; the proof uses only these values. The computations of this
+programming. The proof uses only these values. The computations of this
 section are performed by \code{verify\_pair.py} at 200 bits.
 
 \subsection{The exact solution}
@@ -741,7 +869,7 @@ A file of reference coefficients, obtained in double precision and read as
 exact binary rationals, defines \(x^{\rm ref}=(x_1^{\rm ref},x_2^{\rm ref})\)
 supported on \(n\le168\). The program encloses the residual
 \(r=\text{(right side of \eqref{eq:system})}-\cL x^{\rm ref}\), which equals
-\(J(T_1-H_1^{\rm ref}),J(T_2-H_2^{\rm ref})\): it finds
+\(J(T_1-H_1^{\rm ref}),J(T_2-H_2^{\rm ref})\). This gives
 \(\norm{r_F}\le5.0\times10^{-14}\) and \(\norm{r_T}\le1.43\times10^{-12}\)
 (for \(n>168\) by the decay of the targets and Lemma~\ref{lem:opbounds}).
 Proposition~\ref{prop:invert} gives the exact solution \(x\) of
@@ -760,12 +888,12 @@ We show \(F_i>0\) off \(\cN\) on \([1/5,89.5]\) for \(i=1\) and on
 \(\rho\le\min\{1/8,c/6\}\), the Taylor coefficients of \(H_i\) up to order
 \(24\) are computed from the measures of the reference lists, enlarged by the
 quadrature error and by \((\pi^k+3(3\pi)^k)\,36\Delta/k!\) for the difference
-from the exact solution; the remainder is bounded with
+from the exact solution. The remainder is bounded with
 \eqref{eq:derivative1}. The coefficients of \(T_1\), an exponential times a
 rational function, and of \(T_2\) (using
 \(\partial_y^lE_p(\kappa y)=(-\kappa)^lE_{p-l}(\kappa y)\)) come with Lagrange
 remainders. On the cells \(\abs{s-n}\le1/8\) about the \(45\) nodes
-\(n\le88\) the program verifies \(F_i''>0\); since
+\(n\le88\) the program verifies \(F_i''>0\). Since
 \(F_i(n)=F_i'(n)=0\), this gives \(F_i>0\) there except at \(n\). On the
 remaining cells, subdivided as needed, it verifies \(F_i>0\).
 \begin{center}\small
@@ -796,7 +924,7 @@ If \(m'\) is a point of \(\mathcal Z\) nearest to \(s\), then
 \end{lemma}
 \begin{proof}
 On the interval from a node to the midpoint of an adjacent gap,
-\(\log[\Pi(s)/(s-n)^2]\) is concave: for the factor which vanishes at \(n\)
+\(\log[\Pi(s)/(s-n)^2]\) is concave. For the factor which vanishes at \(n\)
 the second derivative of \(\log(\sin(\pi u/12)/u)^2\) is
 \(2u^{-2}-2(\pi/12)^2\sin^{-2}(\pi u/12)\le0\), and the other factors are
 concave. So the quotient is at least its smaller endpoint value, which is
@@ -812,7 +940,7 @@ contains the terms with \(n>88\). For \(s\ge89.5\),
 \(\sigma_iR_i\ge\abs{C_i}-\sum_{n\in\cN_0,\,n\le88}\bigl(\abs{c^{\rm ref}_{in}}/(89.5-n)^2
 +\abs{d^{\rm ref}_{in}}/(89.5-n)\bigr)-\tfrac23\Delta\) (where
 \(c^{\rm ref}_{i0}=c_{i0}\), \(d^{\rm ref}_{i0}=d_{i0}\)), which is at least
-\(0.366\) for \(i=1\) and \(0.420\) for \(i=2\); and the bounds of
+\(0.366\) for \(i=1\) and \(0.420\) for \(i=2\), and the bounds of
 Lemma~\ref{lem:pair} give \(\abs{Z_i''}\le1.28\times10^{-4}\). The nearest
 point \(m'\) of \(\mathcal Z\) is at least \(91\). There \(\Pi R_i\) has a
 double zero, and so has \(F_i\), hence also \(Z_i\). Therefore
@@ -829,8 +957,8 @@ for \((12,6)\), with \(h\) given by \eqref{eq:ansatz}.
 \end{proposition}
 \begin{proof}
 The sign statements are proved above. The other properties follow from
-Lemmas~\ref{lem:pair} and~\ref{lem:origin}: \(h\) is continuous,
-\(h=O(\abs x^{-6})\), and \(\hat h\) decays exponentially.
+Lemmas~\ref{lem:pair} and~\ref{lem:origin}, which give continuity of \(h\),
+\(h=O(\abs x^{-6})\), and exponential decay of \(\hat h\).
 \end{proof}
 
 \subsection{The pure power \texorpdfstring{$r^{-12}$}{r to the -12}}\label{sec:purepower}
@@ -861,7 +989,7 @@ given by the two identities.
 \subsection{Reduction to monotonicity}
 
 For \(q>1\) let \(\kappa_q=qZ(2q)\), \(N_q=\Gamma(q)\kappa_q=\Gamma(q+1)Z(2q)\),
-and consider the two targets of the profile \(s^{-q}/\kappa_q\):
+and consider the two targets of the profile \(s^{-q}/\kappa_q\) given by
 \[
   S_q(s)=\frac{s^{-q}\Gamma(q,\kappa s)}{N_q},\qquad
   \hat V_q(y)=\frac{\kappa^qE_q(\kappa y)}{N_q},\qquad
@@ -869,7 +997,7 @@ and consider the two targets of the profile \(s^{-q}/\kappa_q\):
 \]
 Let \(d\) be a bounded, piecewise polynomial function on \((1,\infty)\) with
 values in \(\R^6\), and let \(D_q=(H_1,H_2)\) be the exact interpolant of the
-derivative: the lists have the data \(d(q)=(f_1,f_2)\) and solve
+derivative. The lists have the data \(d(q)=(f_1,f_2)\) and solve
 \eqref{eq:system} with the targets \(\partial_qT_{i,q}\). Put
 \[
   DF_1=\partial_qT_{1,q}-H_1,\qquad DF_2=H_2-\partial_qT_{2,q}.
@@ -922,7 +1050,7 @@ interpolation \(T_k\), \(k>J\), coincides with \(\pm T_r\), \(r\le J\), or with
 \end{proof}
 
 The ellipse has semi-axes \(\alpha_e=\frac12\cdot\frac{17}8\) and
-\(\beta_e=\frac12\cdot\frac{15}8\); let \([\sigma_1,\sigma_2]\) be its range of
+\(\beta_e=\frac12\cdot\frac{15}8\). Let \([\sigma_1,\sigma_2]\) be its range of
 \(\mathrm{Re}\,q\). The derivatives of the targets are
 \[
   \partial_s^jS_q=(-1)^js^{-q-j}\frac{\Gamma(q+j,\kappa s)}{N_q},\qquad
@@ -937,7 +1065,7 @@ since \(\abs{\Gamma(x+iy)}\ge\Gamma(x)/\sqrt{\cosh\pi y}\) for \(x\ge\frac12\)
 and \(1/\abs{\zeta(q)L(q,\chi_{-3})}\le\prod_p(1+p^{-\sigma})^2\),
 \(\sigma=\mathrm{Re}\,q\). This bounds the derivatives of the targets on the
 ellipse, hence by Lemma~\ref{lem:cheb} the interpolation errors of the data at
-the nodes; Proposition~\ref{prop:invert} turns them into errors of \(D_q\).
+the nodes. Proposition~\ref{prop:invert} turns them into errors of \(D_q\).
 Together with the errors of the reference lists, weighted with
 \(\sup\abs{2T_k'}=2k^2\), the total error of the lists of \(D_q\) is at most
 \(5\times10^{-9}\) on every interval. The
@@ -950,9 +1078,9 @@ On each interval the function \(d\) is a polynomial of degree at most \(3\),
 chosen by linear programming, except that for \(q_0\ge13\) it is the cubic
 interpolant of \(D/q^2\), where \(D=(0,13.5831,-1,0,-12.115,1)\). (The finite
 block of Proposition~\ref{prop:invert} is taken with \(M=168\), and with
-\(M=216\) on \([12,13]\); the program inverts it anew in each case.) The program
+\(M=216\) on \([12,13]\). The program inverts it anew in each case.) The program
 \code{verify\_exponents.py} proves positivity in the two variables \((s,\xi)\)
-as in Section~\ref{sec:lj}: on a box it expands \(DF_i\) about the centre of
+as in Section~\ref{sec:lj}. On a box it expands \(DF_i\) about the centre of
 the \(s\)-cell, multiplies by the matrix of \(T_k'\) on a sub-interval of
 \(\xi\), and checks that the constant coefficient exceeds the sum of the
 moduli of all others and all errors. At the nodes it verifies
@@ -970,7 +1098,7 @@ origin are new.
 Let \(\tau_1=\max(\kappa,e^{\beta_q+1})\) and
 \(\tau_*=\max(\kappa,e^{\beta_q})\). The integral is at least
 \(s^{-q}\Gamma(q,\tau_1s)-\tau_*^qq^{-1}\max(0,\beta_q-\log\kappa)\), which
-decreases in \(s\); the program finds \(s_a\) such that this, divided by
+decreases in \(s\). The program finds \(s_a\) such that this, divided by
 \(N_q\), exceeds the bound for \(\abs{H_1}\) at \(s=s_a\).
 
 \emph{Dual side, \(q_0\ge2\).} Lemma~\ref{lem:origin}, applied to the profile
@@ -990,7 +1118,7 @@ The program bounds the positive part from below by Riemann sums at
 
 \emph{The interval \([1,2]\).} As \(q\to1\), \(Z(2q)\) has a pole. Write
 \(1/N_q=(q-1)\rho_1(q)\) with \(\rho_1=1/(6\Gamma(q+1)f(q))\) and
-\(f(q)=(q-1)\zeta(q)L(q,\chi_{-3})\). The function \(f\) is entire; the program
+\(f(q)=(q-1)\zeta(q)L(q,\chi_{-3})\). The function \(f\) is entire. The program
 checks \(\mathrm{Re}\,f>0\) on the boundary of the ellipse, so \(f\) has no zero
 inside, and suprema of \(1/N_q\) and \(\rho_1\) over the ellipse may be taken
 on its boundary. Lemma~\ref{lem:cheb} applies, and the limit \(q=1\) is
@@ -1006,7 +1134,7 @@ of \(DF_2\) need not be positive. Let \(c(q)=-\partial_q\hat V_q(0)\), so that
 \]
 Since \(g\) decreases in \(\tau\) and \(\beta_q-\log\tau\) changes sign at
 \(e^{\beta_q}\), \(\Delta_q(y)\ge c(q)\,g(\tau_c,y)\) with
-\(\tau_c=\min(e^{\beta_q},\kappa)\); and \(g\) is concave in \(y\). Hence on
+\(\tau_c=\min(e^{\beta_q},\kappa)\), and \(g\) is concave in \(y\). Hence on
 \((0,y_1]\), \(y_1=1/256\),
 \[
   DF_2(y)\ge y\Bigl[\frac{c(q)\,g(\tau_c,y_1)}{y_1}-\sup(-H_2')^+\Bigr],
@@ -1025,7 +1153,7 @@ The \(23\) certificates in \code{certificates/exponents/} pass
 \subsection{Large exponents}
 
 For \(q\ge24\) take \(d(q)=D/q^2\) and let \(H_q=q^2D_q\). The data of \(H_q\)
-converge as \(q\to\infty\): only the first shell survives, with the limit
+converge as \(q\to\infty\) because only the first shell survives, with the limit
 \(-1/6\) for the value of \(q^2\partial_qS_q\) and \(0\) for its derivative.
 Let \(H_\infty\) be the interpolant with data \(D\),
 \[
@@ -1047,10 +1175,10 @@ Put \(u=q\log s\), \(g(u)=1-(1+u)e^{-u}\ge0\) (increasing in \(\abs u\)) and
 \]
 Let \(F=q^2DF_1=e^{\pi\theta s}q^2\partial_qS_q-H_{q,1}\) and \(\rho_0=1/128\).
 \begin{enumerate}
-\item On \((0,1-\rho_0]\): since \(\eta\ge0\), \(6\varpi/Z\le1\) and
+\item On \((0,1-\rho_0]\), since \(\eta\ge0\), \(6\varpi/Z\le1\) and
 \(6\varpi/Z\ge c_*=1-10^{-9}\),
 \(F\ge e^{\pi\theta s}\bigl(c_*g(24\log s)-(2-c_*)\bigr)/6-H_{q,1}\).
-\item On \([1-\rho_0,1+\rho_0]\): \(F=T+L_\ast\) with
+\item On \([1-\rho_0,1+\rho_0]\) we have \(F=T+L_\ast\) with
 \(T=e^{\pi\theta s}(g(q\log s)-g(24\log s))/6\ge0\) and
 \(L_\ast=e^{\pi\theta s}(g(24\log s)-1)/6-H_{q,1}+e^{\pi\theta s}R_q\), where
 \(R_q=q^2\partial_qS_q-\phi_q\). Both \(F\) and \(T\) have double zeros at
@@ -1064,9 +1192,9 @@ and \(a_1=1/(qZ)-1/(6q)\), one has
 With \(Z(2q)-6\le6.1\cdot3^{-q}\) and
 \(\abs{\partial_q\log Z(2q)}\le1.2\cdot3^{-q}\) this gives
 \(\abs{(e^{\pi\theta s}R_q)''}\le8.2\times10^{-8}\) uniformly in \(q\ge24\).
-\item On \([1+\rho_0,5/2]\): here \(u\ge0\), \(\varpi\le1\), \(Z\ge6\), so
+\item On \([1+\rho_0,5/2]\) we have \(u\ge0\), \(\varpi\le1\), \(Z\ge6\), so
 \(q^2\partial_qS_q\ge\phi_q\ge\phi_{24}\), and no error term occurs.
-\item On \([5/2,\infty)\): from
+\item On \([5/2,\infty)\), from
 \(\partial_q\partial_s^jS_q=N_q^{-1}\int_\kappa^\infty(-\tau)^j\tau^{q-1}e^{-\tau s}
 (\log\tau-\beta_q)\,d\tau\) one finds that
 \(\partial_s^j(e^{\pi\theta s}q^2\partial_qS_q)\), \(j=0,1,2\), are bounded by
@@ -1078,7 +1206,7 @@ derivatives are bounded by \(3.6\times10^{-10}\), \(1.8\times10^{-9}\),
 The data of \(H_E\) are the jet of \(R_q\) at \(1\) and exponentially small
 values at the other nodes, whence \(\norm{H_E}\le4.3\times10^{-7}\) by
 Proposition~\ref{prop:invert}. The program \code{verify\_large\_exponents.py}
-now verifies the sign conditions as in Section~\ref{sec:lj}: node cells for
+now verifies the sign conditions as in Section~\ref{sec:lj}, using node cells for
 \(F''\) (least bounds \(0.038\) and \(0.021\) on the two sides), other cells
 (least bounds \(1.9\times10^{-5}\) and \(2.8\times10^{-4}\)), and the tail,
 where \(\sigma_iR_i\ge0.80\) and \(\abs{Z_i''}\le4.1\times10^{-4}\).
@@ -1111,14 +1239,14 @@ universal optimality of the triangular lattice~\cite{OAIuniversal}, which is
 not used here.
 
 As \(n\to\infty\) (with \(m>n\)), \(a\to1\), \(e\to-3\), and \(V\) tends to the
-sticky disc potential of Heitmann and Radin: \(+\infty\) for \(r<1\), \(-1\) at
+sticky disc potential of Heitmann and Radin, equal to \(+\infty\) for \(r<1\), \(-1\) at
 \(r=1\), \(0\) for \(r>1\).
 
 \begin{proposition}\label{prop:sticky}
 Let \(h_{\rm HR}(x)=6e^{-\pi\theta\abs x^2}H_{\infty,1}(\abs x^2)\). Then
 \(h_{\rm HR}\) is a radial Schwartz function with \(\hat h_{\rm HR}\ge0\),
 \(\hat h_{\rm HR}(0)=0\), \(h_{\rm HR}(0)=6\), \(h_{\rm HR}(x)\le0\) for
-\(\abs x\ge1\) and \(h_{\rm HR}(x)=-1\) for \(\abs x=1\); and
+\(\abs x\ge1\) and \(h_{\rm HR}(x)=-1\) for \(\abs x=1\), and
 \(h(a\,\cdot)\to h_{\rm HR}\) uniformly as \(n\to\infty\). Consequently every set
 of \(N\) points with mutual distances at least \(1\) has fewer than \(3N\)
 pairs at distance \(1\).
@@ -1126,7 +1254,7 @@ pairs at distance \(1\).
 \begin{proof}
 For \(Q\ge24\) the interpolant of \(V\) is
 \(A\kappa_P\int_Q^PH_q\,q^{-2}dq\). Here
-\(A\kappa_P\int_Q^Pq^{-2}dq=a^{-m}Z(m)\to6\): indeed
+\(A\kappa_P\int_Q^Pq^{-2}dq=a^{-m}Z(m)\to6\) since
 \(\abs{\log a}\le C3^{-n/2}\) by the mean value theorem, and \(m\log a\to0\)
 (treat \(m\ge2n\) and \(m<2n\) separately). Since \(\norm{H_q-H_\infty}\to0\)
 and the long-range parts tend to \(0\), this gives the convergence. The
@@ -1141,16 +1269,15 @@ and equality would force \(\sum_xe^{ik\cdot x}\) to vanish on an open set.
 
 The exact maximum of the number of contacts is Harborth's
 \(\lfloor3N-\sqrt{12N-3}\rfloor\)~\cite{Harborth,HeitmannRadin}. The function
-\(h_{\rm HR}\) is not unique: it depends on the choice of \(D\).
+\(h_{\rm HR}\) depends on the choice of \(D\).
 
 \section{Ground states}\label{sec:ground}
 
-We use a sharp minorant \(h\) with the properties of
-Section~\ref{sec:properties}; its existence has been proved.
+We use the sharp minorant \(h\) of Section~\ref{sec:properties}.
 
 \subsection{The energy bound}
 
-Part (a) of Theorem~\ref{thm:ground}: the inequality \(E(X)>e\#X\) is
+For Theorem~\ref{thm:ground}(a) the inequality \(E(X)>e\#X\) follows from
 Lemma~\ref{lem:identity}. For the upper bound we need two elementary facts.
 
 \begin{lemma}\label{lem:packing}
@@ -1163,8 +1290,7 @@ Let \(W\subset\R^2\) have mutual distances at least \(d>0\), and
 \]
 \end{lemma}
 \begin{proof}
-The open discs of radius \(d/2\) about the points of \(W\) are disjoint;
-compare areas. For the sum, \(\abs{v-z}^{-\alpha}\) is subharmonic away from
+The open discs of radius \(d/2\) about the points of \(W\) are disjoint, so the first claim follows by area comparison. For the sum, \(\abs{v-z}^{-\alpha}\) is subharmonic away from
 \(z\), so its value at \(u\) is at most its mean over the disc about \(u\).
 \end{proof}
 
@@ -1199,7 +1325,7 @@ Fix \(p_0\in\mu\) and let \(\Gamma\) be the additive group generated by
 \(2\ip pq=\abs p^2+\abs q^2-\abs{p-q}^2\in a^2\Z\) for \(p,q\in\mu-p_0\) we get
 \(\abs\gamma^2\in a^2\Z\) on \(\Gamma\). So \(\Gamma\) is discrete. Let
 \(\Gamma'\supseteq\Gamma\) be a lattice of rank two with
-\(\abs{\gamma}^2\in a^2\Z\): take \(\Gamma'=\Gamma\) if \(\Gamma\) has rank two,
+\(\abs{\gamma}^2\in a^2\Z\). Take \(\Gamma'=\Gamma\) if \(\Gamma\) has rank two,
 and otherwise add orthogonal vectors with suitable lengths. Let
 \(\chi\in\ell^\infty(\Gamma')\) be the indicator of \(\mu-p_0\). For every
 \(z_0\) the function \(f_{z_0}(\gamma)=h(z_0+\gamma)\) is in
@@ -1229,7 +1355,7 @@ value \(2\) gives \(\alpha'=\beta^2=1\), and the value \(1\) is impossible. If
 \(\alpha=2\), then \(6\alpha'=\mathsf d\) forces \(\beta^2=2\alpha'=4\),
 \(\mathsf d=12\), and \(3\beta/\mathsf d\) is not an integer. Hence \(\Gamma'\)
 is isometric to \(L\). This also shows that \(\Gamma\) has rank two, since
-otherwise \(\Gamma'\) could have been chosen rectangular; so \(\Gamma=\Gamma'\).
+otherwise \(\Gamma'\) could have been chosen rectangular, so \(\Gamma=\Gamma'\).
 Finally, for \(\Gamma=L\) (after a rotation) the conditions
 \(\abs{k+u}^2\in k_1^2\Z\), \(u\in L^*\), mean that
 \(\abs k^2\in k_1^2\Z\) and \(2k\cdot u\in k_1^2\Z\), and these imply
@@ -1241,7 +1367,7 @@ one point \(0\) is constant~\cite[Chapter~7]{Rudin}. Since
 
 \begin{proof}[Proof of Theorem~\ref{thm:ground}(b)]
 A periodic configuration \(Y=X+\Gamma\), with \(\Gamma\) any lattice, has
-energy per particle at least \(e\): the computation of
+energy per particle at least \(e\) because the computation of
 Lemma~\ref{lem:identity}, case (P), holds for every lattice \(\Gamma\) and
 gives \(2\#X(\mathcal E-e)=\sum_{x\in X}\varphi(x)+\Psi\ge0\), where
 \(\mathcal E\) is the energy per particle. In case of equality
@@ -1259,7 +1385,7 @@ Definition~\ref{def:regular}.
 
 \subsection{Hexagonal points and a large sieve}
 
-\begin{definition}
+\begin{definition}\label{def:hex}
 Let \(0<\tau\le1/20\). A point \(y\in Y\) is \emph{\(\tau\)-hexagonal} if there
 are exactly six points \(y_k\in Y\) with \(0<\abs{y_k-y}\le1.3a\) and, numbered
 counterclockwise, the vectors \(p_k=y_k-y\) satisfy (indices mod \(6\))
@@ -1271,14 +1397,14 @@ counterclockwise, the vectors \(p_k=y_k-y\) satisfy (indices mod \(6\))
 
 For the angle \(\vartheta\) between \(p_k\) and \(p_{k+1}\) this gives
 \(\abs{\cos\vartheta-\frac12}\le2\tau/(1-\tau)\), hence
-\(\abs{\vartheta-\pi/3}\le3\tau\); the six oriented angles add to \(2\pi\).
+\(\abs{\vartheta-\pi/3}\le3\tau\). The six oriented angles add to \(2\pi\).
 Distinct \(\tau\)-hexagonal points are at distance at least \(a\sqrt{1-\tau}\),
 and a point of \(Y\) is one of the six neighbours of at most six
 \(\tau\)-hexagonal points, because two such points are seen from it under an
 angle larger than \(2\pi/7\).
 
 \begin{lemma}[large sieve]\label{lem:sieve}
-For every finite set \(W\subset\R^2\) (in case (P): of points distinct modulo
+For every finite set \(W\subset\R^2\) (in case (P) consisting of points distinct modulo
 \(\Gamma\)),
 \[
   \sum_{z\in W}G(z)^2\le\Psi\cdot\max_{z\in W}\sum_{z'\in W}\abs{h(z-z')},
@@ -1302,7 +1428,7 @@ Take \(c_z=G(z)\). Case (P) is the same with Fourier series on
 
 For \(\eta>0\) let \(A_\eta=\{y\in Y:\varphi(y)\ge\eta\}\). By
 \eqref{eq:identity} the number of points of \(A_\eta\cap Y^\circ\) is at most
-\(2\delta/\eta\); also \(\Psi\le2\delta\). If \(y\notin A_\eta\) then
+\(2\delta/\eta\). Also \(\Psi\le2\delta\). If \(y\notin A_\eta\) then
 \(w(y-y')<\eta\) for all \(y'\in Y\setminus y\). Since \(w\) is continuous,
 tends to \(\infty\) at \(0\) and vanishes only on \(\abs x^2/a^2\in\cN\), this
 forces \(\abs{y-y'}^2/a^2\) to be close to \(\cN\), or large, when \(\eta\) is
@@ -1325,16 +1451,16 @@ are \(\eta>0\), \(r\ge2a\) and \(j\) such that a point \(x\in Y\) is
 
 Suppose not. Taking \(\eta=1/i\) and \(r=j=i\) we get configurations \(Y_i\)
 and points \(x_i\) which satisfy the hypotheses but are not
-\(\tau_0\)-hexagonal; translate \(x_i\) to \(0\). The points of \(Y_i\) within
+\(\tau_0\)-hexagonal. Translate \(x_i\) to \(0\). The points of \(Y_i\) within
 \(2i\) of \(0\) are not in \(A_{1/i}\), so for points \(p\ne q\) in a fixed disc
 \(w(p-q)<1/i\), and \(\abs{p-q}^2/a^2\) tends to \(\cN\) uniformly. Thus the
 \(Y_i\) are uniformly separated near \(0\), and a subsequence converges on every
 disc to a set \(\mu\ni0\) with \(\abs{p-q}^2/a^2\in\cN\) for distinct
 \(p,q\in\mu\). Fix \(z\) and choose \(z_i\in Z_i-x_i\) with \(z_i\to z\). Split
 \(G_i(z_i)\) into the points within \(2i\) of \(0\), which are separated and
-have uniformly small tails as \(h=O(\abs\cdot^{-n})\) with \(n>2\); the points
+have uniformly small tails as \(h=O(\abs\cdot^{-n})\) with \(n>2\), the points
 farther away not in \(A_{1/i}\), which are separated from all points and
-contribute \(o(1)\); and the points of \(A_{1/i}\) farther than \(2i\) from
+contribute \(o(1)\), and the points of \(A_{1/i}\) farther than \(2i\) from
 \(0\), which contribute at most \(B_i(z_i)<1/i\). Hence
 \(G_i(z_i)\to\sum_{p\in\mu}h(z-p)\). Since \(\abs{G_i(z_i)}<1/i\), this sum
 vanishes for every \(z\). By Lemma~\ref{lem:rigidity}, \(\mu\) is a copy of
@@ -1353,7 +1479,7 @@ Lemma~\ref{lem:sieve} the number of \(z\) of the first kind is at most
 \(\Lambda_j\Psi/\eta^2\), where \(\Lambda_j=\sup_z\sum_{z'\in Z_j}\abs{h(z-z')}<\infty\).
 The number of the second kind is at most \(\sum_zB_r(z)/\eta\), which is at
 most \(\#(A_\eta\cap Y^\circ)\,\Lambda_j/\eta\). (In case (P) all points and
-all \(z\) are counted modulo \(\Gamma\); \(Z_j\) is invariant under
+all \(z\) are counted modulo \(\Gamma\). The grid \(Z_j\) is invariant under
 \(\Gamma\subset L\).) With \(\#(A_\eta\cap Y^\circ)\le2\delta/\eta\) and
 \(\Psi\le2\delta\) this gives the claim.
 \end{proof}
@@ -1370,7 +1496,7 @@ with \(\abs{s-1}\ge\tau_0\) and \(\abs{s-3}\ge\tau_0\).
 \item[(N2)] \(w(a\sqrt s)\ge\kappa_1(s-1)^2\) for \(\abs{s-1}\le\tau_0\), with
 \(\kappa_1=4.70\). (Here \(w(r)\) means \(w\) at distance \(r\).)
 \item[(N3)] With \(v_3=\abs{V(a\sqrt{3-\tau_0})}\) and
-\(M(r)=4d_0^{-2}(r-d_0/2)^{-4}\): \(v_3\le0.078572\),
+\(M(r)=4d_0^{-2}(r-d_0/2)^{-4}\) we have \(v_3\le0.078572\),
 \(M_2:=M(a\sqrt{3-\tau_0})\le1.884\), \(M_3:=M(a\sqrt{4-1/16})\le0.8802\) and
 \(2\abs e-(5+10v_3+M_3)\ge0.098\).
 \item[(N4)] \(\sum_{u\in W}\abs{h(z-u)}\le442\) whenever \(W\) has mutual
@@ -1396,21 +1522,21 @@ counted in \(Y^\circ\), and modulo \(\Gamma\) in case (P).)
 Let \(x\in Y_1\). The points within \(1.3a\) are in the first range and not in
 \(A\), so there are at most six. If there are six, consecutive angles are at
 most \(360^\circ-5\cdot58.69^\circ<66.6^\circ\), so consecutive points have
-squared distance at most \(1.26a^2\), hence in the first range; thus \(x\) is
+squared distance at most \(1.26a^2\), hence in the first range. Thus \(x\) is
 \(\tau_0\)-hexagonal. So if \(x\) is not hexagonal it has at most five
 neighbours in the first range, and
-\(\sum_{y\ne x}V(\abs{x-y})\) is at least the sum of the following: \(-5\) for
-the first shell; \(-10v_3\) for the points outside \(A\) with
-\(s\approx3\), of which there are at most ten; \(-M_3\) for the points outside
+\(\sum_{y\ne x}V(\abs{x-y})\) is at least the sum of \(-5\) for
+the first shell, \(-10v_3\) for the points outside \(A\) with
+\(s\approx3\), of which there are at most ten, \(-M_3\) for the points outside
 \(A\) with \(s>4-\frac1{16}\), by Lemma~\ref{lem:packing} and
-\(V\ge-2r^{-6}\); and \(-B(x)\), where
+\(V\ge-2r^{-6}\), and \(-B(x)\), where
 \(B(x)=\sum_{y\in A,\,\abs{x-y}^2\ge(3-\tau_0)a^2}\abs{V(\abs{x-y})}\).
 (Points of \(A\) are farther than \(a\sqrt{1+\tau_0}\) from \(x\), hence have
 \(s>3-\tau_0\).) By (N3),
 \(\sum_{y\ne x}V\ge2e+0.098-B(x)\), and \eqref{eq:pointwise} gives
 \(G(x)\ge0.098-\eta-B(x)\). Hence \(B(x)\ge0.03\) or \(G(x)\ge0.06\). Now
 \(\sum_{x\in Y_1}B(x)\le M_2\#A\), so the first case occurs at most \(63\#A\)
-times; and by Lemma~\ref{lem:sieve} and (N4) the second at most
+times, and by Lemma~\ref{lem:sieve} and (N4) the second at most
 \(442\,\Psi/0.0036\) times. Altogether the number of non-hexagonal points is at
 most
 \[
@@ -1437,7 +1563,7 @@ Number the neighbours of a hexagonal point \(y\) counterclockwise,
 \(N_0,\dots,N_5\). Then \(N_k-y\) has argument
 \(\vartheta_y+k\pi/3+\epsilon_{y,k}\), where \(\vartheta_y\) is the argument of
 \(N_0-y\) and \(\abs{\epsilon_{y,k}}\le9\tau\), and length \(a\) up to
-\(a\tau\); hence \(\abs{N_k-y-R(\vartheta_y)e_k}\le10.3\,a\tau\), where
+\(a\tau\), hence \(\abs{N_k-y-R(\vartheta_y)e_k}\le10.3\,a\tau\), where
 \(R(\cdot)\) is rotation. Fix for each \(v\in H_\nu\) a shortest path
 \(0=v_0,\dots,v_d=v\), with lattice steps \(v_{i+1}=v_i+e_{j_i}\). Put
 \(y_0=x\), \(y_{i+1}=N_{j_i}(y_i)\), and choose the numbering at \(y_{i+1}\)
@@ -1470,23 +1596,23 @@ and \(\Phi\) from Lemma~\ref{lem:propagate}. A vector \(v\in L\) with
 \(\pi=\Phi\) satisfies \(\abs{\pi(v)-x-Qv}\le11a\tau\nu^2\le\eps\). If
 \(y\in Y\) with \(\abs{y-x}\le R\), let \(v\) be a point of \(L\) nearest to
 \(Q^{-1}(y-x)\). Then \(\abs v\le R+a/\sqrt3\) and
-\(\abs{y-\pi(v)}\le a/\sqrt3+a/4<a\sqrt{1-\tau}\); since \(\pi(v)\) is
+\(\abs{y-\pi(v)}\le a/\sqrt3+a/4<a\sqrt{1-\tau}\), since \(\pi(v)\) is
 hexagonal, \(y=\pi(v)\). So \(x\) is regular. Therefore a defective point lies
 in \(B_\tau\), or is hexagonal and within \(1.03\nu a\) of a point of
 \(B_\tau\). By Lemma~\ref{lem:packing} each point of \(B_\tau\) accounts for at
 most \((1+2.1\nu)^2\) points of the second kind, so the number of defective
 points is at most \((1+(1+2.1\nu)^2)(K_1+14/\eta_\tau)\delta\).
 
-Finally \(F_1(1)=F_1'(1)=0\) and \(F_1''(1)>0\) (the node cell; for general
+Finally \(F_1(1)=F_1'(1)=0\) and \(F_1''(1)>0\) (the node cell, for general
 exponents integrate \(DF_1''>0\)), so \(w(a\sqrt s)\ge\kappa_1(s-1)^2\) near
 \(s=1\) and \(\eta_\tau\ge\kappa_1\tau^2\) for small \(\tau\). Hence
 \(C(R,\eps)=O(R^6\eps^{-2})\). For \((12,6)\), (N2) gives \(14/\eta_\tau\le
 14/(\kappa_1\tau^2)\le3\tau^{-2}\).
 \end{proof}
 
-The linear dependence on \(\delta\) is optimal: a single vacancy costs a bounded
+The linear dependence on \(\delta\) is optimal since a single vacancy costs a bounded
 amount of energy and makes about \(R^2\) points defective. Dilating \(L\) shows
-that \(C(R,\eps)\) must be at least of order \(R^2/\eps^2\); we have not
+that \(C(R,\eps)\) must be at least of order \(R^2/\eps^2\). We have not
 optimised the exponents.
 
 \subsection{Infinite configurations and point processes}
@@ -1500,7 +1626,7 @@ the proportion of points of \(X\cap B_M\) which are \((R,\eps)\)-regular in
 \begin{proof}
 Let \(R_1=R+4a\) and let \(x\) be \((R_1,\eps)\)-regular in \(X\cap B_M\). Choose
 \(v\in L\) with \(\abs v\le R_1+a\) such that \(Qv\) is within \(a/\sqrt3\) of
-\((R_1+0.4a)x/\abs x\); then \(\abs{\pi(v)}\ge\abs x+R+3a\), so
+\((R_1+0.4a)x/\abs x\), using any unit direction for \(x=0\). Then \(\abs{\pi(v)}\ge\abs x+R+3a\), so
 \(\abs x\le M-R-3a\). Hence \(X\cap\bar B_R(x)\subset B_M\), and \(x\) is
 \((R,\eps)\)-regular in \(X\). Apply Theorem~\ref{thm:local}.
 \end{proof}
@@ -1542,11 +1668,10 @@ Every set \(X\) of \(N\) points has at least \(\sqrt{N/10}\) points which are no
 \begin{proof}
 Let \(x\) be hexagonal. Consecutive neighbours differ in angle by at most
 \(\pi/3+3/50\), so there is a neighbour \(x'\) whose direction from \(x\) lies in
-\([90^\circ,153.4^\circ]\): it is at least \(0.44a\) higher than \(x\) and at
+\([90^\circ,153.4^\circ]\). It is at least \(0.44a\) higher than \(x\) and at
 most \(0.91a\) to the left of it. Likewise there is one rising at least as much
 and lying at most \(0.91a\) to the right. Walk upwards from \(x\), going left
-unless the current point is to the left of \(x\), and right otherwise; the
-horizontal distance from \(x\) stays at most \(0.91a\). The walk ends, and it
+unless the current point is to the left of \(x\), and right otherwise. The horizontal distance from \(x\) stays at most \(0.91a\). The walk ends, and it
 can only end at a point \(y\) which is not hexagonal. Walking to the right in
 the same way ends at a non-hexagonal point \(z\) whose height differs from that
 of \(x\) by at most \(0.91a\). Thus \(x\) lies in a square of side \(1.82a\)
@@ -1571,7 +1696,7 @@ For \(2<n<4\) there are \(c,k_0>0\) with \(\hat h(k)\ge c\abs k^{n-2}\) for
 \(G(y)=\hat V_L(y)+e^{-\pi\theta y}H_2(y)\), with \(G(0)=0\) and \(H_2\) smooth.
 In \(\hat V_L(y)-\hat V_L(0)\) the attractive part of \(W\) contributes a
 positive multiple of \(\int_0^\kappa\tau^{Q-2}(1-e^{-\kappa^2y/\tau})d\tau\),
-which is asymptotic to \(c'y^{Q-1}\) with \(c'>0\) because \(1<Q<2\); all other
+which is asymptotic to \(c'y^{Q-1}\) with \(c'>0\) because \(1<Q<2\). All other
 terms are \(o(y^{Q-1})\).
 \end{proof}
 
@@ -1595,10 +1720,9 @@ upper bound is Lemma~\ref{lem:blocks}.
 
 \begin{proof}[Proof of Theorem~\ref{thm:surface} for \(n=3\)]
 The upper bound is Lemma~\ref{lem:blocks}. Every configuration has a
-non-hexagonal point, so \(\delta\ge1/K_1\) and it suffices to treat large \(N\);
-we may also assume \(\delta\le\sqrt N\log N\). Let \(\bar\rho=\rho_0\hat\psi(0)\)
+non-hexagonal point, so \(\delta\ge1/K_1\) and it suffices to treat large \(N\). We may also assume \(\delta\le\sqrt N\log N\). Let \(\bar\rho=\rho_0\hat\psi(0)\)
 be the constant value of \(\psi*\sum_{v\in L}\delta_v\). Let \(B\) be the set of
-points which are not \(\tau\)-hexagonal for a small fixed \(\tau\); then
+points which are not \(\tau\)-hexagonal for a small fixed \(\tau\). Then
 \(\#B=O(\delta)\). We claim that
 \(\mathcal M=\{x:\bar\rho/4<\rho(x)<3\bar\rho/4\}\) has area \(O(\delta)\). Let
 \(x\) be farther than a large \(r_1\) from \(B\) and let
@@ -1607,11 +1731,11 @@ points which are not \(\tau\)-hexagonal for a small fixed \(\tau\); then
 Lemma~\ref{lem:propagate} and the argument of Theorem~\ref{thm:local} the
 points of \(X\) near it form an accurate piece of \(L\), and the other points
 contribute to \(\rho(x)\) a small amount from the hexagonal ones plus
-\(E_B(x)\); so \(\rho(x)\ge3\bar\rho/4\). Otherwise
+\(E_B(x)\), so \(\rho(x)\ge3\bar\rho/4\). Otherwise
 \(\rho(x)\le\bar\rho/4\). Hence \(\mathcal M\) is contained in the union of the
 \(r_1\)-neighbourhood of \(B\) and the set where \(E_B>\bar\rho/8\), of area at
 most \(\pi r_1^2\#B+8\norm\psi_1\#B/\bar\rho\). Also
-\(\mathcal A=\abs{\{\rho\ge3\bar\rho/4\}}\ge cN\): all but \(O(\delta)=o(N)\)
+\(\mathcal A=\abs{\{\rho\ge3\bar\rho/4\}}\ge cN\) since all but \(O(\delta)=o(N)\)
 points of \(X\) are farther than \(r_1\) from \(B\), and around each of them
 \(\rho\ge3\bar\rho/4\) on a disc of radius \(a/3\).
 
@@ -1658,7 +1782,7 @@ The identity for \(w_\ell\) follows from
 \(V(x)=t\,V(xa/\ell)+a^{-12}(t^2-t)\abs{x/\ell}^{-12}\). In the sum over
 \(\ell A_2\), the part with \(h\) vanishes by \eqref{eq:poisson0}, and by
 Poisson summation the part with \(h_6\) equals
-\(\hat h_6(0)/(\sqrt3/2)=6Z(12)\) times \(a^{-12}(t^2-t)\); note
+\(\hat h_6(0)/(\sqrt3/2)=6Z(12)\) times \(a^{-12}(t^2-t)\). Here
 \(a^{-12}Z(12)=2\abs e\). Then
 \(h_\ell(0)=2\abs et+10\abs e(t^2-t)\), which gives \(\mu_t\), and the last
 identity is Poisson summation at frequency zero.
@@ -1666,8 +1790,8 @@ identity is Poisson summation at frequency zero.
 
 Consider frozen boundary configurations \(Y=X\cup(\ell A_2\setminus S)\) at
 spacing \(\ell\) and put
-\(\delta_t=H(X)-H(S)-\mu_t(\#X-\#S)\); free configurations are included with
-\(t=1\), \(S=\emptyset\). The proof of Lemma~\ref{lem:identity}, with
+\(\delta_t=H(X)-H(S)-\mu_t(\#X-\#S)\). For free configurations set
+\(t=1\), \(Y=X\), \(S=\emptyset\) and \(H=E\), omitting the exterior. The proof of Lemma~\ref{lem:identity}, with
 \(\sum_{\ell A_2}h_\ell=c_t\) in place of \eqref{eq:poisson0}, gives
 \begin{equation}\label{eq:identityt}
   2\delta_t=\sum_{y\in Y}\varphi_\ell(y)+\iint h_\ell(u-v)\,d\mu(u)\,d\mu(v),
@@ -1675,8 +1799,7 @@ spacing \(\ell\) and put
 \end{equation}
 where \(\varphi_\ell\) is formed with \(w_\ell\). Since \(w_\ell\ge
 w(\cdot\,a/\ell)\) and \(\hat h_\ell\ge t\,\widehat{h(\cdot\,a/\ell)}\), this
-shows \(\delta_t(X;S)\ge\delta_1(\tfrac a\ell X;\tfrac a\ell S)\ge0\):
-compression only makes the structure more rigid. Consequently at most
+shows \(\delta_t(X;S)\ge\delta_1(\tfrac a\ell X;\tfrac a\ell S)\ge0\). Consequently at most
 \(K_1\delta_t\) points of \(Y\) are not \(1/50\)-hexagonal at spacing \(\ell\),
 and at most \(C(R,\eps)\delta_t\) are \((R,\eps)\)-defective at spacing
 \(\ell\). The same holds for periodic configurations.
@@ -1687,13 +1810,13 @@ and at most \(C(R,\eps)\delta_t\) are \((R,\eps)\)-defective at spacing
 Let \(\ell\in[a2^{-1/6},a]\), let \(\xi=\emptyset\) or
 \(\xi=\ell A_2\setminus S\), let \(\Lambda\subset\R^2\) be bounded and
 measurable, \(N\ge1\), and let \(\delta:\Lambda^N\to[0,\infty]\) be measurable.
-Assume that for almost every \(X=(x_1,\dots,x_N)\), with \(Y=X\cup\xi\):
+Assume the following bounds for almost every \(X=(x_1,\dots,x_N)\), with \(Y=X\cup\xi\).
 \begin{enumerate}
 \item[(V1)] \(\delta(X)\ge\sum_{\{y,y'\}\in\mathcal P}\omega(y-y')\) for every
 family \(\mathcal P\) of distinct pairs of points of \(Y\), each containing a
 point of \(X\), where \(\omega\ge0\) and
 \(\omega(z)\ge\kappa_1(\abs z^2/\ell^2-1)^2\) if
-\(\bigl|\abs z^2/\ell^2-1\bigr|\le1/50\), \(\kappa_1=4.70\);
+\(\bigl|\abs z^2/\ell^2-1\bigr|\le1/50\), \(\kappa_1=4.70\).
 \item[(V2)] at most \(K_1\delta(X)\) points of \(X\) are not \(1/50\)-hexagonal at
 spacing \(\ell\), \(K_1=4.01\times10^7\).
 \end{enumerate}
@@ -1729,11 +1852,11 @@ a null set.
 \emph{Counting.} There are at most \(\mathsf M^N\) choices of \(c\) and \(2^N\)
 of \(H\). A square has diameter \(\ell/\sqrt2<\ell\sqrt{0.98}\), so the square
 of a hexagonal point contains no other point of \(Y\). A neighbour of \(x_i\)
-is within \(1.01\ell\); if it is mobile, it lies in one of the \(49\) squares
+is within \(1.01\ell\). If it is mobile, it lies in one of the \(49\) squares
 of the \(7\times7\) block around \(c(i)\), and if it is frozen, it is one of at
 most \(16\) sites. Let \(M_i\) be the number of mobile indices in this block.
 Each index is counted in at most \(49\) of the \(M_i\), \(i\in H\), since these
-\(x_i\) lie in different squares; hence \(\sum_{i\in H}(M_i+16)\le49N+16\#H\le65N\)
+\(x_i\) lie in different squares. Hence \(\sum_{i\in H}(M_i+16)\le49N+16\#H\le65N\)
 and the number of choices of \(\nu\) is at most
 \[
   \prod_{i\in H}(M_i+16)^6\le\Bigl(\frac{65N}{\#H}\Bigr)^{6\#H}\le65^{6N}.
@@ -1742,23 +1865,23 @@ Without frozen neighbours \(65\) becomes \(49\). So there are at most
 \((2\mathsf M\nu^6)^N\) sectors.
 
 \emph{An order of location} depending only on the data of the sector. Join
-\(i,j\in H\) if \(j\) occurs among the \(\nu_i\); on a non-empty sector this is
+\(i,j\in H\) if \(j\) occurs among the \(\nu_i\). On a non-empty sector this is
 symmetric. Treat the frozen points as located and process the components
 \(\mathsf K\) of this graph one after another. Call \(\mathsf K\) of type (i) if
 some \(i\in\mathsf K\) has two consecutive frozen neighbours, and of type (ii)
 otherwise. In a type (i) component, first locate such an \(x_i\) by its two
 bonds to these neighbours. In a type (ii) component, first locate \(x_i\), \(i\)
-minimal, freely (a \emph{root}); if none of its neighbours is located, locate
+minimal, freely (a \emph{root}). If none of its neighbours is located, locate
 \(x_{\nu_i(0)}\) by one bond to \(x_i\). Then go around \(i\) counterclockwise
 from a located neighbour and locate each new neighbour by two bonds, to the
-centre \(x_i\) and to the previous neighbour. Continue breadth first: if
+centre \(x_i\) and to the previous neighbour. Continue breadth first. If
 \(i'\in\mathsf K\) is a neighbour of a treated \(i''\), then \(x_{i'}\) and
 \(x_{i''}\) are located, and going around \(i'\) from \(i''\) locates its other
 neighbours by two bonds. No point of \(\mathsf K\) was located before
 \(\mathsf K\) was processed, because of the symmetry. Finally locate the
 remaining mobile points, which are not in \(H\), freely.
 
-A type (ii) component has a mobile neighbour which is not hexagonal. Indeed,
+A type (ii) component has a non-hexagonal mobile neighbour. To see this,
 take a generic direction \(e_*\) and \(i\in\mathsf K\) maximising \(x_i\cdot e_*\).
 The open half plane \(\{(x-x_i)\cdot e_*>0\}\) contains two consecutive
 neighbours of \(x_i\), and neither is in \(\mathsf K\). They are not both frozen,
@@ -1778,10 +1901,10 @@ squared length in \(\ell^2[0.98,1.02]\).
   \le e^{-u\#\mathsf B/(2K_1)}\prod_{\rm bonds}e^{-\gamma(s-1)^2}.
 \]
 Integrate the variables in the reverse order of their location, each time over
-the last one, the earlier ones being fixed. A free point is in its square:
-volume at most \(\ell^2/4\). A one-bond point:
+the last one, the earlier ones being fixed. A free point contributes at most its square's area
+\(\ell^2/4\). For a one-bond point we have
 \(\int_{\abs{s-1}\le1/50}e^{-\gamma(s-1)^2}dx\le\pi\ell^2\sqrt{\pi/\gamma}
-=:\mathsf V_1\). A two-bond point, attached to \(p,q\): change variables to
+=:\mathsf V_1\). For a two-bond point attached to \(p,q\), change variables to
 \((s_1,s_2)=(\abs{x-p}^2,\abs{x-q}^2)/\ell^2\). The Jacobian is
 \(2\sqrt{\mathsf H}/\ell^2\), where
 \(\mathsf H=2(s_0s_1+s_0s_2+s_1s_2)-s_0^2-s_1^2-s_2^2\) and
@@ -1817,10 +1940,10 @@ Then
 \end{lemma}
 \begin{proof}
 The \(N!\) products of discs \(\prod_iB(x_{\pi(i)},r)\) are disjoint. On one of
-them write \(X=C+U\) with \(U\) uniform; by Jensen the integral is at least
+them write \(X=C+U\) with \(U\) uniform. By Jensen the integral is at least
 \((\pi r^2)^N\exp(-\beta\,\E[\Phi(C+U)-\Phi(C)])\). By Taylor's formula the
 linear terms vanish on average, and \(\E\abs{u_i-u_j}^2=r^2\),
-\(\E\abs{u_i}^2=r^2/2\); hence
+\(\E\abs{u_i}^2=r^2/2\). Hence
 \(\E[\Phi(C+U)-\Phi(C)]\le\frac{r^2}4\sum_{x\in C}\sum_{v\ne0}M_2(\abs v)
 =C_2Nr^2\).
 \end{proof}
@@ -1852,7 +1975,7 @@ Lemma~\ref{lem:convex}, \(\E e^{\beta\delta/2}\le e^{38N}\) and
 \(C(R,\eps)\delta\) particles are defective, the claim follows.
 \end{proof}
 
-The same bounds also give: \(\E\delta_t\ge c_*NT\) for an absolute constant
+The same bounds also give \(\E\delta_t\ge c_*NT\) for an absolute constant
 \(c_*>0\) (apply Lemma~\ref{lem:volume} at \(u=M\beta\) and
 Lemma~\ref{lem:convex} with \(M=e^2C_2A_F/(2\pi)\)), and the free energy
 \(\mathcal F_N=-T\log\bigl(\frac1{N!}\int_{\Lambda^N}e^{-\beta H}\bigr)\)
@@ -1899,9 +2022,9 @@ For \(N<(5.9k)^2\) the bound of the theorem is trivial since
 \end{proof}
 
 The lower bound for the number of defective points stated after
-Theorem~\ref{thm:canonical} follows from Lemma~\ref{lem:walk}: if \(R\ge1.3a\)
-and \(\eps\le a/201\), a regular point is \(1/50\)-hexagonal. In particular
-\(\E\delta\ge\sqrt N/(\sqrt{10}K_1)\); with Lemmas~\ref{lem:volume}
+Theorem~\ref{thm:canonical} follows from Lemma~\ref{lem:walk} since for \(R\ge1.3a\)
+and \(\eps\le a/201\) a regular point is \(1/50\)-hexagonal. In particular
+\(\E\delta\ge\sqrt N/(\sqrt{10}K_1)\). With Lemmas~\ref{lem:volume}
 and~\ref{lem:convex} one gets that \(\E\delta\) is of order \(NT+\sqrt N\), and
 \(\mathcal F_N/N=e+T\log\beta+O(T)+O(N^{-1/2})\), with constants depending on
 \(\rho\) and \(k\).
@@ -1910,14 +2033,13 @@ and~\ref{lem:convex} one gets that \(\E\delta\) is of order \(NT+\sqrt N\), and
 Tile the torus by \(4N\) rhombi of side \(a/2\) with sides along \(a A_2\)
 (diameter \(\sqrt3a/2<a\sqrt{0.98}\)), and let \(\delta\) be the excess per
 period. The proof of Lemma~\ref{lem:volume} applies, with neighbours recorded
-as pairs (index, translation in \(\Gamma\)) and location recorded by index;
-there are no frozen points, all offsets are in the \(7\times7\) block, and the
+as pairs (index, translation in \(\Gamma\)) and location recorded by index. There are no frozen points, all offsets are in the \(7\times7\) block, and the
 two anchors of a point may be two translates of the same particle. The pairs
 used are distinct modulo \(\Gamma\), since two consecutive neighbours of a
 point cannot be at distance \(2a\) or more. A component without
 non-hexagonal neighbours is closed under taking neighbours, and then it
-contains all of \(Y\): otherwise take \(z\in Y\) outside its lifts and the
-point \(x\) of the lifts closest to \(z\); one of the six neighbours of \(x\) is
+contains all of \(Y\). Otherwise take \(z\in Y\) outside its lifts and the
+point \(x\) of the lifts closest to \(z\). One of the six neighbours of \(x\) is
 closer to \(z\) than \(x\). So if \(\mathsf B\ne\emptyset\) the number of
 components is at most \(6\#\mathsf B\) as before, and if \(\mathsf B=\emptyset\)
 there is one component, with one root and one one-bond point, which costs an
@@ -1936,7 +2058,7 @@ defective with the same probability.
 
 \begin{remark}\label{rem:canonical}
 For general \(2<n<m\) the same arguments give Theorem~\ref{thm:canonical} with
-unspecified constants: one uses \(h_\ell(x)=t\,h(xa/\ell)+
+unspecified constants. Use \(h_\ell(x)=t\,h(xa/\ell)+
 na^{-m}(t^{m/n}-t)(m-n)^{-1}h_{m/2}(x/\ell)\), \(t=(a/\ell)^n\), with the
 functions of Corollary~\ref{cor:pure}, and Lemma~\ref{lem:nonhex}. In the hard
 wall case the surface term \(\sqrt N\) becomes \(\Sigma_n(N)\).
@@ -1954,7 +2076,7 @@ configurations in the sense of Ruelle such that, for every bounded square
 \(Z_\Lambda(\xi')^{-1}e^{-\beta(E(X_\Lambda)+W(X_\Lambda,\xi')-\mu\#X_\Lambda)}\) with
 respect to \(\pi_\Lambda\). The \((12,6)\) potential is superstable and lower
 regular. Hence such states exist and their correlation functions are bounded
-by powers of a constant (Ruelle~\cite{Ruelle}); and every one of them is
+by powers of a constant (Ruelle~\cite{Ruelle}), and every one of them is
 translation invariant by Richthammer's theorem~\cite[Theorem~2 and Lemmas~2,
 4]{Richthammer}. Let \(\rho\) be the density of \(\mathsf P\), \(g_2(x-y)\) its
 second correlation function (the density of ordered pairs of particles), and \(\rho_u\) the density of the particles which
@@ -1966,7 +2088,7 @@ Let \(\Lambda\) be a square of side \(\mathsf L\), and \(X=X_\Lambda\),
 \(N=\#X\). All error terms below are as \(\mathsf L\to\infty\), and
 \(V^-=\max(-V,0)\) is integrable.
 
-\emph{Step 1: an upper bound for the relative entropy.} Let
+\emph{An upper bound for the relative entropy.} Let
 \(\mathrm{Ent}\) denote the entropy of the law of \(X_\Lambda\) relative to
 \(\pi_\Lambda\). The law is the average over \(\xi'\) of the conditional laws,
 and relative entropy is convex, so
@@ -1977,7 +2099,7 @@ Since \(Z_\Lambda(\xi')\ge\pi_\Lambda(\emptyset)=e^{-\mathsf L^2}\), stability
 and the bound on the correlation functions show that the integrand is
 integrable, and in particular that \(\E E(X)\le O(\mathsf L^2)\).
 
-\emph{Step 2: the excess.} By translation invariance
+\emph{The excess.} By translation invariance
 \(\E E(X)=\frac12\int V(z)g_2(z)\abs{\Lambda\cap(\Lambda+z)}\,dz\). It follows
 that \(\int V^+g_2<\infty\) and that the energy per unit area is
 \(U=\lim\E E(X)/\mathsf L^2=\frac12\int Vg_2\).
@@ -1994,7 +2116,7 @@ that \(\int V^+g_2<\infty\) and that the energy per unit area is
 so that \(d(\mathsf P):=\lim\E\delta_\Lambda/\mathsf L^2=U-\mu\rho+p_t\ge0\). It is
 the excess of the grand potential per unit area.
 
-\emph{Step 3: a lower bound for the entropy.} For \(\zeta>0\), the
+\emph{A lower bound for the entropy.} For \(\zeta>0\), the
 variational formula \(\mathrm{Ent}\ge\E F-\log\E_{\pi_\Lambda}e^F\) with
 \(F=N\log\zeta-\frac\beta2\delta_\Lambda\), together with
 Lemma~\ref{lem:volume} at \(u=\beta/2\) (here
@@ -2005,7 +2127,7 @@ Lemma~\ref{lem:volume} at \(u=\beta/2\) (here
 \end{equation}
 where \(\mathsf M_\Lambda=4\mathsf L^2/\ell^2+O(\mathsf L)\).
 
-\emph{Step 4: a lower bound for the partition function.} Let \(C\) be the
+\emph{A lower bound for the partition function.} Let \(C\) be the
 sites of \(\ell A_2\) in \(\Lambda\) at distance at least \(2\ell\) from
 \(\partial\Lambda\), \(n_C=\rho_\ell\mathsf L^2+O(\mathsf L)\). Averaging over discs
 of radius \(r=(C_2\beta)^{-1/2}\) about them as in Lemma~\ref{lem:lower},
@@ -2021,10 +2143,10 @@ Here \(\E_uE(C+u)\le E(C)+C_2n_Cr^2\),
   +\beta p_t\mathsf L^2-o(\mathsf L^2).
 \end{equation}
 
-\emph{Step 5.} In \eqref{eq:ent-up} we have
+\emph{Comparison.} In \eqref{eq:ent-up} we have
 \(-\beta\E W(X,\xi')\le\beta\E\sum_{x\in\Lambda,y\notin\Lambda}V^-(x-y)=o(\mathsf L^2)\).
 Insert \eqref{eq:Z-low}, eliminate \(\E E(X)\) by \eqref{eq:excess-mean}, and
-compare with \eqref{eq:ent-low}: the terms \(\beta p_t\mathsf L^2\) cancel.
+compare with \eqref{eq:ent-low}. The terms \(\beta p_t\mathsf L^2\) cancel.
 Dividing by \(\mathsf L^2\) and letting \(\mathsf L\to\infty\),
 \begin{equation}\label{eq:star}
   \frac\beta2\,d+\rho\log\zeta\le\rho_\ell\log\frac{eC_2\beta}{\pi}
@@ -2032,7 +2154,7 @@ Dividing by \(\mathsf L^2\) and letting \(\mathsf L\to\infty\),
   \le1.75\times10^{11},
 \end{equation}
 with \(C_2=2400\). Let \(L_\beta=\log(\beta/C_3)\in[1.7,\log\beta]\) and take
-\(\zeta=\beta/C_3\):
+\(\zeta=\beta/C_3\) to get
 \begin{equation}\label{eq:starstar}
   \frac\beta2\,d\le(\rho_\ell-\rho)L_\beta+C_4,\qquad
   C_4=\rho_\ell\log\frac{eC_2C_3}{\pi}+1\le52 .
@@ -2065,10 +2187,10 @@ with \(\mu=\delta_X-\delta_{S_\Lambda}\), so
 \(\E\int\phi\,d\mu=(\rho-\rho_\ell)\mathsf L^2+o(\mathsf L^2)\), let
 \(\mathsf L\to\infty\) and then \(\eta\to0\).
 
-If \(t-1\le1/L_\beta\), use \eqref{eq:dens1} in \eqref{eq:starstar}; since
+If \(t-1\le1/L_\beta\), use \eqref{eq:dens1} in \eqref{eq:starstar}. Since
 \(L_\beta/(\mu-e)\le\beta/4\), this gives \(d\le4T(C_4+\rho_\ell/6)\le250T\), and
 then \eqref{eq:dens1} gives \(\rho_\ell-\rho<\rho_0/2\). If \(t-1>1/L_\beta\), use
-\eqref{eq:dens2} in \eqref{eq:starstar}:
+\eqref{eq:dens2} in \eqref{eq:starstar} to obtain
 \(\frac\beta2d\le\sqrt{d\rho_\ell L_\beta^3/(6\abs e)}+C_4\), whence again
 \(d\le250T\), and \(\abs{\rho-\rho_\ell}\) is small by \eqref{eq:dens2}. In both
 cases \(\rho\ge\rho_0/2\), and the Palm probability that a particle is
@@ -2083,23 +2205,903 @@ defective is \(\rho_u/\rho\le500\,C(R,\eps)T/\rho_0\le430\,C(R,\eps)T\).
 \end{proof}
 
 \begin{remark}\label{rem:gibbs}
-The same proof works for general \(2<n<m\) with unspecified constants. The
-theorem is about local order: by translation invariance no lattice is
-``pinned'', in accordance with~\cite{Mermin,FP81,FP86,Richthammer}. The
-displacement fluctuations of the particles are expected to grow slowly with
-distance, whereas here \(R\) is fixed and \(T\to0\). Long-range orientational
-order, which is expected, is not addressed.
+The same proof gives bounds with unspecified constants for general
+\(2<n<m\). Section~\ref{sec:exp} gives the exponential estimates and
+proves translation invariance directly for these potentials.
 \end{remark}
+
+\clearpage
+\section{Defect density and pressure at low temperature}\label{sec:exp}
+
+\subsection{The comparison in one square}
+
+Write
+\(d\mathfrak m_Q\) for Lebesgue measure divided by \(N!\) on each
+\(N\)-particle sector in \(Q\), with mass one at the empty configuration.
+At spacing \(\ell\) let \(b_q\) count particles failing the hexagonal
+test of Definition~\ref{def:hex} after rescaling by \(a/\ell\). Set
+\[
+ \Xi_Q^\theta=\int\exp\{\beta(\mu N-E(X)+\theta b_\tau(X))\}\,d\mathfrak m_Q,
+ \qquad \Xi_Q=\Xi_Q^0,\qquad
+ p=\lim_{s\to\infty}Ts^{-2}\log\Xi_{[0,s]^2}.
+\]
+The test uses only particles in \(Q\). We will choose a small fixed
+\(\tau>0\). Put \(S_n(u)=u^2b_n(u)\), \(H_B=\log(2B)\),
+\(B=\lfloor e^{\alpha\beta}\rfloor\). In a square of side \(B\), at the
+spacing selected below, the two estimates are
+\[
+ \log\Xi_Q^\theta\le\beta P B^2+C\beta S_n(B),\qquad
+ p\ge P-C b_n(B)
+\]
+for a common \(P\) and some \(\theta>0\). By the entropy inequality the
+first left side is at least
+\(\beta pB^2+\beta\theta\E b_\tau-C\beta S_n(B)\) in every Gibbs state.
+Thus the expected count per unit area is \(O(b_n(B))\), exponentially
+small even for \(n\) close to 2. An isolated particle in a fixed square
+gives the reverse exponential bound.
+
+The bulk terms must agree to this accuracy. A quadratic approximation
+to the energy would leave a power of \(T\) in their difference. We use
+the same nonlinear integral in both bounds. In the upper bound we fix
+particles near failed tests and label the others in local lattice
+coordinates. We integrate over fluctuations about their conditional
+means. The log integral equals its value on a perfect lattice, plus a
+term proportional to the change in area, up to an error bounded by
+\[
+ C\log(2B)\,(\text{number fixed}+\text{sum of squared strains})
+       + C B^{-2}\log(2B)\,N .
+\]
+The cost of specifying the labels satisfies the same bound.
+The energy at the mean positions charges a positive constant times
+the first parenthesis. In the exponent this gives a factor \(\beta\),
+so choosing \(\alpha\) small pays for both logarithmic losses and leaves
+room for the reward \(\beta\theta\) per failure. The derivative of the
+lattice integral determines the area term and hence the spacing.
+For the lower bound we use the centred lattice distribution inside
+a fixed boundary layer. It stays in the region of exact nonlinear
+interactions with probability \(1-O(B^2e^{-c\beta})\).
+
+The estimates on labels and on fluctuations are proved in
+Appendices~\ref{app:charts}--\ref{app:stress}. We give the thermodynamic
+argument first. All constants below are uniform on the indicated
+compact spacing ranges. We choose constants on a slightly larger interval
+before restricting to \(1-\eta\le t\le t_+\).
+
+\subsection{The vibrational integral and the choice of spacing}
+
+View \(V\) as a function on \(\R^2\setminus0\). Fix a smooth cutoff
+\(0\le\chi\le1\), equal to one on \([0,1]\) and zero on \([2,\infty)\).
+For small fixed \(\epsilon>0\), a bond vector \(z\ne0\) and a scaled
+displacement difference \(d\), put
+\begin{align*}
+ W_z(d)&=L_z(d)+\chi\left(\frac{|d|}{\epsilon\sqrt\beta |z|}\right)
+ \left\{\beta[V(z+d/\sqrt\beta)-V(z)]-\sqrt\beta\,\nabla V(z)\cdot d-L_z(d)\right\},\\
+ L_z(d)&=\tfrac12 d^\top V''(z)d .
+\end{align*}
+We take the product to be zero off the support of the cutoff.
+For integer \(B\), take \(M=100B\), \(h_0=B^{-1}\),
+\(\mathbb T_M=A_2/MA_2\), and define
+\begin{equation}\label{eq:vibref}
+ \begin{split}
+ K_{\rm per}(u)&=\tfrac12\sum_{i\in\mathbb T_M}
+       \sum_{v\in A_2,\ 0<|v|\le M/4}W_{\ell v}(u_{i+v}-u_i),\\
+ f_{\beta,B}(\ell)&=M^{-2}\log\int_{(\R^2)^{\mathbb T_M}}
+ e^{-K_{\rm per}(u)-h_0^2|u|^2/2}\,du,\qquad
+ f_\beta(\ell)=\lim_{B\to\infty}f_{\beta,B}(\ell).
+ \end{split}
+\end{equation}
+The limit here is at fixed \(\beta\). In the proof write
+\(f=f_{\beta,B}\) with the exponential choice of \(B\).
+Appendices~\ref{app:convex} and~\ref{app:mass} prove
+\begin{equation}\label{eq:smooth}
+ |f|+|f''|\le C,\qquad c\le\ell f'\le C,\qquad
+ \|f-f_\beta\|_\infty\le C H_B/B^2.
+\end{equation}
+With primes on \(f\) denoting spacing derivatives, put
+\begin{equation}\label{eq:tiltmu}
+ s_t=\tfrac12\ell_t f'(\ell_t),\quad
+ m_t=\mu_t+T(\log\beta-f(\ell_t)+s_t),\quad
+ P_t=r_t(g_t+Ts_t).
+\end{equation}
+The derivative of \(r_t\{\mu-e_t+T(f(\ell_t)-\log\beta)\}\) in \(t\)
+is \(r_t'(\mu-m_t)\). Since \(\mu_t'=g_t'+2g_t/(nt)>0\) on this
+interval for small \(\eta\), \(m_t'\) is bounded above and below by
+positive constants. Thus at \(\mu=m_t\) the maximum is \(P_t\), and
+\(P_t'=r_t m_t'\). There is a unique \(t_c\) with \(P_{t_c}=0\).
+In fact \(g_1=0,\ g'_1>0\), so \(1-t_c\asymp T\) and
+\[
+ \mu_c:=m_{t_c}=e+T(\log\beta-f(a))+O(T^2).
+\]
+Here \(\mu_c\) denotes the zero of the finite-\(B\) reference branch.
+
+Here are the bounds we will prove. Write \(d_\tau\) for the intensity
+of failed tests at \(\ell_t\) and \(b_*=b_n(B)\).
+\begin{proposition}\label{prop:dense}
+For \(\mu=m_t,\ 1-\eta\le t\le t_+\), and a fixed sufficiently small
+test tolerance \(\tau>0\), one can choose \(\alpha>0\) so that
+\begin{equation}\label{eq:dense}
+ |p-[P_t]_+|+d_\tau\le C b_*,\qquad [x]_+=\max(x,0).
+\end{equation}
+For \(\mu<\mu_c\) we have \(\rho\le C b_*/(\mu_c-\mu)\).
+For \(\mu_c+\sqrt{b_*}\le\mu\le m_{t_+}-\sqrt{b_*}\) we have
+\(|\rho-r_t|\le C\sqrt{b_*}\).
+\end{proposition}
+
+\subsection{A static estimate on both sides of the optimal spacing}\label{sec:static}
+
+Here and below a good site passes the hexagonal test at a specified
+tolerance \(q\le1/50\). Denote by \(\delta_i\) the largest of the twelve
+absolute errors in squared lengths in units of \(\ell=\ell_t\), and by
+\(\mathcal B_q\) the sum of \(\delta_i^2\) over good sites. Form the triangles
+of mutually neighbouring good sites at a fixed small \(q_*\). By
+Appendix~\ref{app:charts} their interiors are disjoint. Write \(J\) for
+their total area divided by \(a_0\ell^2\). In a convex region \(Q\),
+\(J\le r_t|Q|\). Let \(U_{\rm short}\) be the sum of \(|x-y|^{-m}\)
+over unordered pairs at distance below a sufficiently small fixed
+multiple of \(\ell\).
+
+\begin{lemma}\label{lem:static}
+For \(Y\subset Q\), \(N=\#Y\), \(\operatorname{diam}Q\le C_0 u\),
+\(u\ge1\), there is a nonnegative \(\mathcal D_t(Y)\) such that
+\begin{align}
+ E(Y)-\mu_tN+p_t|Q|&\ge\mathcal D_t(Y)-CS_n(u) &&(t\ge1),\label{eq:compressstat}\\
+ E(Y)-\mu_tN+g_t J&\ge c\mathcal D_t(Y) &&(t<1),\label{eq:expandstat}\\
+ b_{q_*}+\mathcal B_{q_*}+q^2 b_q+U_{\rm short}
+ &\le C\mathcal D_t(Y) &&(0<q\le q_*).\label{eq:charge}
+\end{align}
+The last bound also controls the sum of squared errors over all pairs
+in a fixed neighbourhood of the first shell.
+\end{lemma}
+\begin{proof}
+For \(t\ge1\) remove the sites \(S\) of \(\ell A_2\) within a fixed
+distance \(>2+3\ell\) of \(Q\). Use the frozen excess
+\(H(Y)-H(S)-\mu_t(N-\#S)\) as \(\mathcal D_t\).
+The decomposition
+\begin{equation}\label{eq:splitgen}
+ V(\ell z)=tV(az)+\frac{na^{-m}}{m-n}(t^{m/n}-t)|z|^{-m}
+\end{equation}
+and Corollary~\ref{cor:pure} give \eqref{eq:identityt} with the
+minorant of Remark~\ref{rem:canonical}. Its lattice sum is \(2g_t\)
+and \(2g_t-h_\ell(0)/2=\mu_t\), by the two zero-mode values there.
+Hence \(\mathcal D_t\) dominates \(t\) times the frozen excess at \(a\)
+after rescaling. The new exterior interaction is nonpositive. Also
+\(\#S=r_t|Q|+O(u)\) and \(H(S)=e_t\#S+O(S_n(u))\).
+In fact each strip at depth between \(j\) and \(j+1\) contains
+\(O(u)\) lattice sites by covering the boundary of the inner convex
+parallel body by unit discs. The missing absolute interaction per site
+is \(O((1+j)^{2-n})\) by packing. Summing proves \eqref{eq:compressstat}.
+
+For \(t<1\) take \(\mathcal D_t=E(aY/\ell)-eN\).
+In either case \eqref{eq:charge} follows from Lemmas~\ref{lem:identity}
+and~\ref{lem:nonhex} and the quadratic lower bound for \(w\) near the
+first shell at the end of the proof of Theorem~\ref{thm:local}.
+The exterior is beyond the test radius. Each edge of a good hexagon
+is used a bounded number of times by separation of its possible centres.
+Failure at \(q\) inside a good \(q_*\)-hexagon costs at least \(q^2\)
+in this sum. At the origin \(h\) is bounded.
+
+For the remaining inequality use unit spacing coordinates \(Y/\ell\).
+Write \(U_p\) for the sum of inverse \(p\)-th powers of pair distances,
+\(z_p=Z(p)/2\), and \(D_p^J=U_p/z_p-N+(p/2)(J-N)\). Then
+\begin{equation}\label{eq:oneway}
+ E(Y)-\mu_tN+g_tJ=t\mathcal D_t+
+ \frac{na^{-m}z_m}{m-n}(t^{m/n}-t)D_m^J .
+\end{equation}
+The last coefficient is negative. We prove \(D_m^J\le C\mathcal D_t\).
+
+First delete the \(b_{q_*}\) bad sites, leaving \(G\), keeping \(J\)
+unchanged. The lost \(U_m\) is \(O(\mathcal D_t)\). For pairs with
+one good end use separation and packing, and for short pairs use
+\eqref{eq:charge}. Put the bad points into cells smaller in diameter
+than the short-distance threshold. The sum of squared counts is at
+most \(b_{q_*}\) plus twice the number of short pairs. For the other
+pairs the matrix of upper bounds between cells has bounded row sums,
+which proves the claim by \(2ab\le a^2+b^2\).
+
+Now form \(D_p^J\) with \(N=\#G\). Apply Theorem~\ref{thm:ground}(a)
+to \(G\) scaled by the optimal spacing for the exponents \((p,m)\),
+where \(p>\max(m,6)\). The result is
+\[
+ m(U_p/z_p-\#G)\ge p(U_m/z_m-\#G),\qquad D_m^J/m\le D_p^J/p .
+\]
+This use of a larger power is made only on the separated set.
+We detail the estimate for that power. Measure depth \(d_i\) from
+the original bad set, which is nonempty for a nonempty finite set
+by taking an extreme point. Retain good pairs at distance at most
+\(c_0\min(d_i,d_j)\), with small \(c_0\). By the local coordinates of
+Appendix~\ref{app:charts}, every lattice vector of length \(\le c d_i\)
+is represented once at \(i\) for sufficiently large \(d_i\).
+The total omitted sums, actual and ideal, are at most
+\(C\sum_G(1+d_i)^{2-p}\le Cb_{q_*}\), by packing about a closest bad point.
+
+For a retained pair let \(v\) be its lattice vector, \(r=|v|\).
+Use the expansion along shortest paths in
+\eqref{eq:pathlinear} below, with unit spacing. Taylor expansion of
+\(|z|^{-p}\) at \(v\) gives the linear coefficient
+\(-p r^{-p-2}v\) and total remainder per path at most
+\(Cr^{-p}(\sum_{\rm path}\delta_i)^2\).
+For a large path sum this follows from comparability of the lengths.
+The path count of Appendix~\ref{app:convex} bounds the sum of errors by
+\(C\mathcal B_{q_*}\sum_v r^{2-p}\) (omit \(v=0\)). The reflection argument
+following \eqref{eq:pathlinear} gives zero transverse coefficients and
+total radial coefficient \(-p z_p\) per site. Here the missing coefficient
+per step is \(O((1+d_i)^{3-p})\), summable about each bad site.
+Sites with incomplete stars and their incident faces cost \(O(b_{q_*})\).
+Thus the area formula \eqref{eq:arealinear} gives
+\[
+ U_p=z_p\#G-\tfrac12p z_p(J-\#G)+O(\mathcal B_{q_*}+b_{q_*}).
+\]
+This proves the required one-sided estimate. By reducing \(\eta\) the
+second term of \eqref{eq:oneway} costs at most \(t\mathcal D_t/2\).
+\end{proof}
+
+
+\subsection{The upper bound with a reward for each failure}
+
+For a separated configuration \(Y\) let \(F\) be a set of \(l\) sites
+far from all bad sites at tolerance \(q_*\). Fix the other \(k\) sites.
+For displacements \(u_i\in\R^2\) zero on the fixed sites let
+\begin{align}
+ K_Y(u)&=\sum_{\{i,j\}:\{i,j\}\cap F\ne\emptyset}
+ W_{Y_j-Y_i}(u_j-u_i),\nonumber\\
+ \mathcal F_h(K)&=\inf_b\log\int
+ \exp\{b\cdot u-K(u)-h^2|u|^2/2\}\,du_F .\label{eq:centered}
+\end{align}
+The parameter \(h\ge0\) here denotes a mass. The minimising linear
+field makes each displacement have mean zero. Write
+\(\mathcal A_F=\sum_{i\in F}\sum_{\triangle\ni i}
+ |\triangle|/(3a_0\ell^2)\), using the good triangles.
+
+\begin{proposition}[vibrations about the mean positions]\label{prop:vib}
+Suppose the separation is at least \(\ell/2\), the diameter at most
+\(C_0 B\), and the distance of every free site to any \(q_*\)-bad site
+is at least \(R_*\ell\). For sufficiently large fixed \(R_*\) and small
+fixed \(q_*,\epsilon\),
+\begin{equation}\label{eq:compare}
+ |\mathcal F_0(K_Y)-lf-s_t(\mathcal A_F-l)|
+ \le C H_B(\mathcal B_{q_*}(Y)+k)+C l H_B/B^2 .
+\end{equation}
+For a subset of the exact lattice with all sites within \(R_*+3\)
+lattice units of missing sites fixed, the first error can be replaced by
+\(C(k+\sum_{i\in F}(1+d_i)^{-2})\), where \(d_i\) is the distance to
+the fixed set in lattice units.
+\end{proposition}
+
+We prove this in Appendices~\ref{app:convex}--\ref{app:stress}.
+In particular the term linear in area has a prescribed coefficient.
+An unspecified bound of first order in the strain would change the
+bulk pressure.
+
+\begin{lemma}\label{lem:reward}
+For convex \(Q\) of diameter at most \(C_0u,\ 1\le u\le B\), at
+\(\mu=m_t\) and test spacing \(\ell_t\), some fixed \(\theta>0\) gives
+\begin{equation}\label{eq:reward}
+ \log\Xi_Q^\theta\le\beta[P_t]_+|Q|+C\beta S_n(u).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take \(\tau<\tau_0\ll q_*\). Fix the set \(K\) of particles within
+\(R_0\ell\) of any \(\tau\)-bad particle, including the latter. Mark
+both failure sets in \(K\). Use Lemma~\ref{lem:code} with \(R_0\gg R_*\)
+and relative error \(\epsilon_0\) so small that
+\(\epsilon_0/(1-\epsilon_0)<\epsilon\). At fixed \(K\) and fixed binary
+word, normalise the Boltzmann density on the labelled free coordinates
+and call the mean configuration \(Y\). The word determines the number
+\(l\) of these coordinates. The entropy and mean energy are finite by
+stability and exponential suppression of positive singularities.
+The means belong to \(\overline Q\). The marked failures persist since
+the particles around them are fixed. Hence
+\[
+ k+\mathcal B_{q_*}(Y)\le C_{R_0,\tau}\mathcal D_t(Y),\qquad
+ b_{\tau_0}(X)\le C_{\tau_0}\mathcal D_t(Y).
+\]
+The second constant is independent of \(R_0\).
+
+Remove just the marked \(\tau_0\)-failures for the vibrational integral,
+and call the remaining mean configuration \(Y'\). Its separation is
+at least \(\ell/2\) by the relative error bound. Within \(R_0\ell/3\)
+of any free site, the original stars and their neighbours pass at
+\(\tau\), so their means pass at \(q_*\) by Lemma~\ref{lem:code}.
+Deletion can change at most \(C b_{\tau_0}(X)\) other remaining tests
+by packing. All faces at free vertices are unchanged by deletion, so
+\[
+ \mathcal B_{q_*}(Y')\le C\mathcal D_t(Y),\qquad
+ 0\le J(Y)-\mathcal A_F(Y')\le Ck .
+\]
+At both \(X\) and \(Y\) each removed site has absolute interaction
+at most \(C R_0^{2-n}\) with all free sites by separation of the latter.
+Interactions between fixed sites have no variation. Choose \(\tau_0\)
+first, then \(R_0\) so that this error for all removals uses at most
+a quarter of the positive term in Lemma~\ref{lem:static}.
+
+Put \(u_F=\sqrt\beta(X_F-Y_F)\). The cutoff is one on every remaining
+pair with a free end. Thus \(K_{Y'}\) is exactly the change of the
+scaled energy of these pairs less its linear term, whose mean is zero.
+The entropy inequality for the law of \(u_F\) against the optimally
+tilted density in \eqref{eq:centered} gives
+\(S(u_F)-\E K_{Y'}\le\mathcal F_0(K_{Y'})\).
+Here \(S\) denotes differential entropy. Since
+\(S(X_F)=S(u_F)-l\log\beta\), \eqref{eq:compare} gives
+\begin{align*}
+ S(X_F)-\beta\E E(X)+\beta m_tN
+ &\le -\beta(E(Y)-\mu_tN)+s_t(\mathcal A_F(Y')+k)\\
+ &\quad+C(H_B+\log\beta)(\mathcal B_{q_*}(Y')+k)+Cl H_B/B^2\\
+ &\quad+C\beta R_0^{2-n} b_{\tau_0}(X).
+\end{align*}
+We used \(\beta(m_t-\mu_t)+f-\log\beta=s_t\).
+For \(t\ge1\) use \(s_t>0\) and \(\mathcal A_F\le r_t|Q|\) in
+\eqref{eq:compressstat}. For \(t<1\), \eqref{eq:expandstat} leaves
+\((\beta g_t+s_t)J\le\beta[P_t]_+|Q|\).
+
+The free sites number at most \(Cu^2\). The word length \(L_{\rm code}\)
+is at most \(CH_B(k+\mathcal B_{q_*}(Y))\). With all geometric parameters fixed,
+choose \(\alpha\) small, using \(H_B/\beta\to\alpha\). By
+\eqref{eq:charge} the last display is then bounded above by
+\[
+ \beta[P_t]_+|Q|+C\beta S_n(u)
+ -(\log 2)L_{\rm code}-c_1\beta k-\theta\beta b_\tau(X)
+\]
+for fixed \(c_1,\theta>0\). The left side is the log integral on that
+word before the reward. Sum with the reward, using
+\(\sum 2^{-L_{\rm code}}\le1\) for each \(K\).
+The free factorial cancels by labelling as in Lemma~\ref{lem:code}.
+Integration of the fixed points with \(dK/k!\) and summation in \(k\)
+cost at most \(|Q|e^{-c_1\beta}\) in the logarithm. Reducing \(\alpha\)
+absorbs this in the stated error.
+\end{proof}
+
+\subsection{The trial distribution}\label{sec:trial}
+
+Take a finite lattice subset \(A\subset\ell A_2\) of diameter at most
+\(C_0 B\), \(N_A=\#A\). Hold fixed a collar of \(k\) sites including
+all those within \(R_*+3\) spacings of its complement in the lattice.
+Use the centred distribution for \(K_A\) at mass zero on the others.
+Condition on every nearest-neighbour displacement difference being
+at most \(c_2\sqrt\beta\) in scaled variables. The probability of failure is
+\(q\le C N_A e^{-\gamma\beta}\) by \eqref{eq:variance} below and the
+corresponding Gaussian tails. With missing displacements set to zero,
+linear interpolation on unit triangles gives a physical displacement
+of Lipschitz constant \(<\epsilon/2\) for small \(c_2\).
+Adding this displacement to the identity gives a bi-Lipschitz
+homeomorphism (solve for the inverse by contraction). Every pair is
+in the range where the energy formula is exact.
+
+For the free sites the entropy less \(\beta\) times the mean internal
+energy, including interactions with the collar, equals
+\[
+ \mathcal F_0(K_A)-l\log\beta-\beta E(A)+\log(1-q)
+ -(b+\sqrt\beta\,\nabla_F E(A))\cdot\E[u_F\mid\text{success}],
+\]
+where \(b\) is the optimal field. By \eqref{eq:forms} and
+\eqref{eq:variance}, \(\E\mathcal M_1(u)\le C N_A\) for the
+nearest-neighbour form defined below. Integrating the Hessian from
+zero and using bounded degree gives
+\(|b|=|\E\nabla K_A|\le C\sqrt{N_A}\).
+The same bound for \(\nabla_F E(A)\) follows from summability.
+By \eqref{eq:pointdual}, \(\E|u_F|^2\le C N_A H_B\).
+Centring before conditioning and Cauchy--Schwarz bound the last
+product by \(C N_A\sqrt{\beta H_B q}/(1-q)\). For
+\(\alpha<\gamma/8\) the two conditioning errors are \(O(N_A/B)\).
+Finally move the collar sites independently and uniformly in discs of
+radius \(\beta^{-1}\). Their entropy costs \(O(k\log\beta)\) and
+the energy changes by \(O(k/\beta)\) by summing the absolute derivatives.
+This works also with the whole set as collar.
+
+There is no loss on passing to unordered positions. Add the missing
+lattice sites in their known positions. The displacement differences
+are still small, so joining pairs at distance at most \(1.3\ell\)
+recovers exactly the triangular lattice graph. Each collar site is
+recognisable by its small disc, since the other particles are separated
+from it. From a known triangle the triangle across each edge is
+determined by the other common neighbour. This recovers all labels.
+The argument also works for disjoint pieces on the same lattice,
+using the zero extension on the boundary strips before moving the collars.
+In particular their free particles stay inside the pieces whenever the
+displacement vanishes on the cutting lines.
+
+For a parallelogram with \(j\le B\) sites on each side in lattice
+coordinates use a collar of fixed width. The sum of
+\((1+d_i)^{-2}\) is \(O(j)\) by counting layers. By
+Proposition~\ref{prop:vib} and the layer estimate of Lemma~\ref{lem:static}
+we obtain
+\begin{equation}\label{eq:trial}
+ S-\beta\E E\ge j^2[f-\log\beta-\beta e_t]-C\beta S_n(j).
+\end{equation}
+Pack a large square with copies for \(j=B\), leaving gaps larger than
+one after the perturbations. The area per copy is \(B^2/r_t+O(B)\)
+and interactions between copies are nonpositive. Using also the empty
+configuration gives
+\begin{equation}\label{eq:trialp}
+ p\ge [r_t\{\mu-e_t+T(f-\log\beta)\}]_+-Cb_* .
+\end{equation}
+At \(\mu=m_t\) this gives the desired \([P_t]_+-Cb_*\).
+
+
+\subsection{Gibbs states and the pressure}\label{sec:dlrall}
+
+We give the details for all Gibbs states. In the conditional law of
+Section~\ref{sec:gibbs} we can replace the unit Poisson law by
+\(\mathfrak m_Q\), since the factor \(e^{-|Q|}\) cancels. Conditioning
+inside a larger square then gives the same formula on bounded Borel
+sets. Throughout this subsection \(\mu\) is in a compact set.
+
+\paragraph{Local counts.}
+Let \(n_i\) count particles in \(i+[0,1)^2\), \(i\in\Z^2\), and put
+\(K_i=(1+|i|)^{-n}\), \(W_i=\sum_{j\ne i}K_{i-j}n_j\).
+Almost surely \(S_0=\sum_j K_j n_j<\infty\), since otherwise the
+negative tail makes the one-particle conditional integral infinite.
+For \(p_0=1+m/2\) the energy within one cell containing \(k\) particles
+is at least \(c k^{p_0}-Ck\). Divide into
+\(\lfloor\sqrt{k/2}\rfloor^2\) squares for large \(k\). At least
+\(k/2\) pairs have distance \(O(k^{-1/2})\), and the other pairs cost
+at worst \(-1\) each. Between cells the negative part per pair is at
+most \(CK_{i-j}\). By summability and \(p_0>2\), for finite configurations
+\begin{equation}\label{eq:super}
+ E\ge c\sum_i n_i^{p_0}-CN .
+\end{equation}
+
+Uniformly for \(\beta\ge1\), the empty sector in a conditional cell
+has weight one. For \(k\ge A(1+W_i)^{2/m}\) with \(A\) large,
+the positive term absorbs \(Ck(1+W_i)\). Summing over \(k\) gives
+\(\Prob(Z_i>s)\le C e^{-c\beta s^{p_0}}\), \(s\ge1\), for
+\(Z_i=(n_i-A(1+W_i)^{2/m})_+\). Fix \(0<d<n-2\).
+Then \(Z_i^*=\sup_j Z_j(1+|i-j|)^{-d}\) has the same tail bound by
+a union bound. To use \(M_i=\sup_j n_j(1+|i-j|)^{-d}\), first prove
+it finite. The bound \(W_j\le(1+|j|)^n S_0\) gives a random polynomial
+bound for \(n_j\) of degree \(\max(d,2n/m)\). Given a degree \(a'\),
+split the sum for \(W_j\) at \(|k|=2|j|+2\). The inner part is
+\(O_X((1+|j|)^{a'})\) by summability and the outer at most \(CS_0\).
+This improves the degree to \(\max(d,2a'/m)\), reaching \(d\) in
+finitely many steps. Now \(W_j\le CM_i(1+|i-j|)^d\), whence
+\(M_i\le Z_i^*+C(1+M_i)^{2/m}\). We have proved
+\begin{equation}\label{eq:counts}
+ \sup_i\Prob(n_i>s)\le C e^{-c\beta s^{p_0}}\qquad(s\ge C).
+\end{equation}
+Free finite boxes satisfy the same estimate by empty extension.
+
+\paragraph{Densities and existence.}
+Specifying one or two ordered positions in the conditional integral
+cancels the corresponding factors of the factorial. Thus the first
+and second factorial densities are
+\[
+ \E h_x,\qquad e^{-\beta V(x-y)}\E[h_x h_y],\qquad
+ h_x=\exp\{\beta\mu-\beta\sum_{z\in X}V(x-z)\}.
+\]
+At fixed parameters every positive moment of \(h_x\) is uniformly
+bounded by \eqref{eq:counts} and Jensen's inequality with normalised
+weights \(K_j\). In particular the pair energy is locally integrable
+even at collisions.
+
+For completeness, free boxes exhausting the plane have subsequential
+limits in the local vague topology by the count bounds on compact sets.
+The density bounds exclude multiple points and points on fixed null
+boundaries in a limit, by testing small neighbourhoods. For a fixed
+conditional square first truncate the exterior at radius \(R\).
+The conditional integral of a bounded continuous local function is
+continuous at configurations without points on the cuts. This follows
+by dominated convergence in each sector, with \eqref{eq:super} and the
+bounded local exterior count dominating the series. On \(S_0\le A\),
+interpolating the omitted exterior potential from zero to its full value
+changes the expectation by at most
+\(C_{A,\beta,Q}\sum_{|j|>R-O(1)}K_j n_j\) for functions bounded by one.
+The derivative introduces at most a constant times the inside count
+times this tail. The negative field is bounded and the denominator is
+at least one. On the complement use the bound two. By \eqref{eq:counts}
+these errors vanish on taking \(R\) then \(A\) to infinity, also in the
+limit law. The conditional kernel identities pass to the limit and
+give the Gibbs property since the kernels leave the exterior fixed.
+
+\paragraph{Translations.}
+For a bounded nonnegative local function \(F\) and a vector \(v\), take
+a disc of radius \(r_0\) containing the observation region with margin
+\(2|v|+1\). Let \(\lambda_R\) equal one on this disc, zero outside
+radius \(R\), and \(\log(R/|x|)/\log(R/r_0)\) in between.
+The maps \(x\mapsto x\pm v\lambda_R(x)\) are bi-Lipschitz for large
+\(R\), with Jacobians \(1\pm v\cdot\nabla\lambda_R\).
+Change variables in a conditional square containing the support.
+Writing \(R_\pm\) for the ratios of the transformed Boltzmann weights
+to the original one times the products of Jacobians gives
+\(\E F(X\mp v)=\E[F(X)R_\pm]\).
+In \(\log R_++\log R_-\) the first variations cancel. The expectation
+of its absolute value is bounded by
+\[
+ C_{\beta,\mu,v}\|\nabla\lambda_R\|_2^2
+ \left(1+\int_{\R^2}|z|^2(|z|^{-m-2}+|z|^{-n-2})
+                    e^{-\beta V(z)}\,dz\right)=o(1).
+\]
+Here the intermediate distances are comparable to the original ones.
+We used the pair density bound,
+\(\int|\lambda_R(x+z)-\lambda_R(x)|^2dx\le |z|^2\|\nabla\lambda_R\|_2^2\)
+and \(\|\nabla\lambda_R\|_2^2=2\pi/\log(R/r_0)\).
+By \(x\ge1+\log x\), the sequence \(\E F(X+jv)\), \(j\in\Z\),
+is convex and bounded, hence constant.
+
+\paragraph{Bulk and boundary terms.}
+Stability bounds the pressure above and the empty configuration bounds it
+below by zero. Tiling large squares with squares of side \(s\) and gaps
+of width two bounds the lower limit by \(T\log\Xi_{[0,s]^2}/(s+2)^2\).
+Letting \(s\) tend to infinity along a sequence attaining the upper
+limit proves existence. Write \(S_Q\) for the entropy of the marginal
+relative to \(\mathfrak m_Q\), with sign \(-\int p_Q\log p_Q\,d\mathfrak m_Q\),
+and \(\mathcal U\) for the mean energy per area counting ordered pairs
+with weight one half. At fixed parameters absolute integrability per
+area follows from the pair density bound. Thus the expected absolute
+cross interaction across a square of side \(s\) is \(o(s^2)\), by
+dominated convergence. Uniformly at low temperature, the sum of negative
+parts across the boundary has expectation at most \(CS_n(s)\) for
+\(s\ge1\). For cell offset \(j\), at most
+\(C\min(s^2,s(1+|j|))\) cell pairs cross. Multiply by \(CK_j\) and
+use \eqref{eq:counts} and Cauchy--Schwarz.
+
+Let \(W_{\rm cross}\) be the signed cross interaction and \(E_Q\)
+the internal energy. Entropy concavity for the mixture of conditional
+laws and the free variational inequality give
+\[
+ \log\Xi_{Q^-}+\beta\E W_{\rm cross}
+ \le S_Q-\beta\E E_Q+\beta\mu\rho|Q|\le\log\Xi_Q ,
+\]
+where \(Q^-\) is eroded by two. Restriction to \(Q^-\) gives the
+lower bound on the conditional integral because exterior interactions
+there are nonpositive. The preceding integrability bounds justify the
+entropy inequalities (the conditional log integral is bounded above by
+a constant times \(1+\sup_{x\in Q}|\sum_{y\in\xi} V^-(x-y)|^{p_0/(p_0-1)}\)
+for fixed \(Q,\beta,\mu\), by \eqref{eq:super}, with \(\xi=X\setminus Q\)).
+Consequently \(s_{\rm ent}=\lim S_Q/|Q|\) exists and
+\(p=Ts_{\rm ent}-\mathcal U+\mu\rho\). Testing the same marginal at other
+parameters gives
+\begin{equation}\label{eq:subgrad}
+ \beta' p(\beta',\mu')\ge\beta p(\beta,\mu)
+ -(\beta'-\beta)\mathcal U+(\beta'\mu'-\beta\mu)\rho .
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{prop:dense}]
+Entropy subadditivity on translates tiling a larger square gives
+\(S_Q\ge s_{\rm ent}|Q|\). Since
+\(\E E_Q=\mathcal U|Q|-\E W_{\rm cross}/2\), for side \(B\) we get
+\[
+ \beta p B^2-C\beta S_n(B)+\theta\beta\E b_\tau(X\cap Q)
+ \le \log\Xi_Q^\theta .
+\]
+Combine \eqref{eq:reward} and \eqref{eq:trialp}. Away from a fixed
+boundary strip the tests coincide with the full tests, giving
+\eqref{eq:dense}. By \eqref{eq:subgrad}, \(\rho\) is a subgradient in
+\(\mu\). On the gas side use the secant to \(\mu_c\). On the dense side
+take secants in each direction of length \(\sqrt{b_*}\), using that
+\(dP_t/dm_t=r_t\) has bounded derivative with respect to \(m_t\).
+\end{proof}
+
+\subsection{Defective particles and the pressure expansion}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exp}]
+On \(I\) the solution of \(m_t=\mu\) satisfies
+\[
+ t=t_0-T\log\beta/\mu'_{t_0}+O_I(T),\qquad
+ P_t=p_{t_0}+Tr_{t_0}(f(\ell_{t_0})-\log\beta)
+            +O_I(T^2\log^2\beta).
+\]
+The second estimate follows by Taylor expansion at the maximum.
+Replacing \(f\) by \(f_\beta\) changes the maximum by at most
+\(CTH_B/B^2\). By \eqref{eq:smooth}, the limiting derivative exists
+and is Lipschitz (use difference quotients on a slightly larger interval).
+Thus the limiting maximiser is unique for small \(T\) and also lies
+within \(O_I(T\log\beta)\) of \(t_0\).
+Proposition~\ref{prop:dense} and \eqref{eq:harmonic} below give the
+two pressure claims.
+
+By Lemma~\ref{lem:propagate} and the nearest-lattice-point argument in
+Theorem~\ref{thm:local}, the absence of \(\tau\)-failures in a fixed
+neighbourhood implies regularity, for small enough \(\tau\).
+This implication persists at any of the stated spacings. Use first a
+larger fixed radius and half the allowed error. The spacing ratio
+is \(1+O_I(T\log\beta)\), so all required labels remain available.
+For any actual point in the test disc choose a nearest ideal lattice
+site after the new scaling. It has radius at most \(R+a/\sqrt3\),
+and the separation of its labelled particle from all others exceeds
+\(a/\sqrt3+a/4\). This proves coverage even at shell radii.
+Packing of the good centres charges at most a fixed number to each
+failed test. By \eqref{eq:dense} and the density estimate this proves
+both upper bounds.
+
+For the lower bounds take a fixed square about the origin and a central
+disc at distance \(>2+2\sup_t\ell_t\) from its exterior. By
+\eqref{eq:counts}, with probability at least one half the weighted
+exterior count \(\sum_i K_i\#(X\cap Q^c\cap(i+[0,1)^2))\) is bounded
+by a fixed constant. On this event the negative exterior field is
+bounded throughout \(Q\), so the conditional integral is at most
+\(e^{C\beta}\) by \eqref{eq:super} and summation with \(1/N!\).
+Placing a single particle in the disc and leaving the rest of \(Q\)
+empty has weight at least its area times \(e^{\beta\min I}\).
+This particle lacks the six nearest labels required for every \(R>0\)
+in Definition~\ref{def:regular}. Divide the resulting expected count by
+\(|Q|\) and use the uniform bounds on \(\rho\).
+\end{proof}
+
+\subsection{Orientation}
+
+\begin{proof}[Proof of Corollary~\ref{cor:six}]
+First the expected sum of \(\delta_i^2\) at good sites per unit area
+is \(O(T)\). To see this, use \eqref{eq:subgrad} with
+\(\beta'=\beta/2,\ \mu'=m_t(\beta')\), keeping the same \(t\) and
+recomputing \(B\). By \eqref{eq:smooth} and \eqref{eq:dense},
+\[
+ \beta'\mu'-\beta\mu=(\beta'-\beta)\mu_t+O(1),\qquad
+ \beta'p'-\beta p=(\beta'-\beta)p_t+O(1).
+\]
+Here \(p'=p(\beta',\mu')\). Hence
+\(\mathcal U-\mu_t\rho+p_t\le CT\). Apply \eqref{eq:compressstat}
+and \eqref{eq:charge} on large squares, divide by area and pass to
+the limit. This controls all near-shell squared errors and the short
+pairs. At spacing \(\ell_{t_0}\) the extra squared error per edge is
+\(O(T^2\log^2\beta)\) after doubling the original bound. For any small
+fixed \(q\) the intensity of failures there is \(O(b_*)\), by taking
+\(\tau\) smaller and using the separation gap in Appendix~\ref{app:charts}
+at stars with good neighbours. Missing such neighbours costs \(O(b_*)\)
+by packing.
+
+Use \(\ell_{t_0}\) as unit. Counting triangles by their corners gives
+two triangles per particle up to an intensity error \(O(b_*)\).
+The deviation of area from equilateral area is linear in the absolute
+length errors to first order. Cauchy--Schwarz thus gives a covered
+fraction \(\rho/r_{t_0}+O(\sqrt T+b_*)=1+O(\sqrt T)\).
+The nearest particle on a good triangle is one of its vertices and
+\(1-|\psi_i|^2\le C\delta_i^2\) by the angle estimate.
+It follows that \(1-\E|U(0)|^2\le C\sqrt T\).
+
+Put \(s=10(1+|y|)\). Except on an event of probability \(Cs^2b_*\)
+or less, a square of side \(10s\) has no failed test. Its concentric
+square of side \(6s\) is either uncovered throughout or covered throughout
+in the sense of Appendix~\ref{app:charts}. In the first case \(U=0\)
+there. In the second, the map \(v\) to lattice coordinates satisfies
+\(\int_{4s}|\nabla v-Q|^2\le C\sum_{10s}\delta_i^2\) for a rotation
+\(Q\), by \eqref{eq:rigidlocal}, where subscripts denote side lengths.
+Put \(\omega=(Q^\top(1,0))^6\). A face edge maps to a lattice direction.
+Comparing the other five directions at the nearest vertex with this
+one gives, almost everywhere on the face,
+\[
+ |U(z)-\omega|^2\le C\left(|\nabla v(z)-Q|^2+
+                  \sum_{i\text{ on the face}}\delta_i^2\right).
+\]
+Integrate for \(z\) in the central square of side \(s\) and for \(z+y\).
+Divide by \(s^2\) and use stationarity to obtain
+\(\E|U(y)-U(0)|^2\le C(T+s^2 b_*)\). Polarisation proves the real-part
+bound. The complex correlation lies in the closed unit disc, so it too
+converges uniformly to one on the stated range.
+\end{proof}
+
+The same argument gives a particle-pair version. For \(|y|\ge3\) sum
+\(\psi(x')\overline{\psi(x)}\) over ordered distinct particles with
+\(x\) in a unit square and \(x'-x\in B_2(y)\). Divide the expectation
+by the expected number of such pairs. The real part is at least
+\(1-C(T+(1+|y|)^2b_*)\). For the denominator, \(z,z+y\) both lie
+in good faces with probability at least \(1-C\sqrt T\).
+Their nearest vertices are distinct and have the required displacement.
+Each pair receives area at most \(\pi(0.62)^2\) on integrating over a
+large square and dividing by its area. For two good ends use discs of
+radius \(0.2\) at each end. The product sets are disjoint and \(U\)
+equals the respective marks there. Integrating the difference estimate
+over \(B_{2.4}(y)\) therefore controls the squared differences per unit
+area. The modulus losses cost \(O(T)\) by packing. Pairs with just one
+bad end cost \(O(b_*)\). For two bad ends use cells of diameter below
+the short-pair threshold. Their bad counts have second moments \(O(T)\)
+by \eqref{eq:charge} and the intensity bound. Each cell has only a
+bounded number of partner cells, so Cauchy--Schwarz gives \(O(T)\)
+also in this case.
+
+
+\section{Canonical ensembles at low temperature}\label{sec:expfinite}
+
+We prove Theorem~\ref{thm:expfinite}. Write \(Z_N\) for the unordered
+canonical integral, omitting fixed--fixed interactions and including
+periodic self-images as in Section~\ref{sec:setup}. Multiplication by
+\(e^{\beta m_t N}\) does not change the law. Take the prescribed \(t\)
+for frozen boundaries, \(t=1\) for periodic boundaries, and choose
+\[
+ r_t=\max(\rho,r_{t_c}),\qquad t_c\le t\le1
+\]
+for hard walls. In the latter case \(P_t|\Lambda|=P_t N/r_t\), since
+either the densities agree or \(P_t=0\). In all cases \(P_t\ge0\).
+Write \(\Phi=P_t N/r_t\) and
+\[
+ \mathcal E=b_n(u)+
+ \begin{cases}
+ (u^2 b(S)+h_\Lambda)/N&\text{frozen},\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+In the second frozen estimate drop \(h_\Lambda\). Use \(1\le u\le B\)
+with \(u\le\sqrt N\) for hard walls, \(u\le w_\Gamma\) for a torus,
+and the stated additional restriction for the second frozen estimate.
+We may assume \(\mathcal E\le1\), \(u\) larger than any fixed geometric
+constant and \(N\) sufficiently large, since otherwise the result
+follows by increasing \(C\) (in the frozen case \(b(S)\ge1\)).
+
+\subsection{A trial with exactly the prescribed number of particles}
+
+We claim
+\begin{equation}\label{eq:cantrial}
+ \log Z_N+\beta m_tN\ge\beta\Phi-C\beta N\mathcal E.
+\end{equation}
+For hard walls erode the region by a fixed width. The area lost is
+\(O(\sqrt N)\). At spacing \(\ell'=\ell_t(1-C'/\sqrt N)\) a translation
+of the lattice places at least \(N\) sites in the remainder, by averaging
+over a fundamental cell and taking \(C'\) large. Cut by a half-plane in a
+generic direction to retain exactly \(N\). The resulting convex set has
+perimeter \(O(\sqrt N)\). The change in \(e_t\) and \(f\) per particle
+is \(O(N^{-1/2})\) by smoothness. For the torus take a shortest vector
+of length \(w_\Gamma\), extend it to a basis (it is primitive), and
+reduce the projection of the second vector along it to at most
+\(w_\Gamma/2\) in absolute value. The height is
+\(N/(r_1 w_\Gamma)\ge\sqrt3 w_\Gamma/2\). Take one lattice representative
+per class in this parallelogram. For frozen boundaries take \(S\).
+
+Cut the chosen sites by a translated square grid of side \(u\). Fix
+collars of sufficiently large constant width along the grid and the
+outer boundary. This includes all sites of a piece within \(R_*+3\)
+lattice spacings of its lattice complement. For frozen boundaries
+include a strip about the missing lattice sites, and for the first
+estimate also a strip about each of the \(h_\Lambda\) incomplete cells.
+The outer collars use at most \(C\sqrt N,\ CN/w_\Gamma\) and
+\(C(b(S)+h_\Lambda)\) sites, respectively, by packing. For the last
+bound a shortest lattice path to a missing site passes through a
+boundary site. The internal collars use \(O(N/u)\) sites on average.
+We can simultaneously bound the absolute ideal interaction cut by
+the grid by \(CN b_n(u)\). A pair at distance \(r\) is cut with
+probability at most \(C\min(1,r/u)\), and per endpoint the expectation
+is bounded by
+\begin{equation}\label{eq:cut}
+ C\sum_{j\ge1}j^{1-n}\min(1,j/u)\le C b_n(u).
+\end{equation}
+Take a translate for which the sum of the two costs divided by their
+respective bounds is bounded.
+
+The total of the exact internal lattice energies of the pieces is
+\(Ne_t+O(N\mathcal E)\). Besides the grid error, the missing exterior
+sum for hard walls is \(O(S_n(\sqrt N))\) by the convex layer estimate.
+The corresponding periodic sum, including images, is at most
+\(CN b_n(w_\Gamma)\), since each unit layer contains \(O(N/w_\Gamma)\)
+sites and the maximum depth is \(O(w_\Gamma)\).
+For \(S\), at most \(Cu^2 b(S)\) sites are within \(u\) of its
+complement by the path argument. At the others the missing absolute
+tail is \(O(u^{2-n})\) per site.
+
+Use the trial of Section~\ref{sec:trial} independently on each piece
+with its actual internal lattice energy. The error from
+\eqref{eq:compare} is at most \(CH_B\) per collar site plus
+\(CN H_B/B^2\) in total. The displacement before the small disc
+perturbations vanishes on the cuts and the outer boundary strips.
+For frozen boundaries it also vanishes on the unselected cells and,
+in the first estimate, on all incomplete cells, because every lattice
+triangle meeting one has its vertices fixed. The homeomorphism thus
+keeps free particles in the allowed region up to null sets. The collar
+discs themselves are allowed. On the torus extend periodically, with
+known triangles at the cuts, to recover labels as before.
+
+For the second frozen estimate additionally condition within each piece
+on all physical displacements being less than \(\ell/200\).
+By \eqref{eq:pointdual} and \eqref{eq:variance} each scaled coordinate
+has a Gaussian tail with variance parameter \(C\log(2+u)\), since
+each piece has a fixed site and diameter \(O(u)\).
+For a piece of \(N_A\le Cu^2\) sites the combined failure probability is
+\[
+ q\le C N_A\{\exp(-\gamma\beta)+\exp(-c\beta/\log(2+u))\}.
+\]
+For \(u\le e^{\alpha_1\sqrt\beta}\), choose \(\alpha_1\) small enough
+that \(q\le C e^{-6\alpha_1\sqrt\beta}\). The conditioning error
+in Section~\ref{sec:trial} is then at most \(C N_A/u\).
+This trial fits inside the prescribed small discs for every mobile domain.
+
+Adding interactions between pieces and with the exterior costs in the
+upper bound on energy only their positive parts. These have finite
+range. Separation and the fixed boundary strips bound the cost by
+\(C\) times the collar size, also for periodic images with half weight.
+Combining the entropy and energy estimates gives
+\(\log Z_N\ge N(f-\log\beta-\beta e_t)-C\beta N\mathcal E\).
+Equation~\eqref{eq:tiltmu} proves \eqref{eq:cantrial}.
+
+\subsection{Counts near a frozen boundary}
+
+For the true law, \(\E\sum_i n_i^2\le CN\).
+In the plane use \eqref{eq:super}, observing that the negative field
+of the fixed lattice is bounded by packing. On a torus divide each
+basis vector of the reduced parallelogram into equal lengths between
+two fixed positive constants. The resulting cells have angles bounded
+away from zero and \(\pi\). The proof of \eqref{eq:super} applies on
+the lift and sums over one period, since the negative bounds have
+summable rows including images. In each case the entropy is at most
+\(\log(|\Lambda|^N/N!)\le CN\), with \(|\Lambda|\) the mobile area
+(the perimeter bound suffices for hard walls). Thus \eqref{eq:cantrial}
+bounds the mean energy above by \(CN\) and proves the count estimate.
+Bounded overlap transfers it to translated unit grids, using a fixed
+enlargement of the period at the seams. Torus translation invariance
+then bounds the second moment in each lifted unit square by \(C\),
+by averaging its position over a period.
+
+For the frozen law we need a local bound even without translation
+invariance. Given any \(N-1\) other positions, the union of the
+\(N\) allowed discs of radius \(\ell/100\) contains a set of area
+at least \(cN\) where insertion costs at most \(C\). First remove discs
+of a sufficiently small fixed radius about the other particles,
+keeping at least half the area. The frozen sites stay a fixed distance
+away. The integral of the positive insertion cost on the remainder is
+at most \(CN\), by integrability away from zero and finite range of
+\(V^+\) (only \(O(N)\) frozen sites can contribute). Use Markov's
+inequality. Thus the conditional normalisation for each ordered
+coordinate is at least \(cN e^{-C\beta}\). If \(H_x\) is the interaction
+of \(x\) with all other particles, mobile and frozen, summing the
+conditional bound over labels gives for every unit cell \(C_i\)
+\[
+ \Prob(\exists x\in C_i\text{ mobile with }H_x>C+s)\le C' e^{-\beta s}.
+\]
+When \(n_i=k>0\) some such particle has
+\(H_x\ge c k^{m/2}-C(1+W_i)\) by averaging the internal cell energy
+and using the negative field bound, with \(W_i\) counting only other
+mobile cells. Hence \((n_i-A(1+W_i)^{2/m})_+\) has tail at most
+\(C e^{-c\beta s^{m/2}}\) for \(s\ge1\) and large \(A\).
+The weighted supremum argument for \eqref{eq:counts} now applies
+directly, since the configuration is finite. In particular
+\(\sup_i\E n_i^2\le C\).
+
+\subsection{Cutting the canonical distribution}
+
+Independently translate a grid of side \(u\) uniformly over one grid
+square. For hard walls and the torus intersect it with the convex
+region or fundamental parallelogram. The area and perimeter bounds
+give at most \(CN/u^2\) pieces. For frozen boundaries use the full
+grid squares meeting the selected Voronoi cells. Their total area is
+at most \(N/r_t+Cu^2 b(S)\), since the extra part lies within \(Cu\)
+of a boundary cell. Thus
+\[
+ \sum_Q[P_t]_+|Q|\le\Phi+CN\mathcal E,\qquad
+ \sum_Q S_n(u)\le CN\mathcal E .
+\]
+The variational bound in each square applies also to distributions
+supported on just a subset of it.
+
+Only the negative parts of deleted interactions are needed for the
+upper bound. For unit cell offset \(j\) the expected weight per pair
+cut by the grid is at most
+\(C(1+|j|)^{-n}\min(1,(1+|j|)/u)\). Sum the products of counts by
+\(2ab\le a^2+b^2\) and use \eqref{eq:cut} to get a cost \(CN b_n(u)\).
+Interactions crossing the period boundary cost an additional
+\(CN b_n(w_\Gamma)\) by the unit-square moment bound and the same
+layers as in the trial. This counts noncentral self-images as well.
+For the frozen exterior each mobile particle at distance \(>u\)
+has negative tail at most \(Cu^{2-n}\). The remaining region meets
+at most \(Cu^2 b(S)\) unit cells. The local moment bound just proved
+controls the expected count there by the same order.
+
+A fixed-width strip along the random cuts contains \(O(N/u)\)
+particles in expectation. The corresponding strip at the period
+boundary costs \(O(N/w_\Gamma)\), and the one at the frozen sites
+costs \(O(b(S))\). Elsewhere the tests agree with those in the full
+configuration. Hard walls have empty exterior.
+The unordered reference measure factors over the pieces, with the
+total count constraint an event in the product space. Thus the joint
+entropy is at most the sum of marginal entropies. Apply
+\eqref{eq:reward} to each marginal and average over cuts to obtain
+\[
+ \log Z_N+\beta m_tN+\theta\beta\E b_\tau^{\rm mobile}
+ \le\beta\Phi+C\beta N\mathcal E ,
+\]
+where the count uses the actual boundary conditions.
+Comparison with \eqref{eq:cantrial} proves the bound for hexagonal
+tests. For the full test use Lemma~\ref{lem:propagate} and packing
+in the lift or in the plane. Mobile centres within a fixed distance
+of frozen sites cost \(O(b(S))\) in expectation. For hard walls,
+\(1-t=O(T)\) allows the change to spacing \(a\) as in the proof of
+Theorem~\ref{thm:exp}. Taking the largest allowed \(u\) for hard walls
+and for the torus completes the proof.
+
 
 \section{Computations and formal verification}\label{sec:computations}
 
 \subsection{Interval programs}
 
-All programs use ball arithmetic (\code{python-flint}, an interface to
-Arb~\cite{Arb}); quantities obtained in floating point, namely the
+The verifiers use ball arithmetic (\code{python-flint}, an interface to
+Arb~\cite{Arb}). Quantities obtained in floating point, namely the
 certificates, are read as exact rationals, and every property used is checked
 again. The certificates were produced by linear programming and by solving
-truncated linear systems; the generators are included, but nothing about them
+truncated linear systems. The generators are included, but nothing about them
 needs to be trusted. Table~\ref{tab:programs} lists the verifiers. The times
 are single core times on an Intel Xeon Platinum 8562Y+, and no step needs more
 than 0.4\,GB of memory. The script \code{replay.py} runs all of them, together
@@ -2116,6 +3118,7 @@ Program & proves & time\\
 \code{verify\_large\_exponents.py} & Proposition~\ref{prop:large} & 19\,s\\
 \code{verify\_local\_constants.py} & (N1)--(N4), Lemma~\ref{lem:explicit} & 20\,s\\
 \code{verify\_temperature\_constants.py} & constants of \S\S\ref{sec:canonical}, \ref{sec:gibbs} & 1\,s\\
+\code{verify\_geometry.py} & triangle and separation bounds of Appendix~\ref{app:charts} & \(<1\)\,s\\
 \bottomrule
 \end{tabular}
 \caption{The programs in \code{anc/verification/}.}\label{tab:programs}
@@ -2123,25 +3126,28 @@ Program & proves & time\\
 
 \emph{Independent checks.} The directory \code{independent/} contains double
 precision programs that share no code with the verifiers and do not use the
-spectral representation of Lemma~\ref{lem:cardinal}: they evaluate \(h\) from
+spectral representation of Lemma~\ref{lem:cardinal}. They evaluate \(h\) from
 its definition by the product formula and numerical Hankel transforms, and test
 the contact conditions, the signs, the values at the origin, Poisson summation
 on several lattices, the finite inequalities of Sections~\ref{sec:local} and
 \ref{sec:canonical}, the order of location of Lemma~\ref{lem:volume} on random
 configurations, and, for six non-integer or large pairs \((m,n)\), the
 function obtained by integrating the data \(d(q)\) of the certificates. These
-are tests, not proofs. \emph{Negative tests}
+numerical tests are independent of the proofs. \emph{Negative tests}
 (\code{negative\_tests.py}) perturb coefficients, replace the data by wrong
 values for which the contacts still hold, change constants, and alter single
-formulas in copies of the programs; every such input is rejected.
+formulas in copies of the programs. Every such input is rejected.
 
 \subsection{Lean}
 
 The project \code{anc/lean/} (Lean 4.34.1 with Mathlib) formalises the
-theorems of the introduction and several further statements. The formal
-statements use only Mathlib notions; \(a\) and \(e\) are defined by lattice
+statements of Theorems~\ref{thm:minorant}--\ref{thm:gibbs} as specified
+below and several further statements. The results of
+Sections~\ref{sec:exp} and~\ref{sec:expfinite} and Appendices~A--D have
+written proofs only. The formal
+statements use only Mathlib notions. \(a\) and \(e\) are defined by lattice
 sums. The names in the first part of the following table belong to the
-namespace \code{LJ.Gen} and hold for all real \(2<n<m\); those in the second
+namespace \code{LJ.Gen} and hold for all real \(2<n<m\). Those in the second
 part belong to \code{LJ.Local} and concern \(V(r)=r^{-12}-2r^{-6}\).
 \begin{center}\small
 \begin{tabular}{@{}ll@{}}
@@ -2172,12 +3178,13 @@ Lean name & content\\
 \end{tabular}
 \end{center}
 
-In \code{gibbsStates} translation invariance is a hypothesis; the paper obtains
-it from~\cite{Richthammer}. The bounds for the correlation functions
-from~\cite{Ruelle} are not assumed: the finite second moments that the argument
-needs are proved.
+In \code{gibbsStates} translation invariance is a hypothesis. The paper obtains
+it from~\cite{Richthammer} in Section~\ref{sec:gibbs} and proves it
+in Section~\ref{sec:dlrall}. The bounds for the correlation functions
+from~\cite{Ruelle} are replaced in Lean by a proof of the required finite
+second moments.
 
-The formal proofs follow the paper with the following exceptions.
+The formalisation differs from the written proofs in three places.
 \begin{itemize}
 \item \emph{General exponents.} Instead of the family of Section~\ref{sec:family}
 the project uses
@@ -2200,21 +3207,1112 @@ the missing neighbours of the regular points, without Lemma~\ref{lem:hhat}.
 equations, without relative entropy, and a comparison with the lattice at a
 second spacing replaces \eqref{eq:dens1} and \eqref{eq:dens2}.
 \end{itemize}
-Not formalised are Remarks~\ref{rem:canonical} and~\ref{rem:gibbs} on general
+The Lean project does not include Remarks~\ref{rem:canonical} and~\ref{rem:gibbs} on general
 exponents at positive temperature, and the certificates of
 Section~\ref{sec:family}, whose place is taken by the family above.
 
 The interpolation framework is taken from sixteen files of the OpenAI
 mathematics repository (Apache 2.0, unmodified, in \code{OAI/}). The numerical
 part has its own certificates and uses fixed point ball arithmetic in the
-integers; the soundness of the checkers is proved, and the checks are evaluated
+integers. The soundness of the checkers is proved, and the checks are evaluated
 by \code{native\_decide}. Accordingly, the axioms of the theorems are
 \code{propext}, \code{Classical.choice}, \code{Quot.sound} and axioms
 generated by \code{native\_decide}, \(36\) in all and at most \(25\) for a single
-theorem: the proofs trust the Lean compiler and runtime, not only the kernel.
+theorem. This relies on the Lean compiler and runtime as well as the kernel.
 All other steps are checked by the kernel. \code{Audit.lean} prints the axioms
 and checks that the theorems have the types given in the statement files. A
 build of the project with prebuilt Mathlib took 18 minutes on four cores.
+
+\appendix
+\section{Local coordinates and the cost of labelling}\label{app:charts}
+
+\subsection{Triangles and interior rigidity}
+
+Use spacing one in this appendix. If \(q\le1/50\), a good centre is
+at distance at least \(\sqrt{1-q}\) from every other particle.
+Consecutive angles differ from \(\pi/3\) by at most \(3q\).
+In a triangle of three mutually neighbouring good points all angles
+are acute, the altitudes exceed \(0.7\), and the circumradius is
+less than \(0.62\). For the last two bounds use
+\(\sqrt{1-q}\sin(\pi/3-3q)\) and
+\(\sqrt{1+q}/(2\sin(\pi/3-3q))\), respectively.
+If all neighbours of a good point are good, no extra particle has
+distance in \([1.3,1.4]\). At distance \(r\) its squared distance
+from the nearest direction's endpoint would be at most
+\[
+ r^2+1+q-2r\sqrt{1-q}\cos((\pi/3+3q)/2)<1-q .
+\]
+Check the two endpoints by convexity. The numerical inequalities
+are included in \code{verify\_geometry.py}.
+
+No fourth point lies in the closed circumdisc. With the barycentric
+weights of the circumcentre its mean squared distance to the vertices
+would be at most \(2(0.62)^2<1-q\). Thus the affine interpolant of
+\(|x|^2\) on each triangle lies strictly below \(|x|^2\) at all other
+particles. Comparing two interpolants at a possible intersection
+shows that the triangles meet only in common faces. The nearest
+particle anywhere in a triangle is a vertex. To see this, subdivide
+using the circumcentre and edge midpoints. At a midpoint the squared
+distance to any other particle is at least \(1-q-(1+q)/4\).
+The comparisons at these subdivision vertices extend by affinity
+of squared distance differences.
+
+A centre with six good neighbours has a full fan of six faces.
+In a connected open region at distance greater than four from bad
+sites, the set within \(0.7\) of a particle is relatively closed and
+open. At such a point the fan at a nearest particle contains the point
+by the altitude bound, and the distance is at most \(0.62\).
+In the covered case on a simply connected region, map the physical
+triangles to unit equilateral triangles, choosing the first labelling
+to preserve orientation. Across a common edge take the triangle on
+the opposite side. The continuation closes around each vertex in six
+steps. Subdividing a path homotopy into pieces in individual fans or
+edge neighbourhoods proves path independence. Two charts on a connected
+overlap differ by a lattice translation and a rotation through a multiple
+of \(\pi/3\). On each face comparison of the Gram matrices gives
+distance at most \(C\delta_i\) from \(SO(2)\) for the gradient and its
+inverse, at any of its vertices \(i\).
+
+We use the following interior rigidity estimate for Lipschitz \(v\)
+on a disc \(P\). For some \(Q\in SO(2)\),
+\begin{equation}\label{eq:rigidlocal}
+ \int_{\frac12 P}|\nabla v-Q|^2
+ \le C\int_P\operatorname{dist}^2(\nabla v,SO(2)).
+\end{equation}
+Rescale to the unit disc and regard \(v\) as complex valued. The
+right integral controls
+\(d^2=\|\bar\partial v\|_2^2+\||\partial v|-1\|_2^2\) by the complex
+linear and antilinear decomposition. Extend \(\bar\partial v\) by
+zero and convolve with \(1/(\pi z)\) to get \(w\).
+Then \(\|\partial w\|_2=\|\bar\partial v\|_2\) on the plane by the
+Fourier multiplier of modulus one, first for smooth data and then
+by approximation. Hence \(h=\partial(v-w)\) is holomorphic in the
+disc and \(\||h|-1\|_2\le Cd\). For small \(d\) we have
+\(1/2<|h|<2\) on the three-quarter disc. Otherwise the mean value
+and Cauchy estimates along a sequence \(d\to0\) give a locally
+uniform limit of constant modulus one, a contradiction.
+Take a holomorphic logarithm. Its real part has \(L^2\) norm at most
+\(Cd\) there. Interior harmonic estimates and the Cauchy--Riemann
+equations put the logarithm within \(Cd\) of an imaginary constant
+on the half disc. Exponentiation proves \eqref{eq:rigidlocal}.
+For \(d\) bounded below use any rotation. A finite cover by overlapping
+half discs gives the same estimate inside a square or rhombus with
+a fixed relative margin, comparing rotations on overlaps.
+
+In a chart of size \(s\) with such a margin the map is uniformly within
+\(C\sqrt q\,s\) of a rigid motion. Poincar\'e gives \(L^2\) error
+\(Cqs^2\). The Lipschitz bound gives the asserted supremum estimate
+by integrating near a point of maximal error. For nearby points apply
+the same argument on a disc about their midpoint of radius twice their
+distance, and for farther points use the original estimate. Thus the
+distance ratios on an inner region lie in \(1+O(\sqrt q)\).
+The image includes the corresponding inner region up to a margin of
+order \(\sqrt q\,s\). If \(P(x)=Ux+b\) approximates a chart \(v\)
+within \(d_0\), the map \(x\mapsto x+U^\top(y-v(x))\) sends the
+closed \(d_0\)-disc about \(P^{-1}y\) into itself whenever it lies
+inside the chart. Apply the fixed point theorem. The inverse images
+of lattice sites are precisely particles.
+
+\subsection{Labelling with a prefix code}
+
+\begin{lemma}\label{lem:code}
+Consider finite configurations \(X\) in a given square of side at most
+\(C_0B\). Fix \(q_*\) small and then \(\epsilon_0\) sufficiently small.
+Take \(\tau\) sufficiently small compared with both and fix \(R_0\ge10\).
+Let \(K\) consist of all particles within \(R_0\) of a \(\tau\)-bad
+particle, \(F=X\setminus K\), \(k=\#K\). Then \(k\le C_{R_0}b_\tau\).
+Given the positions of \(K\), there is a measurable binary prefix code
+specifying labels for \(F\) and two marked subsets of \(K\).
+For two configurations with the same \(K\) and word, and for the
+labelled mean \(Y\) of any probability law on such configurations,
+\begin{align}
+ |(X'_j-X_j)-(X'_i-X_i)|&\le\epsilon_0|X_j-X_i|,\label{eq:relative}\\
+ L_{\rm code}&\le CH_B(k+\mathcal B_{q_*}(Y)).\label{eq:codelength}
+\end{align}
+In particular the relative change from \(Y\) to \(X\) is at most
+\(\epsilon_0/(1-\epsilon_0)\). Near free sites the original stars persist
+at \(Y\) with tolerance \(q_*\).
+\end{lemma}
+\begin{proof}
+The count follows by packing good centres about bad ones. Every nonempty
+configuration has a bad extreme point. Thus for \(K=\emptyset\) use
+the empty word. Order \(K\) lexicographically and mark its subsets
+with two bits per point.
+
+\paragraph{Subdivision.}
+Quarter squares recursively. Stop at a small leaf if its side \(s<s_*\),
+where \(s_*\) is a large fixed constant. Otherwise stop at an ordinary
+leaf \(Q\) if \(20Q\cap K=\emptyset\). At each level there are \(O(k)\)
+splits, hence \(O(kH_B)\) leaves and only \(O(k)\) small leaves.
+The tree is determined by \(K\). If doubled leaves intersect, their side
+ratio is at most two. For the smaller side \(s\) a parent split implies
+that some fixed point lies within \(21s\) of its centre in maximum norm.
+For the larger ordinary side \(t\) this gives \(10t\le22s+t\).
+Use the dyadic ratio, and note that small leaves all have the same size.
+Each leaf thus has boundedly many neighbours.
+
+In small leaves record the count and positions of free sites to fixed
+fine precision, using separation. For ordinary leaves record occupancy.
+If occupied, \(8Q\) is covered by the preceding argument, so every
+touching ordinary leaf is occupied as well (its centre is in the covered
+region and its side is large). Take a chart \(v_Q\) on \(6Q\), injective
+on \(4Q\) and within \(\delta s\) of a rigid motion there, for any
+prescribed small \(\delta\) by taking \(\tau\) small.
+
+\paragraph{Consistency between charts.}
+Connect centres of leaves sharing an edge segment via its midpoint.
+In the induced graph of occupied ordinary leaves choose a deterministic
+spanning tree per component. At its root translate the chart value
+at the centre into a fundamental cell. Adjust the other charts along
+the tree so that all tree transitions are identities.
+We show that only \(O(k)\) further lattice isometries need be recorded.
+
+In the full plane graph of leaves each bounded face goes around an
+interior vertex of the subdivision with three or four incident leaves.
+This follows by drawing within each leaf the segments from its centre
+to all edge-segment midpoints, which separate the vertex sectors.
+If all incident leaves are occupied ordinary ones the charts have a
+common neighbourhood and the product of transitions is the identity.
+All-empty ordinary faces belong to the empty induced graph. All other
+faces meet small leaves and number \(O(k)\). To count the remaining
+faces of the occupied graph, take its components separately. The sum
+of the cycle ranks of the occupied and empty graphs is at most the
+cycle rank of the full graph, since their edge sets are disjoint.
+Each all-ordinary face just described remains a bounded face of its own
+component. Euler's formula now leaves only \(O(k)\) additional bounded
+faces of occupied components.
+
+The edges outside a spanning tree form a tree in the dual, including
+the exterior face. Otherwise the frontier of a disconnected set of
+dual vertices would give a nonempty even subgraph in the primal tree.
+Counting edges gives the assertion. Work from leaves of this dual tree
+towards the exterior. At each original all-occupied face the product
+identity determines the remaining edge, in the cyclic order of the face.
+At each additional face record the remaining edge. For contacts at
+just a vertex use adjacent transitions around the vertex, recording
+an extra one only if a small leaf intervenes. No commutativity is needed.
+True chart centre values differ by \(O(B)\) in each tree step and
+there are \(O(1+B^2)\) steps. Hence all recorded integer translations
+cost \(O(H_B)\) bits each.
+
+\paragraph{Recovering labels.}
+Approximate each occupied chart by a rigid motion \(P_Q\).
+Round the rotation to precision \(\delta\), and the true centre value
+relative to the decoded parent centre value to mesh \(\delta s\).
+The true difference across a tree edge is \(O(s)\), so there are
+boundedly many choices per leaf and errors do not accumulate.
+At roots use the fundamental cell. Then
+\(\sup_{4Q}|P_Q-v_Q|\le C\delta s\).
+List all \(v\in A_2\) with \(P_Q^{-1}v\in(1+1/8)Q\).
+Each gives one actual particle in \(1.15Q\) by the disc argument,
+and every particle in \(Q\) is included.
+
+Duplicates come only from touching leaves. In fact intersecting enlarged
+leaves have comparable sizes as above, and disjoint dyadic closures
+have a gap of at least the smaller side in one coordinate.
+Compare the lattice labels by the decoded transition and require also
+that the nominal positions differ by at most \(C\delta(s+t)\).
+The latter condition places the two actual particles in the common
+injectivity region, so this test is sufficient as well as necessary.
+At a contact with a small leaf the ordinary side is at most \(2s_*\).
+Choose \(\delta s_*\) and the small-leaf mesh sufficiently small that
+nominal distance below \(1/4\) identifies exactly the duplicates there.
+Sort the resulting equivalence classes. This enumeration allows particles
+to move across leaf edges within one word.
+
+\paragraph{Directions at finer scales.}
+In lattice basis coordinates use a tiling by dyadic rhombi of side
+\(s/1024\le j<s/512\) in each occupied chart. Take as roots those
+meeting \(P_Q((1+1/32)Q)\). Their number per leaf is bounded.
+With \(\delta\) sufficiently small and \(s_*\) large, even a fixed
+relative enlargement lies inside the labelled portion. The roots cover
+all first-shell edges starting in the leaf and their incident faces.
+On lattice triangles let \(A_X\) be the gradient of the affine map to
+physical positions. It depends linearly on the labelled positions.
+
+Record the mean matrix on each root to accuracy \(\gamma/20\).
+Subdivide into four down to unit rhombi. Mark a descendant the first
+time its mean differs by more than \(\gamma\) from the true mean of
+the closest marked ancestor (count roots as marked). Record its address,
+level and mean to the same accuracy, then restart from this mark.
+The matrices are bounded. A nonroot entry costs \(O(H_B)\) bits
+and a root matrix costs \(O(1)\). Use fixed length fields at known
+sizes and a continuation bit for lists. This gives a prefix code.
+Choose half-open assignments at cuts, deterministic tree orders and
+first admissible elements of finite nets, making all choices measurable.
+
+On a unit rhombus the two gradients differ by \(O(\tau)\) since both
+are close to rotations and agree on a common tangent. Hence on every
+covered edge two configurations with the same word differ in their
+edge vectors by \(O(\gamma+\tau)\). Edges from a small leaf to another
+small leaf use the recorded positions. Those reaching an ordinary leaf
+use its chart at bounded size, or the duplicate test in its enlargement.
+Take all precisions sufficiently fine. Interpolate \(X'-X\) on the good
+triangles of \(X\). All edges with a free endpoint have two faces, and
+all other edges have zero displacement at their endpoints. The field
+extends continuously by zero with gradient norm at most \(\epsilon_0\).
+It agrees with the displacement at every particle, proving
+\eqref{eq:relative}.
+
+\paragraph{Charging the marks to the mean.}
+Average \eqref{eq:relative} against the law to obtain the stated bound
+relative to \(Y\). Stars whose neighbours all pass at \(\tau\) retain
+their order, spokes and rim at tolerance \(q_*\), by the gap up to
+\(1.4\) and the relative bound. The marked failures in the application
+have their whole neighbourhood fixed and no free particle can enter it.
+In particular the labelled triangles on enlarged roots persist with
+positive orientation. Their gradients for \(Y\) are the averages of
+the gradients for \(X\).
+
+Each nonroot mark \(S\) and its marked parent \(P\) still have means
+differing by at least \(\gamma/2\) at \(Y\) since both recorded matrices
+are fixed within the word. Split each marked block into its first
+marked descendants and the remaining unit blocks. Iterating the
+orthogonal decomposition about their means gives, on a root \(D\),
+\[
+ (\gamma/2)^2\sum_{S\subsetneq D\ {\rm marked}}|S|
+ \le\int_D|A_Y-\overline A_{Y,D}|^2
+ \le C\int_{D^+}\operatorname{dist}^2(A_Y,SO(2)).
+\]
+The second inequality is \eqref{eq:rigidlocal} on the enlarged root.
+Enlarged roots have bounded multiplicity on labelled triangles, as
+seen by taking any one \(X\) in the word and using the doubled-leaf
+overlap bound. The Gram estimate therefore bounds the number of
+nonroot marks by \(C\mathcal B_{q_*}(Y)\), proving \eqref{eq:codelength}.
+
+Finally, in the unordered integral the choice of \(K\) gives the
+factor \(1/(k!\,l!)\). For fixed ordered \(K\) each word selects one
+ordering of the \(l\) free particles. All its permutations are disjoint
+and exhaust the ordered preimage, cancelling \(l!\).
+\end{proof}
+
+
+\section{Coercivity and centred integrals}\label{app:convex}
+
+\subsection{Two energies on a region with fixed sites}
+
+Use the assumptions of Proposition~\ref{prop:vib}. A nonempty finite
+configuration has a fixed site, by extremality. Use physical units for
+displacements, scaled by \(\sqrt\beta\), and lattice units for depths
+and path lengths. For \(r\ge c>0,\ |z|\asymp r\), put
+\(\lambda(r)=r^{-n-2}\). Direct differentiation gives
+\begin{equation}\label{eq:West}
+ \begin{split}
+ |\partial_z^p\partial_d^j W_z(d)|&\le C\lambda(r)r^{-p}|d|^{2-j}
+                    \quad(0\le p,j\le2),\\
+ \|\partial_d^2 W_z(d)-V''(z)\|&\le C\epsilon\lambda(r).
+ \end{split}
+\end{equation}
+For the difference from \(L_z\) the first bound gains a factor
+\(C\min(\epsilon,|d|/(\sqrt\beta r))\). Use the integral third-order
+remainder on the support. Each cutoff derivative costs \(O(1/|d|)\)
+or \(O(1/r)\), and there \(|d|/\sqrt\beta\le2\epsilon |z|\).
+
+At each good site label its six spokes counterclockwise by the unit
+directions in \(A_2\), starting at any one of them. The rotation \(P_{ij}\)
+carries the label of the reverse spoke at \(j\) to the negative of
+the forward label at \(i\). On longer paths in a common chart use the
+product of these rotations. Write \(v_{ij}\) for the vector developed
+in the labels at \(i\). For pairs with a free endpoint retain all
+vectors of length at most \(R_1\) in the chart about that endpoint,
+where \(R_1\) is a large fixed constant. Also retain free pairs with
+physical distance divided by \(\ell\) at most \(c_0\min(d_i,d_j)\).
+Here \(d_i\) is distance to the fixed set divided by \(\ell\), zero
+at fixed sites. Choose \(R_*\gg R_1\) and \(c_0\) small. The charts
+in Appendix~\ref{app:charts} exist on discs with a fixed large margin
+about the paths in question. They agree up to lattice isometries on
+overlaps, so reversing the endpoints gives the same rule.
+For retained pairs \(r=|v_{ij}|\) is comparable to the physical length
+in lattice units. We choose \(c_0\) depending also on \(C_0\) and the
+least spacing so that \(r\le M/4\) for large \(B\).
+For omitted pairs put \(r=|Y_j-Y_i|/\ell\). The depth is Lipschitz,
+so then \(r\ge c\max(1,d_i,d_j)\).
+
+Write \(K_1=K_Y\), \(D^1_{ij}u=u_j-u_i\) for now, and set
+\[
+ D^0_{ij}u=P_{ij}u_j-u_i,\qquad
+ K_0=\sum_{\{i,j\}\ {\rm retained}} W_{\ell v_{ij}}(D^0_{ij}u).
+\]
+The summands are independent of which end is used. Denote by
+\(\mathcal M_\nu\) the sum of \(|D^\nu_{ij}u|^2\) over nearest-neighbour
+edges with a free end. On the full lattice and on the reference torus
+use ordinary differences.
+
+\begin{lemma}\label{lem:forms}
+Uniformly in \(u\), for \(\nu=0,1\),
+\begin{equation}\label{eq:forms}
+ c\mathcal M_\nu\preceq K_\nu''(u)\preceq C\mathcal M_\nu,\qquad
+ \sum_e\lambda(r)|D^\nu_e x|^2\le C\mathcal M_\nu(x).
+\end{equation}
+For \(\nu=0\) sum over retained pairs and for \(\nu=1\) over all pairs
+with a free end. The same bounds hold on the complete lattice and its
+tori, also with any sufficiently large uniform truncation radius.
+\end{lemma}
+\begin{proof}
+We first bound each dyadic shell \(s\le r<2s\) in the second inequality
+by \(Cs^{2-n}\mathcal M_\nu\). For lattice differences follow a shortest
+lattice path, of at most \(2r/\sqrt3\) steps. For each orbit of vectors
+under sixfold rotation choose a path equivariantly, or average over
+all such choices. For a fixed directed step and its index on the path,
+the direction fixes the rotation, and the labels determine the path
+backwards and forwards. Thus a given edge occurs at most \(Cr\) times
+per orbit. A further factor \(Cr\) comes from Cauchy--Schwarz along
+the path. There are \(O(s^2)\) vectors in the shell. The same count
+works for vertices on paths, by specifying an adjacent step.
+
+For physical differences interpolate affinely on good triangles and
+extend by zero. The extension is continuous since edges incident on
+free sites have two faces. Its integrated squared gradient is at most
+\(C\mathcal M_1\). Group the first endpoints into squares of side
+comparable to \(s\) and enlarge them by a fixed factor to contain all
+partners with a margin. The sum over the endpoints there of squared
+differences from the enlarged-square average is at most
+\(Cs^2\int_{\rm enlarged}|\nabla x|^2\), using a further fixed margin
+if necessary. At a full star a vertex value is controlled by the
+\(L^2\) norm on an adjacent face by affine interpolation. At other
+vertices the extension vanishes on a fixed small disc, since all free
+sites are far away. Use separation, bounded overlap and Poincar\'e.
+Each endpoint has \(O(s^2)\) partners and the enlarged squares have
+bounded overlap. Multiplying by the weight proves the shell bound.
+This gives the upper bound and makes the tails arbitrarily small
+for every \(n>2\).
+
+\paragraph{The complete lattice.}
+At \(t=1\) apply Lemma~\ref{lem:identity} to a periodic perturbation
+of \(L\). The strict quadratic gap at the first node in the proof of
+Theorem~\ref{thm:local} bounds the second variation below by a positive
+multiple of the sum of squared longitudinal nearest-neighbour differences.
+This sum dominates \(\mathcal M/4\). In fact, for the three unoriented
+unit directions \(d\) and an affine gradient \(A\),
+\[
+ \sum_d|Ad|^2=\tfrac32|A|^2,\qquad
+ \sum_d(d^\top Ad)^2=\tfrac38\{(\operatorname{tr} A)^2+
+                                      2|\operatorname{sym} A|^2\}.
+\]
+Sum over faces, counting each edge twice, and use
+\(2|\operatorname{sym}A|^2=|A|^2+(\operatorname{tr}A)^2-2\det A\).
+The integral of the determinant is zero by cancellation of the oriented
+edge areas in a period. Constants are independent of the period.
+
+At fixed density the Hessian of the pure power \(|z|^{-m}\) on the
+complete lattice is nonnegative. Use Corollary~\ref{cor:pure} in the
+periodic Fourier bound, retaining the zero mode, which is fixed at fixed
+particle number and area, with equality at the lattice.
+Thus \eqref{eq:splitgen} gives the same positive lower bound up to a
+uniform factor for \(1\le t\le t_+\). The identity
+\begin{equation}\label{eq:logder}
+ -\ell\partial_\ell V''(\ell v)
+ =(n+2)V''(\ell v)+n(|\cdot|^{-m})''(\ell v)
+\end{equation}
+gives this bound also for the negative logarithmic derivative after
+summation. The tail estimate applies to both. Hence the lower bounds
+persist for all sufficiently large fixed cutoffs and, by continuity
+with the same summable majorant, for \(t\) slightly below one.
+
+\paragraph{A quadratic form on independent edges.}
+We explain why the lattice estimate localises even in the presence
+of holes. Fix the large cutoff \(R_1\). On the infinite lattice replace
+each difference in the truncated Hessian by a path sum of independent
+edge vectors \(p_{ij}=-p_{ji}\in\R^2\), averaging the quadratic form
+over shortest paths. For every counterclockwise triangular face with
+cyclic variables \(p_1,p_2,p_3\) add
+\begin{equation}\label{eq:nullforms}
+ \frac{\lambda_0}{6}(p_1\wedge p_2+p_2\wedge p_3+p_3\wedge p_1)
+                  +K|p_1+p_2+p_3|^2 ,
+\end{equation}
+where \(a\wedge b=\det(a,b)\). On gradients the first term is
+\(\lambda_0\) times the oriented image area and the second vanishes.
+
+We claim the augmented form dominates \(c'\sum|p|^2\) for suitable
+\(\lambda_0,K\), with \(c'>0\) independent of large \(R_1\).
+Use the finite Fourier symbol on three edge directions. At a nonzero
+frequency the kernel of both triangular circulations consists precisely
+of gradients. For a basis \(e_1,e_2\) at angle \(\pi/3\) and phases
+\(z_1,z_2\), compatibility on a parallelogram gives
+\((z_2-1)p_{e_1}=(z_1-1)p_{e_2}\), and one triangle determines the
+third direction. On this kernel the area sum is zero and the form
+has the preceding lower bound, first at periodic frequencies and then
+by continuity at all nonzero frequencies.
+
+At zero frequency a circulation-free field is \(p_d=Ad\). The original
+form per cell is
+\[
+ Q(A)=\tfrac12\sum_{0<|v|\le R_1}(Av)^\top V''(\ell v)Av
+     =a_1|A|^2+a_2(\operatorname{tr}A)^2+a_3\det A .
+\]
+The identity follows from radiality and the two direction sums above
+applied to each rotated orbit. Gradients with frequency tending to zero,
+divided by its magnitude, give all rank-one matrices up to scalar
+multiples. Thus \(a_1,a_1+a_2\ge c_*>0\) uniformly, by taking transverse
+and longitudinal modes. The area term changes \(a_3\) to
+\(b=a_3+\lambda_0 a_0\). Choose \(b=2a_1-c_*\).
+For \(A=xI+yJ_0+\left(\begin{smallmatrix}z&w\\w&-z\end{smallmatrix}\right)\),
+where \(J_0\) is positive rotation by \(\pi/2\), the coefficients of
+\(x^2,y^2,z^2+w^2\) are \(2a_1+4a_2+b,2a_1+b,2a_1-b\).
+All are at least \(c_*\). For complex modes use Hermitian polarisation,
+applying the real form to real and imaginary parts at frequency zero.
+
+This proves a uniform lower bound on the circulation kernel at every
+frequency. Half that bound holds on all unit edge vectors once \(K\)
+is large, for fixed \(R_1\). Otherwise compactness in frequency, \(t\)
+and unit vectors as \(K\to\infty\) gives a limiting vector in the kernel
+violating its bound. The chosen \(\lambda_0\) is continuous in \(t\).
+Parseval proves the claim for finitely supported edge data.
+
+\paragraph{Localisation.}
+Use a Lipschitz partition with \(\sum_s\chi_s^2=1\) on the physical
+plane, at scale \(D_0\gg R_1\) in lattice units. Translated tent functions
+normalised by the square root of their sum of squares suffice. Evaluate
+them at edge midpoints. For \(R_*\gg D_0\) each support meeting a
+nonzero edge, enlarged by the finite interaction range with a path
+margin, lies in a single covered chart. Express the lattice differences
+in that chart, multiply each edge by \(\chi_s\), and extend by zero on
+the complete lattice. Apply the independent-edge inequality.
+Chart transitions preserve the form and the wedge products.
+For physical differences rotate all vectors in the patch by one
+constant rotation aligning a starting spoke with its lattice label.
+Propagating labels along \(O(D_0)\) steps gives directional error
+\(O_{D_0}(q_*)\) for each unit edge. Hence replacing the ideal by actual
+finite-range coefficients costs at most
+\(C_{D_0,R_1}q_*\sum|p|^2\), by smoothness away from zero.
+
+On summing, a cross term on edges \(b,b'\) loses a factor
+\[
+ 1-\sum_s\chi_s(b)\chi_s(b')
+ =\tfrac12\sum_s|\chi_s(b)-\chi_s(b')|^2
+ \le C_{R_1}D_0^{-2}.
+\]
+Each edge occurs in boundedly many terms for this cutoff, including
+the penalty with the chosen \(K\). All paths meeting a nonzero edge
+occur in the enlarged chart. Paths with two fixed endpoints may be
+included since before localisation their sums vanish. Thus the
+recombined circulations vanish, and the area terms cancel because on each
+face the area is half the cyclic sum of wedges of vertex values,
+common edges have opposite orientations with frames related by rotations,
+and boundary values are zero. The remaining path sums give exactly
+the truncated differences. Choose \(R_1\) so the tail beyond a fixed
+multiple of \(R_1\) is small compared with the uniform edge bound,
+then \(K,D_0,R_*\), and finally \(q_*\) small. The remaining physical
+pairs have length at least \(cR_1\) by the chart inclusion. The tail
+bounds and \eqref{eq:West} with small \(\epsilon\) prove \eqref{eq:forms}.
+\end{proof}
+
+
+\subsection{Point evaluation, optimal tilt and variance}
+
+For both forms with fixed sites we have
+\begin{equation}\label{eq:pointdual}
+ |x_i|^2\le C\log(2+d_i)\mathcal M_\nu(x).
+\end{equation}
+Use the physical affine extension, or interpolate the scalar vertex
+values \(|x_i|\) for \(\nu=0\), since their differences are bounded
+by the transported differences. Compare the value at a site with
+the mean in a disc of radius \(1/4\) in lattice units. The squared
+difference is bounded by the energy on its fan, or the extension is
+zero there at a site without a full fan. From there compare successive
+dyadic annular means up to distance comparable to \(d_i\), at both
+the site and a nearest fixed site. Each squared difference costs at
+most a constant times the energy in a double annulus by scaling
+Poincar\'e in two dimensions. Compare the last means on one enclosing
+disc. The annuli have bounded overlap, so Cauchy--Schwarz along the
+chain costs one logarithm. This also proves positive definiteness.
+In a common chart the vector argument gives
+\(|D^0_e x|^2\le C\log(2+r)\mathcal M_0(x)\)
+for retained pairs, using the path bound alone at fixed range if
+needed. On a torus the enlarged disc in the lift meets boundedly many
+periods. The corresponding ordinary difference bound for physical
+fields follows from the global extension.
+
+Let \(G=K+h^2|u|^2/2\), \(A=\mathcal M+h^2 I\), identifying forms
+and matrices. Take \(h>0\) on the torus and allow \(h=0\) with fixed
+sites. By \eqref{eq:forms}, \(cA\preceq G''\preceq CA\).
+The objective in \eqref{eq:centered} grows quadratically at infinity
+in \(b\), by comparison with a Gaussian. Its Hessian is the positive
+definite covariance, so the unique minimiser is smooth in smooth
+parameters and satisfies \(\E u=0\). Differentiation is justified in
+each fixed dimension by Gaussian domination locally in the parameters.
+On the torus the minimiser is zero by lattice translations and the
+independent centred Gaussian average displacement.
+
+For any linear tilt, with density \(p\propto e^{b\cdot u-G(u)}\), we use
+\begin{equation}\label{eq:variance}
+ \operatorname{Var}_p(g)\le c^{-1}\E_p|\nabla g|_{A^{-1}}^2,\qquad
+ |x|_A^2=x^\top A x .
+\end{equation}
+Here is a proof that also gives the comparison needed below. Send
+\(v\sim p\) to \(u=T(v)\sim q\) by successive increasing conditional
+quantile maps, where \(q\) has positive continuous density with two-sided
+Gaussian bounds. In coordinate \(i\) condition on the preceding
+coordinates and match the two conditional distribution functions.
+One-dimensional change of variables in each factor gives
+\[
+ S(q)-S(p)=\E\sum_i\log\partial_iT_i
+ \le \E(\nabla G(v)-b)\cdot(u-v).
+\]
+Use \(\log s\le s-1\) and integrate by parts along that coordinate.
+Conditional log densities are integrable by the joint and marginal
+Gaussian bounds. For integration by parts multiply first by a smooth
+cutoff increasing to one, with derivative bounded by \(C/R\). The
+error is at most \(C\E(|T_i|+|v_i|)/R\) and \(\partial_i T_i\ge0\)
+permits monotone convergence. Strong convexity now gives
+\(\mathrm{Ent}(q\mid p)\ge c\E|u-v|_A^2/2\).
+Take \(q\propto e^{tg}p\) for smooth compactly supported \(g\).
+The entropy is \(t^2\operatorname{Var}_p(g)/2+o(t^2)\) and the
+expectation difference is \(t\operatorname{Var}_p(g)+o(t)\).
+Expand \(g(u)\) at \(v\) with expected remainder \(O(t^2)\) for
+fixed \(A\). Cauchy--Schwarz and \(t\downarrow0\) give
+\eqref{eq:variance}. Cutoffs extend it to the functions of polynomial
+growth used here. For a linear observable the same bound holds under
+every extra tilt. Integrating the log moment generating function twice
+gives centred Gaussian tails with the displayed variance parameter.
+
+Let \(G_0,G_1\) have optimal tilts, \(\Delta=G_1-G_0\), and write
+\(\mathcal F^\nu\) for the optimal values. Then
+\begin{equation}\label{eq:transport}
+ 0\le\mathcal F^1-\mathcal F^0+\E_0\Delta
+ \le C\E_0|\nabla\Delta-\E_0\nabla\Delta|_{A_1^{-1}}^2 .
+\end{equation}
+The middle quantity equals \(\mathrm{Ent}(p_0\mid p_1)\).
+For the upper bound transport \(p_0\) to \(p_1\) in the entropy
+inequality just proved. Subtract \(G_1(u)-G_1(v)\) expanded at \(v\).
+The resulting upper bound is the expectation of
+\(-\nabla\Delta(v)\cdot(u-v)-c|u-v|_{A_1}^2/2\), since both means
+are zero. Subtract a constant vector from the gradient and use Young's
+inequality. This argument allows different forms \(A_0,A_1\).
+
+\subsection{The torus integral and its derivatives}\label{sec:torus}
+
+The scalar nearest-neighbour form on \(\mathbb T_M\) has eigenvalues
+comparable to \(|j|^2/M^2\) for centred frequency indices \(j\), as
+seen already from the two basis directions for the lower bound.
+Gaussian integration with \eqref{eq:forms} gives \(|f|\le C\) since
+dyadic frequency shells contribute at most
+\(C\sum_{k\ge0}(1+k)4^{-k}\), with \(O(H_B/M^2)\) for the zero mode.
+The inverse massive form has diagonal entries \(O(H_B)\) by the
+same summation. At \(h=h_0\) put
+\(s_v=\E_{\rm per}\partial_z W_{\ell v}(u_{i+v}-u_i)\) for
+\(0<|v|\le M/4\). By \eqref{eq:West}, the difference bound and
+\eqref{eq:variance},
+\begin{equation}\label{eq:torstress}
+ |s_v|\le C\lambda(r)\log(2+r)/r,\quad
+ s_{gv}=g s_v\quad(g\in D_6),\qquad f'=-\tfrac12\sum_v s_v\cdot v .
+\end{equation}
+Here \(D_6\) is the symmetry group of the hexagon, acting on sites
+and displacement vectors together. In the second derivative of the
+log integral the direct term is bounded before normalisation by
+\(C\E\sum_e\lambda(r)|D_eu|^2\le CM^2\). For the variance term the
+directional derivative of \(\partial_\ell K_{\rm per}\) in direction
+\(x\) is bounded by
+\(C(\sum_e\lambda(r)|D_eu|^2)^{1/2}\mathcal M(x)^{1/2}\).
+Apply \eqref{eq:variance} to get \(|f''|\le C\).
+By \eqref{eq:logder}, \eqref{eq:West} and the uniform tail bound,
+\(-\ell\partial_\ell K_{\rm per}\ge c\mathcal M\). Integration by
+parts gives
+\[
+ 2M^2=\E[u\cdot\nabla K_{\rm per}]+h_0^2\E|u|^2
+ \le C\E\mathcal M+C M^2 H_B/B^2 ,
+\]
+which proves \(\ell f'\ge c\).
+
+For the harmonic coefficient take the dual variable \(\xi\) uniform
+on a fundamental cell of \(A_2^*\), with probability measure \(d\nu\).
+Then
+\begin{equation}\label{eq:harmonic}
+ \begin{split}
+ \mathcal H_\ell(\xi)&=\sum_{v\in A_2\setminus0}
+                  (1-\cos(\xi\cdot v))V''(\ell v),\\
+ f_{\rm har}(\ell)&=\log(2\pi)-\tfrac12\int
+                  \log\det\mathcal H_\ell(\xi)\,d\nu(\xi),\qquad
+ f_\beta=f_{\rm har}+O(\beta^{-1/2}).
+ \end{split}
+\end{equation}
+Interpolate linearly between \(W\) and \(L\) at fixed \(B\). All
+intermediate energies satisfy \eqref{eq:forms} and have zero optimal
+tilt. The absolute derivative of the normalised log integral is bounded
+by \(C\beta^{-1/2}\sum_v\lambda(r)r^{-1}\log^{3/2}(2+r)\)
+by the cubic remainder and Gaussian difference tails. At the quadratic
+endpoint discrete Fourier transformation gives the Riemann sum for
+the displayed integral with truncated symbol plus \(h_0^2 I\).
+Away from zero the symbols converge uniformly and are uniformly
+positive. Near zero the eigenvalues are comparable to
+\(|\xi|^2+h_0^2\) in centred coordinates by \eqref{eq:forms}.
+The preceding dyadic estimate controls the small-frequency contribution
+uniformly, with the zero-mode term tending to zero. Passing to the
+limit proved in Appendix~\ref{app:mass} gives \eqref{eq:harmonic}.
+
+
+\section{Comparison by varying the mass}\label{app:mass}
+
+We compare \(K_0\) with \(K_{\rm per}\) in common lattice charts.
+The use of the mass and of local lattice coordinates follows
+He~\cite[Sections 8 and 10]{He}. We will prove the distance-dependent bound
+\begin{equation}\label{eq:flat}
+ |\mathcal F_{h_0}(K_0)-lf|\le C J_*,
+ \qquad J_*=k+\sum_{i\in F}(1+d_i)^{-2}\le C k H_B .
+\end{equation}
+For the last inequality assign sites to nearest fixed sites and count
+in dyadic annuli. For any of the pinned energies, decreasing the mass
+from \(h_0\) to zero costs \(ClH_B/B^2\) at most by
+\eqref{eq:pointdual}, \eqref{eq:variance} and the mass derivative below.
+
+\subsection{A coupling identity}
+
+At mass \(h\ge h_0\) match a set of free coordinates in a common chart
+to torus coordinates, allowing orthogonal frame changes. Write \(U,V\)
+for the two centred fields, \(W=U-V\) on the matched coordinates.
+There exists a coupling such that for every symmetric matrix \(D\)
+on these coordinates,
+\begin{equation}\label{eq:couple}
+ \E\langle DW,\nabla K_0(U)-\nabla K_{\rm per}(V)+h^2 W\rangle=0 ,
+\end{equation}
+where gradients are projected and expressed in the matched frames.
+Here and in this appendix \(V\) as a random field denotes torus
+displacements.
+
+To prove the identity use a simultaneous Metropolis update. For each
+field propose \(x+\delta Z\) with standard normal \(Z\), using identical
+increments on matched coordinates and independent ones elsewhere.
+Accept in each marginal with probability
+\(\min(1,\exp(J(x)-J(x+\delta Z)))\) for its negative log density \(J\),
+using independent uniform variables. Each marginal remains stationary
+by symmetry of the accepted flow. If \(a_\delta\) denotes this probability,
+\[
+ (1-a_\delta)/\delta\longrightarrow(\nabla J(x)\cdot Z)_+,\qquad
+ (1-a_\delta)/\delta\le C((1+|x|)|Z|+|Z|^2).
+\]
+The conditional mean increment divided by \(\delta^2\) therefore
+converges in marginal \(L^2\) to \(-\nabla J(x)/2\), by Gaussian
+symmetry. The matched difference changes only on a rejection, so
+\(\E|\Delta W|^2=O(\delta^3)\).
+
+Start with independent stationary marginals. Average the joint laws
+just before each of \(\lceil\delta^{-3}\rceil\) updates. Telescope
+\(W^\top DW/2\) over the updates and divide by the number of updates
+times \(\delta^2\). The endpoint and quadratic increment terms are
+both \(O(\delta)\) by the moment bounds. The linear terms have the
+limits just computed. The averaged laws are tight with fixed marginals
+and bounded fourth moments. Take a weakly convergent subsequence, using
+uniform integrability for the products with the gradients of at most
+linear growth. The linear tilts disappear since \(\E W=0\).
+This proves \eqref{eq:couple} simultaneously for a basis of symmetric
+matrices and hence for all \(D\). This limit is taken in fixed finite
+dimension. The estimates below use only the resulting identity.
+
+\subsection{Groups of sites and local estimates}
+
+For dyadic \(R\) group the sites with \(R\le d_i<2R\) by physical
+squares of side \(cR\) in lattice units. Below a fixed large depth
+use singleton groups. At a deep site a disc of a small fixed multiple
+of \(R\) contains only free sites and is covered. In its chart all
+interactions up to a sufficiently small multiple of \(R\) agree with
+the torus on an inner disc, by the retention rule. Choose first this
+disc, then the margins for the estimates below, and finally \(c\)
+small enough for the group and its enlargements to fit in it. Each
+occupied deep square has \(c'R^2\) or more free sites of comparable
+depth nearby, by chart inclusion. These neighbourhoods have bounded
+overlap at each scale and comparable depth allows boundedly many scales.
+Their contributions to \(J_*\) therefore bound the number of groups
+by \(C J_*\), including the shallow groups.
+
+Use a partition of unity \(\psi\) indexed by these groups. Take a
+function one on each group square, zero outside its slight enlargement,
+and linear in distance across the intervening strip, and add singleton
+indicators for shallow sites. Divide by the sum at each vertex, which
+is at least one. Overlapping deep supports have comparable scales.
+Thus nearest-neighbour differences are \(O(R^{-1})\), allowing a fixed
+constant at the shallow cutoff. In chart coordinates the support fits
+inside a lattice square of dyadic side comparable to \(R\), with fixed
+relative margins for enlargements. By a lattice square we mean a square
+in the two integer basis coordinates. Use a separate coupling on each
+enlarged chart.
+
+Put \(b=1+\max(0,\log(1/(hR)))\). On an inner square \(S\) of side
+comparable to \(R\) write
+\[
+ F(S)=\E\sum_S|W|^2,\quad F_c(S)=\E\sum_S|W-\bar W_S|^2,\quad
+ G(S)=\E\sum_{e\subset S,\ r=1}|D_eW|^2 .
+\]
+A bar denotes the arithmetic mean. For either field \(v=U,V\),
+\begin{equation}\label{eq:averages}
+ \E|\bar v_S|^2\le Cb,\qquad
+ |D|\,\E|\bar v_D-\bar v_S|^2\le CR^2\quad(\emptyset\ne D\subset S).
+\end{equation}
+For the second inequality apply \eqref{eq:variance} to each component
+of the linear functional. On a deterministic field, its squared norm
+times \(|D|\) is at most the sum of squared deviations on \(S\),
+bounded by \(CR^2\) times the internal edge energy by telescoping
+along rows and columns. For the first inequality the mass term alone
+suffices if \(hR\ge1\). Otherwise bound the modulus of the deterministic
+average by a constant times the average of the interpolated vertex
+moduli over a disc of radius \(CR\). This follows from the lower
+bounds on the integrals of the barycentric basis functions in a fan.
+Compare this average to the first annular average by Poincar\'e and
+then use the dyadic annuli of \eqref{eq:pointdual} out to radius \(C/h\).
+The last average squared is at most \(Ch^2\sum|v_i|^2\) by
+Cauchy--Schwarz. The lift of the disc uses only boundedly many periods
+since \(h\ge h_0\). Apply \eqref{eq:variance} to the original two
+linear components. This also gives the single-site second moment bound
+\(C(1+\log(1/h))\) for \(h\le1\), and the mass alone gives \(C/h^2\)
+for \(h\ge1\).
+
+Fix \(0<\sigma<\min(1,n-2)\). For nested comparable squares
+\(S'\subset S\) separated by a gap \(u\) larger than a fixed constant,
+we claim for \(F_\bullet=F\) and for \(F_\bullet=F_c\) that
+\begin{equation}\label{eq:interior}
+ G(S')+h^2F_\bullet(S')\le C u^{-2}F_\bullet(S)
+ +C R^2u^{-4-2\sigma}(u^{-2}+h^2)^{-1}.
+\end{equation}
+Choose \(0\le\eta\le1\) equal to one on \(S'\), vanishing within
+a fixed fraction of \(u\) of the boundary of \(S\), with Lipschitz
+constant \(C/u\). In \eqref{eq:couple} use \(DW=\eta^2(W-z)\),
+where \(z=0\) or \(z=\sum\eta_i^2 W_i/\sum\eta_i^2\).
+The latter operator is diagonal minus a symmetric rank-one matrix
+in each component. Write \(Z=W-z\). Then
+\(\E\sum_S|Z|^2\le C F_\bullet(S)\) since \(\sum\eta_i^2\gtrsim R^2\),
+and the mass term is \(h^2\E\sum\eta_i^2|Z_i|^2\).
+
+For common edges of length \(r\le c u\) let \(A_e\) be the Hessian of
+\(W_{\ell v}\) averaged between the two displacement increments.
+Direct multiplication gives
+\[
+ D_e(\eta^2 Z)^\top A_eD_eZ
+ =D_e(\eta Z)^\top A_eD_e(\eta Z)
+       -(\eta_i-\eta_j)^2 Z_i^\top A_e Z_j .
+\]
+The first terms sum to at least \(c'G(S')\) in expectation by the
+complete-lattice truncated bound, extending \(\eta Z\) by zero.
+The other terms cost at most \(Cu^{-2}F_\bullet(S)\) since
+\(\sum_v r^2\lambda(r)<\infty\). All longer forces at each site in
+the support have \(L^2\) norm at most
+\[
+ C\sum_{|v|>cu}\lambda(|v|)\sqrt{\log(2+|v|)}
+ \le C u^{-2-\sigma}
+\]
+by \eqref{eq:West}, \eqref{eq:pointdual} for differences and
+\eqref{eq:variance}, using packing for the retained pairs.
+Young's inequality with a small multiple of \(u^{-2}+h^2\) absorbs the
+mass part and gives \eqref{eq:interior}.
+
+We next obtain, on a square with a fixed relative margin,
+\begin{equation}\label{eq:unif}
+ F_c\le CR^2,\qquad G\le C,\qquad F\le CR^2 b .
+\end{equation}
+Enlarge successively to squares \(S_j\) with gaps
+\(u_j\asymp R2^{-j}\) until \(u_j\) reaches a large fixed constant.
+Partition \(S_j\) into rectangles of sides comparable to \(\gamma u_j\)
+for small fixed \(\gamma\), choosing the stopping constant accordingly.
+There are \(O_\gamma(4^j)\) rectangles. Use \eqref{eq:averages} for
+their means relative to the whole square and Poincar\'e inside each
+rectangle. With \(F_{c,j}=F_c(S_j)\) we get
+\[
+ F_{c,j}\le C_\gamma R^2 4^j+C\gamma^2 u_j^2 G(S_j)
+ \le C_\gamma R^2 4^j+C\gamma^2 F_{c,j+1}+C R^2 u_j^{-2\sigma}.
+\]
+Choose \(C\gamma^2<1/16\). At the last level singleton subsets in
+\eqref{eq:averages} give \(F_c\le CR^4\), multiplied in the iteration
+by \(O_\gamma(R^{-4})\). Summing gives the first bound. Apply
+\eqref{eq:interior} once more across a proportional gap for \(G\),
+and add the mean by \eqref{eq:averages} for \(F\).
+
+For \(x=hR\ge1\), start with \(F/R^2\le C\).
+Four more applications across fixed proportional gaps give
+\begin{equation}\label{eq:highmass}
+ F/R^2\le C(x^{-8}+R^{-2\sigma}x^{-4}),\qquad
+ G\le C(x^{-6}+R^{-2\sigma}x^{-2}).
+\end{equation}
+At each step the new \(F/R^2\) is bounded by \(Cx^{-2}\) times the
+previous one plus \(CR^{-2\sigma}x^{-4}\). The estimate for \(G\)
+uses the third such bound on the right of \eqref{eq:interior}.
+
+\subsection{Integrating the local second moments}
+
+For each group the difference of weighted second moments is
+\(T_\psi=\E\langle U+V,\psi W\rangle\). We prove
+\begin{equation}\label{eq:groupint}
+ \int_{h_0}^\infty h|T_\psi|\,dh\le C .
+\end{equation}
+On a dyadic square containing the support decompose orthogonally into
+the constant projection and differences of child and parent averages.
+At parent side \(j\) the expected squared projection norm of \(U+V\)
+is at most \(CR^2\). Apply the second estimate of \eqref{eq:averages}
+at side \(j\) for each child and sum over \(O(R^2/j^2)\) parents.
+For \(\psi W\) Poincar\'e bounds the corresponding quantity by
+\(Cj^2(G+R^{-2}F)\). Since the dyadic \(j\)'s sum to \(O(R)\),
+including the constant projection gives
+\[
+ |T_\psi|\le C R\sqrt{bF}+CR^2\sqrt{G+R^{-2}F}.
+\]
+Use \(h\,dh=x\,dx/R^2\). For \(x\le1\), \eqref{eq:unif} bounds
+\(|T_\psi|/R^2\) by \(Cb\), integrable against \(x\,dx\).
+For \(1\le x\le R^{\sigma/2}\), \eqref{eq:highmass} gives
+\(C(x^{-3}+R^{-\sigma}x^{-1})\), again with bounded integral.
+Beyond this use Cauchy--Schwarz directly with \(F\) and the single-site
+variance bound. The result for \(|T_\psi|/R^2\) is
+\[
+ C(x^{-4}+R^{-\sigma}x^{-2})
+ \begin{cases}
+ \sqrt{\log(2+R)} & x\le R,\\
+ R/x & x>R .
+ \end{cases}
+\]
+The two integrals are \(O(R^{-\sigma}\log^{3/2}(2+R))\) and
+\(O(R^{-2}+R^{-\sigma})\), respectively. For a shallow singleton
+use the point bounds up to mass one. Above one each projected force
+has \(L^2\) norm \(O(1/h)\) by \eqref{eq:West} and summability.
+Couple just the site in \eqref{eq:couple}, with \(D=I\), to get
+\(\|W\|_2=O(h^{-3})\) and \(|T_\psi|=O(h^{-4})\).
+
+The optimal value has derivative \(-h\E|u|^2\), since the derivative
+of the optimal tilt multiplies a zero mean. At large \(h\) each
+optimal value per site is \(\log(2\pi/h^2)+O(h^{-2})\), by comparison
+with the two quadratic bounds \(0\le K\le C|u|^2\) before minimising
+over tilts. The torus single-site moment is independent of position.
+Sum \eqref{eq:groupint} over the partition and integrate from infinity
+to \(h_0\) to obtain \eqref{eq:flat}.
+
+Finally compare two tori with \(B\le B'\le2B\) at common mass
+\(h\ge1/B\). A common lattice square of side \(cB\) with the same
+margins has identical short interactions. The argument from
+\eqref{eq:couple} to \eqref{eq:groupint} applies to these two tori
+with one cutoff function of total weight at least \(c'B^2\).
+By translation invariance on each torus the log integrals per site
+at mass \(1/B\) differ by \(O(B^{-2})\). Adjusting the second mass
+to \(1/B'\) costs \(O(H_B/B^2)\) per site by the point bound.
+Doubling and using a final comparable pair proves the limit and the
+last estimate of \eqref{eq:smooth}.
+
+
+\section{From lattice coordinates to physical displacements}\label{app:stress}
+
+\subsection{Rotation of the frames and the comparison error}
+
+We finish the proof of Proposition~\ref{prop:vib}. Put \(D=\mathcal B_{q_*}(Y)\).
+At each good site choose the rotation \(Q_i\) taking one labelled
+direction to the actual unit spoke. The errors on the other spokes
+are \(O(\delta_i)\). At fixed bad sites use arbitrary rotations.
+Write the physical displacement as \(Q_i u_i\), a volume-preserving
+coordinate change also preserving the mass and the infimum over tilts.
+For a retained directed pair \(e=(i,j)\) write
+\(Q_i^\top Q_j=e^{\theta_e J_0}P_{ij}\), choosing a principal angle
+and opposite signs for reversed pairs at a tie. In the intermediate
+frame put
+\[
+ \begin{split}
+ z_e&=(Q_i e^{\theta_e J_0/2})^\top(Y_j-Y_i),\qquad a_e=z_e-\ell v_{ij},\\
+ D^1_e u&=e^{\theta_e J_0/2}P_{ij}u_j-e^{-\theta_e J_0/2}u_i .
+ \end{split}
+\]
+By radiality the physical summand is \(W_{z_e}(D^1_e u)\).
+For omitted pairs use the physical vector and
+\(D^1_eu=Q_j u_j-Q_i u_i,\ D^0_e=0\). The physical form in
+\eqref{eq:forms} is understood in the rotated coordinates throughout.
+
+On a shortest path for a retained pair let \(p_e\) be the sum of
+\(\delta_i\) over its vertices including endpoints and set
+\(\sigma_e=\min(1,p_e)\). Comparing the two labels of each step gives
+\[
+ |\theta_e|+|a_e|/r\le C\sigma_e,\qquad
+ |(D^1_e-D^0_e)u|\le C\sigma_e(|u_i|+|u_j|).
+\]
+For large sums use length comparability. Set \(\sigma_e=1\) on
+omitted pairs. With equivariant paths or the average over shortest
+paths the counting in Lemma~\ref{lem:forms} gives
+\begin{equation}\label{eq:paths}
+ \sum_{\rm retained}\lambda(r)\log(2+r)p_e^2\le CD,\qquad
+ \sum_{\rm omitted}\lambda(r)\log(2+r)\le Ck .
+\end{equation}
+The first bound costs \(Cr^2 D\) before weighting per sixfold orbit,
+and \(\sum_s s^{2-n}\log(2+s)\) over dyadic \(s\) converges.
+In the second, the cost per free end is bounded by
+\(C(1+d_i)^{-n}\log(2+d_i)\), summable by packing about the closest
+fixed site. Write \(B_P=\sum_{e\in P}\lambda(r)\sigma_e^2\) for
+any group of pairs and \(B_{\rm all}\le C(D+k)\) for the total.
+
+First compare at mass \(h_0\) using \eqref{eq:transport}. Let
+\(\Psi_e^\nu\) denote the derivative of the respective summand in
+its difference variable, evaluated on the same centred random field for \(K_0\), taking \(\Psi_e^0=0\) on omitted
+pairs. For \(\Delta=K_1-K_0\),
+\[
+ \nabla\Delta=(D^1)^\top(\Psi^1-\Psi^0)+(D^1-D^0)^\top\Psi^0 .
+\]
+The first term has expected squared \(A_1^{-1}\) norm at most
+\[
+ C\sum_e\lambda(r)^{-1}\E_0|\Psi_e^1-\Psi_e^0|^2\le C H_B B_{\rm all}.
+\]
+Use the second bound of \eqref{eq:forms} by duality,
+\eqref{eq:pointdual} and the force difference bound
+\(C\lambda(r)\sigma_e(|u_i|+|u_j|)\) from \eqref{eq:West}. When the offset is large estimate the two forces separately.
+For the second term use the covariance inequality
+\begin{equation}\label{eq:forcecov}
+ \operatorname{Cov}_0(\Psi^0)\preceq C\operatorname{diag}_e(\lambda(r)I_2).
+\end{equation}
+The derivative of \(\sum b_e\cdot\Psi_e^0\)
+on \(x\) is bounded by
+\(C(\sum\lambda(r)|b_e|^2)^{1/2}\mathcal M_0(x)^{1/2}\)
+by \eqref{eq:West} and \eqref{eq:forms}. Apply \eqref{eq:variance}.
+Taking the trace after the map \(A_1^{-1/2}(D^1-D^0)^\top\)
+costs at most \(CH_B B_{\rm all}\), since each difference row has
+squared dual norm at most \(CH_B\sigma_e^2\) by \eqref{eq:pointdual}
+for the physical field. This controls the centred second term in
+\eqref{eq:transport} without comparing the two gradient forms.
+
+Taylor expansion on the lattice law \(U\) gives
+\begin{equation}\label{eq:firstorder}
+ \begin{split}
+ \E_0\Delta={}&\sum_{\rm retained}
+   \E_0[\partial_z W_{\ell v_{ij}}(D^0_e U)]\cdot a_e\\
+ &+\tfrac12\sum_{\rm retained}\theta_e
+     \E_0[\Psi_e^0\cdot J_0(P_{ij}U_j+U_i)]
+       +O(H_B B_{\rm all}).
+ \end{split}
+\end{equation}
+For small \(\sigma_e\) the pointwise remainder is at most
+\(C\lambda(r)\sigma_e^2(|U_i|^2+|U_j|^2)\) by \eqref{eq:West}.
+For larger \(\sigma_e\) this follows term by term and includes the
+omitted pairs.
+
+\subsection{Replacing local expectations by torus expectations}
+
+We show that this replacement in \eqref{eq:firstorder} costs at most
+\(CH_B(D+k)\). Assign each pair to one free endpoint and hence to
+one group of Appendix~\ref{app:mass}. Treat shallow groups and the
+pairs with \(r\ge cR\) in each deep group directly. The first summand
+per pair is bounded by \(C\lambda(r)\log(2+r)\). For the second on
+the pinned graph use Cauchy--Schwarz and \(d_j\le d_i+Cr\) to get
+\(C\lambda(r)\sqrt{\log(2+r)\log(2+R+r)}\). On the torus the second
+expectation vanishes because inversion \(V_x\mapsto -V_{i+j-x}\)
+preserves the law and the oriented difference, and negates the sum.
+The total cost per group is bounded since there are \(O(R^2)\)
+possible first ends and \(R^{2-n}\log(2+R)\) is bounded.
+
+All remaining pairs of a group \(P\) lie in a common inner square
+with their shortest paths. Use \eqref{eq:couple} at \(h_0\) in this
+chart. The path count and \eqref{eq:unif} give
+\(\E\sum_{e\in P}\lambda(r)|D_e W|^2\le C\), with \(W=U-V\)
+in common coordinates. By \eqref{eq:West} the expected absolute
+difference of the \(z\)-derivatives is at most
+\(C\lambda(r)r^{-1}\sqrt{H_B}(\E|D_e W|^2)^{1/2}\).
+Multiply by \(|a_e|\) and sum by Cauchy--Schwarz for a cost
+\(C\sqrt{H_B B_P}\). The change of force in the second term, leaving
+the endpoint sum unchanged, obeys the same bound.
+
+It remains to estimate the torus forces times \(W_i+W_j\), including
+the angle factors. Write the sum as \(\E\langle b,W\rangle\) and
+centre the forces since \(\E W=0\). The torus version of
+\eqref{eq:forcecov} gives
+\[
+ \operatorname{Cov}(b)\preceq
+ C\operatorname{diag}_i\left(\sum_{e\in P:\,e\ni i}
+                       \lambda(r)\theta_e^2 I_2\right)
+\]
+by testing against arbitrary vertex vectors and bounding the square
+of their sum by twice the sum of squares. The constant mode costs
+\(C\sqrt{H_B B_P}\) by testing constant vectors and using the point
+bounds for \(\bar W\). For the rest take the Neumann lattice Laplacian
+\(A\) on the square in the two basis directions. Then
+\[
+ |\E\langle b,W-\bar W\rangle|
+ \le\{\operatorname{tr}(A^\dagger\operatorname{Cov}(b))\,
+                        \E\langle W,AW\rangle\}^{1/2}
+ \le C\sqrt{H_B B_P}.
+\]
+Here \(A^\dagger\) inverts the nonconstant modes and kills constants.
+On a square of side \(j\) the normalised cosine products have modulus
+at most \(2/j\) and nonzero eigenvalues are at least \(c|k|^2/j^2\)
+at index \(k\), by the one-dimensional differences with free ends.
+Thus its inverse diagonal is \(O(\log(2+j))\). The other factor is
+bounded by \eqref{eq:unif}. Sum
+\(\sqrt{H_B B_P}\le1+H_B B_P\) over \(O(kH_B)\) groups.
+We have proved
+\[
+ \E_0\Delta=\sum_{\rm retained}s_{v_{ij}}\cdot a_e+O(H_B(D+k)).
+\]
+
+\subsection{Stress and area}
+
+We now prove the identity
+\begin{equation}\label{eq:stress}
+ \sum_{\rm retained}s_{v_{ij}}\cdot a_e
+       =-s_t(\mathcal A_F-l)+O(D+k).
+\end{equation}
+Count directed pairs with weight one half, averaging over all shortest
+paths. For a directed unit step \(b=(i,j)\) with label \(d\) write
+\[
+ Q_i^\top(Y_j-Y_i)/\ell=(1+\alpha_b)d+\gamma_b J_0 d,\qquad
+ \omega_b=\theta_b .
+\]
+Then \(|\alpha_b|+|\gamma_b|\le C\delta_i\) and
+\(|\omega_b|\le C(\delta_i+\delta_j)\).
+For the steps \(b_1,\ldots,b_s\) of the path express the ideal
+directions \(d_j\) in the starting lattice frame. Transport the actual
+steps to this frame and then rotate by \(-\theta_e/2\). This gives
+\begin{equation}\label{eq:pathlinear}
+ \frac{a_e}{\ell}=\sum_{j=1}^s\left[\alpha_{b_j}d_j+
+ J_0d_j\left(\gamma_{b_j}+\sum_{p<j}\omega_{b_p}
+                    -\tfrac12\sum_{p=1}^s\omega_{b_p}\right)\right]
+ +O(r p_e^2).
+\end{equation}
+For small \(p_e\) the principal angle is the sum without a wrap,
+so the error follows by Taylor expansion of the rotations. Otherwise
+bound the difference by \(Cr(1+p_e)\). By \eqref{eq:torstress}
+and \eqref{eq:paths} the total remainder costs \(O(D)\).
+
+Collect coefficients of each directed unit step, first in the
+complete lattice with the torus cutoff. Reflect paths in the line
+of this step. The step and its index are unchanged, the reflected
+coefficient vector is \(s_{gv}=g s_v\), and \(gJ_0=-J_0g\).
+Hence both the transverse and angular coefficients vanish, including
+the terms involving the sums of rotations over the path.
+The radial coefficient is the same at every directed step by translations
+and rotations. Set all \(\alpha_b=1\). The sum per site is
+\((\ell/2)\sum_v s_v\cdot v=-\ell f'\) by \eqref{eq:torstress},
+so the coefficient per directed step is \(-\ell f'/6\).
+
+At a free starting vertex \(i\) every path through the step with
+\(r\le c d_i\) is present, by the chart margin and retention rule,
+taking \(c\) sufficiently small that \(c d_i\le M/4\). Conversely the
+label at the step determines each continued path uniquely in its
+chart. For a given orbit of longer vectors there are \(O(r)\) possible
+indices and the absolute angular coefficient for each index is at
+most \(Cr\max|s_v|\), also bounding the other coefficients. With
+path averaging this count is unchanged. Therefore the missing coefficient
+per step is at most
+\[
+ C\sum_{|v|\ge\max(1,c d_i)} |v|^2
+             \lambda(|v|)\log(2+|v|)/|v|
+ \le C(1+d_i)^{1-n}\log(2+d_i).
+\]
+Its square is summable about each fixed site for every \(n>2\).
+The sum of squares of the step variables is bounded by \(CD\), so
+Cauchy--Schwarz bounds the error by \(C\sqrt{kD}\). Steps starting
+at fixed sites cost \(O(k)\) by bounded degree and the full coefficient
+bound. This counting argument also applies with coefficient
+\(-p|v|^{-p-2}v\) and no cutoff in Lemma~\ref{lem:static}, with
+a tail \(O((1+d_i)^{3-p})\).
+
+Finally \(\alpha_b=|Y_j-Y_i|/\ell-1+O(\delta_i^2)\).
+The relative area of a triangle has derivative \(2/3\) in each relative
+side length at the equilateral triangle, by symmetry and homogeneity
+of degree two. Its area there in units of \(a_0\ell^2\) is \(1/2\).
+Each free vertex has six incident faces, each internal edge has two,
+and only \(O(k)\) faces touch fixed vertices. Thus
+\begin{equation}\label{eq:arealinear}
+ \mathcal A_F-l=\tfrac13\sum_{i\in F}\sum_{j\sim i}
+              (|Y_j-Y_i|/\ell-1)+O(D+k).
+\end{equation}
+This proves \eqref{eq:stress} since \(s_t=\ell f'/2\). Combining
+\eqref{eq:transport}, \eqref{eq:flat} and \eqref{eq:stress}, and
+decreasing the mass to zero, gives \eqref{eq:compare}.
+
+For an exact lattice subset choose constant frames. The energies
+differ only on omitted pairs. Testing each centred distribution in
+the other's entropy inequality bounds the difference of the two
+optimal values by the larger absolute expected energy difference.
+Both are \(O(k)\) by \eqref{eq:West}, \eqref{eq:pointdual} and
+\eqref{eq:paths}, since both depths on omitted pairs are \(O(r)\).
+Thus only \(CJ_*+ClH_B/B^2\) remains. This proves the last assertion
+of Proposition~\ref{prop:vib}.
+
 
 \begin{thebibliography}{99}\small
 \setlength{\itemsep}{0pt}
@@ -2283,6 +4381,9 @@ atomistic models for solids}, J. Eur. Math. Soc. 24 (2022), 3505--3555.
 \bibitem{Harborth} H.~Harborth, \emph{L\"osung zu Problem 664A}, Elem. Math. 29
 (1974), 14--15.
 
+\bibitem{He} Q.~He, \emph{Orientational order in the hard-disk gas},
+\href{https://hexagonmath.org/2612.01830v3}{Hexagon 2612.01830v3} (2026).
+
 \bibitem{HeitmannRadin} R.~C.~Heitmann and C.~Radin, \emph{The ground state for
 sticky disks}, J. Stat. Phys. 22 (1980), 281--287.
 
@@ -2291,10 +4392,10 @@ breaking of rotational symmetry in the presence of defects}, Electron. J.
 Probab. 19 (2014),
 \href{https://doi.org/10.1214/EJP.v19-2971}{doi:10.1214/EJP.v19-2971}.
 
-\bibitem{Hu} K.~Hu (FormalChem Collaboration), \emph{Exact zero-gap
+\bibitem{Hu} \begingroup\raggedright K.~Hu (FormalChem Collaboration), \emph{Exact zero-gap
 crystallization for the two-dimensional untruncated Lennard-Jones (12,6)
 potential}, preprint, 23 December 2026,
-\href{https://doi.org/10.5281/zenodo.25580247}{doi:10.5281/zenodo.25580247}.
+\href{https://doi.org/10.5281/zenodo.25580247}{doi:10.5281/zenodo.25580247}.\par\endgroup
 
 \bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library},
 Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs (CPP 2020),

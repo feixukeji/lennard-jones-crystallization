@@ -20,6 +20,7 @@ STEPS = [  # name, arguments, text that must occur in the output
     ("local_constants", ["verify_local_constants.py"], "LOCAL CONSTANTS: ALL CHECKS PASSED"),
     ("pure_power_r12", ["verify_pure_power.py", C + "pure_power_r12.json"], "ALL CHECKS PASSED"),
     ("temperature_constants", ["verify_temperature_constants.py"], "TEMPERATURE CONSTANTS ALL CHECKS PASSED"),
+    ("geometry", ["verify_geometry.py"], "GEOMETRY: ALL CHECKS PASSED"),
     ("large_exponents", ["verify_large_exponents.py", C + "large_exponents.json"], "ALL CHECKS PASSED"),
 ]
 STEPS += [(f"exponents_q_{a:02d}_{a+1:02d}", ["verify_exponents.py", C + f"exponents/q_{a:02d}_{a+1:02d}.json"],

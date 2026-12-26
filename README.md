@@ -2,18 +2,31 @@
 
 Xulei Sun and Ruiyang Hu
 
-**Setting.** Particles in the plane interact through V(r) = (n r^-m - m r^-n)/(m - n) with real exponents 2 < n < m; (m, n) = (12, 6) is the Lennard-Jones potential r^-12 - 2 r^-6.
+[Paper, version 3](main.pdf) · [LaTeX source](main.tex) · [Verification programs](anc/verification/README.md) · [Lean project](anc/lean/README.md)
 
-**Results.** The paper constructs sharp linear programming certificates for every such potential and derives from them:
+Particles in the plane interact through $V(r)=(n r^{-m}-m r^{-n})/(m-n)$ for real $2<n<m$. The case $(m,n)=(12,6)$ gives $r^{-12}-2r^{-6}$.
 
-- the minimal energy per particle among all configurations (that of the optimally scaled triangular lattice) and uniqueness among periodic configurations;
-- a bound, linear in the energy excess, for the number of particles without local triangular order;
-- the order of the surface energy (N^(2-n/2), sqrt(N) log N or sqrt(N));
-- at positive temperature, local triangular order for canonical ensembles with frozen, hard-wall or periodic boundary conditions and for infinite-volume Gibbs states.
+## Results
 
-For (12, 6) the sharp energy bound was obtained earlier by M. Colbrook (doi:10.5281/zenodo.23835694) by a different construction. Section 1.4 of the paper describes the relation to this and other recent work.
+- Sharp Fourier minorants give the minimum energy per particle $e$ of the optimally scaled triangular lattice and uniqueness among periodic configurations. The paper also characterizes the stationary processes of minimum energy.
+- The number of particles failing a fixed local lattice test is bounded linearly by the energy excess. The surface energy has order $N^{2-n/2}$ for $n<3$, $\sqrt N\log N$ for $n=3$ and $\sqrt N$ for $n>3$.
+- At low temperature, for every infinite-volume Gibbs state with chemical potential in a fixed compact interval in $(e,\infty)$, the defect density and the Palm probability of a defect both lie between $c e^{-C/T}$ and $C e^{-c/T}$. The radius and tolerance in Definition 1.1 are fixed and positive.
+- The pressure agrees with an anharmonic lattice reference pressure up to $C e^{-c/T}$. The paper gives its $T\log T$ and $T$ terms. Sixfold orientational correlations tend uniformly to one for $|y|\le e^{c/T}$ with a sufficiently small $c>0$.
+- The canonical bounds separate temperature and geometry. For $B=\lfloor e^{\alpha/T}\rfloor$, sufficient conditions for exponential decay are given below. Theorem 1.10 gives the error terms at other sizes.
 
-The paper is [main.pdf](main.pdf) (source [main.tex](main.tex)). All statements have written proofs. The proofs use numerical inequalities verified with interval arithmetic. All theorems of the introduction are also formalized in Lean 4: those at zero temperature for all real exponents 2 < n < m, those at positive temperature for (12, 6). In the theorem on Gibbs states, translation invariance, which the paper quotes from the literature, is a hypothesis of the formal statement. Table 1 of the paper records which statement rests on what.
+| Boundary | Sufficient conditions in addition to the ensemble definitions |
+| --- | --- |
+| Hard walls | $\sqrt N\ge B$ for the convex domains and densities of Section 1.3 |
+| Periodic | Shortest nonzero period at least $B$ |
+| Frozen | $N/b(S)\ge B^3$ and at most $O(b(S))$ incomplete Voronoi cells, where $b(S)$ counts sites with a missing nearest lattice neighbor |
+
+The frozen estimate allows $1\le t\le t_+$ at spacing $a t^{-1/n}$. For arbitrary mobile domains permitted by Section 1.3, the bound without the incomplete-cell term holds up to the smaller scale $\lfloor e^{\alpha_1/\sqrt T}\rfloor$. The explicit bounds for (12, 6) in Theorems 1.6 and 1.7 remain available. Theorem 1.6 imposes no extra conditions on the frozen shape or shortest period.
+
+For (12, 6) M. Colbrook obtained the sharp energy bound earlier by a different construction ([preprint](https://doi.org/10.5281/zenodo.23835694)). Section 1.5 discusses related work, including the use of mass interpolation and local lattice coordinates from [Orientational order in the hard-disk gas](https://hexagonmath.org/2612.01830v3).
+
+## Proofs and formalization
+
+All results have written proofs. Table 1 lists their numerical inputs and formal coverage. The Lean 4 project covers Theorems 1.2–1.5 for all real exponents and Theorems 1.6–1.7 for (12, 6). Translation invariance is a hypothesis of the formal version of Theorem 1.7. Theorem 1.8, Corollary 1.9 and Theorem 1.10 have written proofs in Sections 11–12 and Appendices A–D, with numerical inequalities verified by interval arithmetic. The Lean project is unchanged from version 2.
 
 ## Layout
 
@@ -21,18 +34,18 @@ The paper is [main.pdf](main.pdf) (source [main.tex](main.tex)). All statements 
 | --- | --- |
 | `main.tex`, `main.pdf` | The paper |
 | `anc/verification/` | Interval verification programs, certificates, independent checks, negative tests, the replay script `replay.py` and reference logs |
-| `anc/lean/` | Lean 4.34.1 / Mathlib project; `STATUS.md` compares it with the paper statement by statement |
+| `anc/lean/` | Lean 4.34.1 / Mathlib project. Its `STATUS.md` refers to version 2 |
 
 ## Run the verification programs
 
-This needs Linux and Python 3.11 or later with `python-flint` 0.9.0, `numpy`, `scipy` and `mpmath` (reference run: Python 3.11.11, numpy 2.3.5, scipy 1.17.1, mpmath 1.3.0).
+This needs Linux and Python 3.11 or later with `python-flint` 0.9.0, `numpy`, `scipy` and `mpmath` (reference environment with Python 3.11.11, numpy 2.3.5, scipy 1.17.1, mpmath 1.3.0).
 
 ```sh
 cd anc/verification
 python3 replay.py --jobs 4
 ```
 
-Each step uses one core and less than 0.4 GB of memory. The reference run (48 steps, Intel Xeon Platinum 8562Y+) took 29 minutes with 4 jobs; the sum over all steps is 113 minutes. Almost all of the time is spent in the 23 runs of `verify_exponents.py`. See [anc/verification/README.md](anc/verification/README.md).
+Each step uses one core and less than 0.4 GB of memory. The original 48 steps took 29 minutes with four jobs on an Intel Xeon Platinum 8562Y+. Version 3 adds a 49th step, `geometry`, which takes under a second. Run it alone with `python3 replay.py --only geometry`. Almost all of the time is spent in the 23 runs of `verify_exponents.py`. See [anc/verification/README.md](anc/verification/README.md).
 
 ## Build the formal proof
 
@@ -45,15 +58,18 @@ lake build
 lake env lean Audit.lean
 ```
 
-With the prebuilt Mathlib cache the build of the project took 18 minutes on four cores; each thread needs about 2 GB of memory. The theorems depend on the axioms `propext`, `Classical.choice`, `Quot.sound` and on axioms generated by `native_decide` (36 in all, at most 25 for one theorem), so they trust the Lean compiler. See [anc/lean/README.md](anc/lean/README.md).
+With the prebuilt Mathlib cache the build of the project took 18 minutes on four cores. Each thread needs about 2 GB of memory. The theorems depend on the axioms `propext`, `Classical.choice`, `Quot.sound` and on axioms generated by `native_decide` (36 in all, at most 25 for one theorem), so they trust the Lean compiler. See [anc/lean/README.md](anc/lean/README.md).
+
+## Changes in version 3
+
+- Added the two-sided exponential defect bounds, the pressure comparison and expansion, the orientation estimate and the finite-volume bounds for general real exponents.
+- Added the proofs for arbitrary Gibbs states and the estimates for vibrations in local lattice coordinates. The explicit theorems keep their version 2 numbering.
+- Added `verify_geometry.py` to `replay.py` and supplied its reference log. Section 13.2 describes the existing formalization.
 
 ## Changes in version 2
 
-- The Lean project covers all theorems of the introduction, with the explicit constants for (12, 6); version 1 covered part of the (12, 6) theory.
-- Section 11.2 describes the formalization and where it differs from the written proofs.
-- Section 1.4 cites the preprint of S. Vaseghi on the Gaussian core model (doi:10.5281/zenodo.24694500).
-
-The theorems and their written proofs are unchanged.
+- Extended the Lean project to Theorems 1.2–1.7, including the explicit constants for (12, 6).
+- Documented the formalization and cited the preprint on the Gaussian core model ([preprint](https://doi.org/10.5281/zenodo.24694500)).
 
 ## License
 

@@ -2,15 +2,6 @@ OAI/Analysis/PlanarPacking/Cardinal.lean
 OAI/Analysis/PlanarPacking/Entire.lean
 OAI/Analysis/PlanarPacking/ExactPair.lean
 OAI/Analysis/PlanarPacking/FourierPairSupport.lean
-OAI/Analysis/PlanarPacking/GaussianSeries.lean
 OAI/Analysis/PlanarPacking/HexLattice.lean
-OAI/Analysis/PlanarPacking/LatticeGaussian.lean
-OAI/Analysis/PlanarPacking/LatticeIntegration.lean
-OAI/Analysis/PlanarPacking/LatticePoisson.lean
-OAI/Analysis/PlanarPacking/MatrixInverse.lean
-OAI/Analysis/PlanarPacking/MatrixL1.lean
-OAI/Analysis/PlanarPacking/Nodes.lean
-OAI/Analysis/PlanarPacking/Schur.lean
-OAI/Analysis/PlanarPacking/Theta.lean
-OAI/Analysis/Triangular/Energy/Theta.lean
 OAI/Analysis/PlanarPacking/KernelDerivative.lean
+OAI/Analysis/PlanarPacking/Nodes.lean

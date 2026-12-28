@@ -1,4 +1,4 @@
-# The paper and the formalization, statement by statement
+# Version 4: the paper and the formalization
 
 "Proved" means: compiled by Lean without `sorry`. Trust base: `propext`, `Classical.choice`,
 `Quot.sound`, and one axiom per `native_decide` certificate (the Lean compiler is trusted there).
@@ -33,7 +33,15 @@
 | Thm canonical (c), periodic, explicit | `LJ.Local.canonicalPeriodic` (`LJLocal/CanonPer.lean`) | proved |
 | at least `√(N/10)` defective points | `LJ.Local.defectsLower` (`LJLocal/Defects.lean`) | proved |
 | free energies, lower bounds for `E δ` | `LJ.Local.frozenFree`, `LJ.Local.hardWallFree` (`LJLocal/CanonFree.lean`) | proved |
-| Thm Gibbs (a)–(c), for translation invariant tempered Gibbs states | `LJ.Local.gibbsStates` (`LJLocal/Gibbs.lean`) | proved; translation invariance is a hypothesis |
+| Theorem 1.7 (a)–(c), (12,6), all Gibbs states | `LJ.Exp.gibbsStatesDLR` (`LJExp/AllStates.lean`) | proved |
+| Theorem 1.8, two exponential lower bounds | `LJ.Exp.defectLower` | proved for all `0 < ℓ ≤ 2a` |
+| Theorem 1.8, pressure expansion | `LJ.Exp.pressureExpansion`, `LJ.Exp.uniformPressureExpansion` | proved, including uniformity on compact intervals |
+| Theorem 1.8, vibrational limit and maximum | `LJ.Exp.vibrational_reference` | proved for every `β > 0` |
+| Theorem 1.8, two exponential upper bounds | `LJ.Exp.DefectUpper`, `LJ.Exp.ExponentialBounds` | finite-square reduction; `reference_linear` proves `C T` at `ℓ_{t₀}` and every maximizing spacing |
+| Theorem 1.8, pressure lower bound | `LJ.Exp.pressure_ge_pRef` | `p ≥ pRef − C exp(−c β)`, proved on every compact chemical potential interval |
+| Theorem 1.8, pressure upper bound | `LJ.Exp.reference_linear` | `p ≤ pRef + C T`; exponential upper estimate outstanding |
+| Corollary 1.9 | `LJ.Exp.sixfold_of_defectUpper` | proved assuming `DefectUpper`; polynomial distances treated unconditionally |
+| Theorem 1.10 | `LJ.Exp.FiniteFrozen`, `LJ.Exp.FiniteHard`, `LJ.Exp.FinitePeriodic` | proved for the size ranges below; full estimates outstanding |
 
 Not formalized:
 
@@ -100,11 +108,12 @@ lattice vectors (`HardLat.lean`).
 
 ## The theorem on Gibbs states
 
-`GibbsStates` (`LJLocal/StatementGibbs.lean`) is stated for tempered Gibbs states (DLR equations for
-all squares, tempered in the sense of Ruelle) which are translation invariant.  In the paper,
-translation invariance is quoted from Richthammer; here it is the hypothesis `Stationary P`.
-Ruelle's bounds for the correlation functions, also quoted in the paper, are not assumed: what is
-needed (finite second moments) is `second_moment`.
+`LJ.Exp.IsGibbs` in `LJExp/Defs.lean` assumes a probability law on locally finite configurations,
+finite normalizing integrals almost surely and the DLR equations in every square. A divergent
+exterior attraction gives infinite weight. Theorems `gibbsStationary` and `gibbsTempered` supply
+the two extra inputs to the intermediate lemma `LJ.Local.gibbsStates`. `toLocalGibbs` checks
+the Boltzmann factors for (12,6) on the event of absolute convergence. The conclusion
+`gibbsStatesDLR` keeps the numerical constants and `β ≥ 10^12`, `R > 0`, `0 < ε ≤ a/4`.
 
 | Step | Lean |
 |---|---|
@@ -118,10 +127,126 @@ needed (finite second moments) is `second_moment`.
 
 The proof of (c) gives `125 C(R,ε) T` for the density of the defective points.
 
-## Checks
+## General exponents at positive temperature
 
-- `lake build` from an empty build folder with prebuilt Mathlib: passed, 18 minutes on four cores.
-- `Audit.lean`: 59 theorems, no `sorryAx`; besides the three standard axioms there are 36
-  `native_decide` axioms in all, at most 25 for one theorem.  The file also checks that the theorems
-  have exactly the types defined in the statement files.
-- The sources contain no `sorry`, `axiom`, `implemented_by`, `unsafe` or `extern`.
+The following names are in `LJ.Exp` unless qualified. All exponents satisfy `2 < n < m`.
+
+| Result | Proof |
+|---|---|
+| Superstability, tail summability and exponential count moments | `super_cell`, `super_global`, `summable_iff`, `Tf_ne_top`, `exp_counts` |
+| Existence and translations for every `β > 0` | `gibbsExists`, `gibbsStationary` |
+| Temperedness and comparison of Gibbs specifications | `Maximal.tempered_of_inv`, `gibbsTempered`, `toLowGibbs` |
+| Pressure exists and is convex in `μ` | `LJ.Low.pressureExists` |
+| Equation (11.17), all `β, β' > 0`, all `μ, μ'` | `subgrad` in `Subgrad/Main.lean`; `Subgrad.abs_pair_moment` and `rootedEnergy_mean` justify the energy density |
+| Defect counts in Borel windows at arbitrary positive spacing | `measurableSet_defectAt`, `defectCount_mean`, `defect_restrict` |
+| Estimates uniform over `β ≥ 1`, `\|μ\| ≤ M`, and all states | `uniform_second`, `uniform_pairs`, `uniform_attraction`, `pressure_size`, `pressure_size_shift` |
+| Pressure expansion uniform on a compact interval in `(e,∞)` | `Rescale.scaled_convex`, `Rescale.convex_uniform`, `uniformPressureExpansion` |
+| Static estimates, all `t ≥ 1` | `Static.interior`, `Rescale.compressed_excess` for `t > 1`, `defect_le_excess` |
+| Uniform estimates at `μ = μ_t` in a compact interval above `e` | `grand_excess_le`, `defect_linear`, `defect_power` (intensity at most `C T / ε²`), `density_rate` |
+| Midpoint Prékopa–Leindler and its consequences | `Transport.midpoint_haar`, `Transport.upper_tail`, `Transport.penalty_moment` |
+| Torus curvature, point moments, bond tails | `Vibration.torus_strong`, `Vibration.point_moment`, `Vibration.torus_inputs`, `Transport.bond_tail` |
+| Vibrational limit with error `C M^(-1/3)`, continuity and maximum | `Vibration.fB_limit`, `vibrational_reference` |
+| Exponential approximation on a restricted torus and comparison of two cutoffs | `Transport.energy_eq`, `Transport.physical_approximation`, `Transport.cutoff_comparison` |
+| Uniform boundedness of `fBeta`, quadratic gap in density, comparison of defect tests | `Reference.bounded`, `Reference.gap`, `Reference.maxima`, `Reference.transfer` |
+| Torus trial, labels, removal of periodic interactions and packing into squares | `Trial.retained_mass`, `Trial.unique_labels`, `Trial.move_energy`, `Trial.patch_pressure` |
+| Exponential lower bound for the pressure and the eroded square | `trial_lower`, `pressure_ge_pRef`, `trial_square_lower` |
+| Finite-square static charge and suppression of high-energy configurations | `Comparison.finite_excess`, `Comparison.reward_cost`, `Comparison.sectors` |
+| Centering and summation of labelled classes | `Comparison.exact_change`, `Comparison.class_bound`, `Comparison.word_bound`, `Comparison.restricted_sum` |
+| Labelling and word length at an arbitrary class mean (Appendix A) | `Labels.lemma_code`, `Labels.code_config`, `Labels.entropy_cost`, `Labels.slice_decomposition` |
+| Area, first variation and deletion of marked sites | `Faces.square_area`, `Faces.area_linear`, `Faces.labelled_comparison`, `Comparison.removal_charge` |
+| Barycenter, static cost and reduction at fixed particle count | `Dictionary.Fiber.Facts.kept_log`, `Comparison.mean_cost`, `Comparison.class_price`, `Comparison.matched_test` |
+| Pinned torus and exact lattice pieces | `Pinned.point_diff`, `Pinned.uniform_cut`, `Pinned.lattice_upper`, `Pinned.lattice_vibrations` |
+| Perturbed torus with explicit hypotheses on the first and second variations | `Pinned.perturbed_cut`, `Pinned.stress_cut` |
+
+For the uniform expansion put `b = β t`, `s = t^((m−n)/n)`. At fixed `b` the logarithm of the
+rescaled weight is affine in `s` plus `−2N log(s)/(m−n)`. Convexity and a finite covering upgrade
+pointwise convergence to uniform convergence. The static comparison uses the same change of
+variables at `s = 1`, `s` and `2s−1`. The area error disappears in the thermodynamic limit.
+
+For the torus, a comparison of independent blocks on a common multiple of two periods gives
+the limit, using a point second moment of order `M^(2/3)`. At an exponentially growing period
+the probability of a large nearest-neighbor difference is exponentially small. On the remaining
+set, summing the first derivatives gives zero for each offset, so the actual interaction can
+be used inside the integral with the prescribed range and mass. The resulting estimate is for
+displacements with fixed lattice labels.
+
+To prove the pressure lower bound, the trial also restricts the site displacements to order
+`M^(2/3)` in scaled variables. The map to particles in a parallelogram has disjoint permuted
+images, cancelling the factorial. Across a cut the energy error per site is `O(M^(-d))`,
+`d = min(1/3,(n−2)/2)`. Translated parallelograms give the required trial in large squares.
+
+`defect_square` compares a rewarded square of side `L` with a free square of side `L−3`.
+The free lower estimate is proved. For the upper estimate, tile the plane with separated
+copies of a configuration and compare three compressions. This gives `finite_excess`, with
+an explicit collar of width `2^(1/(m−n))`. Comparing `β` with `β/2` then bounds the
+high-energy part of the rewarded integral by `exp(−L²)` times the eroded free integral
+with the same Poisson prefactor.
+
+For the remaining particle counts Lean chooses `s` so that `r_s (L + collar)² = N`.
+The application of the labelling lemma uses the actual Boltzmann barycenter of each class.
+The centering inequality allows any linear tilt. The proof bounds the cost of deleting the
+marked failures and sums over fixed positions, code words and particle counts.
+
+For a piece of a single triangular lattice, `Pinned.lattice_upper` bounds the tilted log
+integral above by `l fBeta + C k (1 + log B)`. Here `B` bounds the diameter in lattice units,
+there are at most `B²` sites, `l` are free, and `k ≥ 1` are pinned. The piece can have holes;
+every free site must have all lattice offsets of length at most `R/4` present, for a fixed
+`R` chosen in the proof. A common translation, rotation or reflection is allowed.
+[`lattice_vibrations`](LJExp/Pinned/Price.lean#L47) applies this to exactly embedded retained
+means. `Comparison.matched_area` controls the occupied area and the strain after deletion;
+`Comparison.vibrations_of_area` absorbs a bounded nonnegative coefficient of the area correction.
+
+**Open estimate for Theorem 1.8.** The implication `Comparison.of_vibration` has one
+premise, [`KeptUpper`](LJExp/Comparison/Vibration.lean#L21). For matched counts and
+`L = exp(α β)`, the infimum over linear tilts of the log integral on the retained sites
+must be at most `l fBeta + J log(2L) (k + strain) + J L^(2−d)`, with `d > 0`.
+Here `l` and `k` are the free and fixed counts. The precise integral is
+[`keptTilt`](LJExp/Comparison/Kept.lean#L38) and the bound is
+[`Vibrations`](LJExp/Comparison/Price.lean#L21). It concerns general labelled means, including
+distortions and holes. The torus estimates alone do not give this bound.
+`matched_of_vibration` and `exponential_of_matched` prove the two implications from this
+estimate to the matched canonical bound and then to `ExponentialBounds`.
+`Comparison.LabelledUpper` is an alternative sufficient condition.
+
+**Orientation.** `Six.measurable_mark` and `Six.product_integrable` concern the mark with the
+specified tie rule. `sixfold_polynomial` bounds the loss of the real part of the correlation by
+`C ((1+|y|)² + q⁻²) / β` for `0 < q ≤ 10⁻⁵`. For every `0 < α < 1/2`, `sixfold_polynomial_uniform`
+gives convergence of the complex correlation to one uniformly for `|y| ≤ β^α` and
+`β^(-α) ≤ q ≤ 10⁻⁵`. `SixFold.uniform` proves the last sentence of Corollary 1.9 from its
+displayed estimate.
+
+**Finite systems.** In `LJ.Exp.Finite`, `frozen_linear` and `periodic_linear`
+give `C/β` at all sizes and `exp(−r β)` for `N ≤ α β`. The hard-wall estimate
+`hard_linear` gives `C (b_n(√N) + 1/β)`. A symmetric disc trial cancels the first
+variation and matches the volume estimate at order `N log β`.
+Put `d = β^(1/(n-2))` for `2 < n < 3`, `d = β(1 + log β)` for `n = 3`, and `d = β` for `n > 3`.
+Then `b_n(d) ≥ 1/β` (`linearRadius_spec`). The following are unconditional:
+
+| Proof | Range in which the geometric error of Theorem 1.10 suffices |
+|---|---|
+| `frozen_linear_size` | `N ≤ β d² b(S)` or `N ≤ (β d²)²`, all `u ≥ 1`, without an incomplete-cell term |
+| `hard_linear_size` | all `1 ≤ u ≤ min(√N,d)`, in particular the stated error if `√N ≤ d` |
+| `periodic_linear_size` | all `1 ≤ u ≤ d`, in particular the stated error if `w_Γ ≤ d` |
+
+The geometric and probabilistic inputs include `hard_cut`, `frozen_cut`, `periodic_cut`,
+`absolute_exterior` and `conditioned_piece`. `of_levels` in `Finite/SharpMain.lean`
+still requires a comparison of sublevel volumes for each boundary condition. The
+available volume ratio bound `exp(C N)` is too large in the intermediate energy range.
+The three sufficient conditions are defined in [LevelReduction.lean](LJExp/Finite/LevelReduction.lean#L64).
+For `3 D N E < r ≤ δ N/s`, [BandVolumes](LJExp/Finite/VolumeRatio.lean#L149) requires
+the volume of `{H > N E, U − c − θ H ≤ r}` to be at most `exp(D s N E)` times
+the volume of `{U − c ≤ r + D N E}`. Both sets are restricted to the same labelled domain.
+
+### Conventions checked against the paper
+
+- The orthogonal map in `Gen.Regular` can have either determinant. Composing with a reflection of the triangular lattice and relabelling the sites gives a rotation with the same errors.
+- `fB` uses `B = k+1`, `M = 100 B`, the mass `1/B` and `0 < |v| ≤ M/4`. `κ` denotes the cutoff parameter. The defect test uses a separate tolerance `ε`. `ExponentialBounds` tests every maximizing spacing and the zero-temperature spacing.
+- `SixFold` evaluates the mark at `ℓ y`, with lexicographic ties. The six oriented cross products specify the cyclic order for sufficiently small `q`: the six positive turns are close to `π/3` and sum to `2π`.
+- `FiniteFrozen` uses Borel mobile domains, closed Voronoi cells modulo area zero, and counts defects of the mobile particles in the full configuration. Only the shorter range omits the incomplete-cell term for every domain. `FiniteHard` uses the perimeter bound from `HardBox`; `FinitePeriodic` counts the full periodic lift. `bn` distinguishes `n < 3`, `n = 3` and `n > 3`. The separate positive exponents can be reduced to their minimum because `bn` is nonincreasing for `u ≥ 1`.
+
+### Source and checks
+
+`LJLow/` comes from *Two-dimensional Lennard-Jones crystals at low temperature* by the same authors.
+`LJExp/Maximal.lean` adapts its `GinJ` argument to the present grid counts. `Audit.lean` checks
+the main statement types. `AuditLibrary.lean` checks every declaration in the imported project
+modules against the three standard axioms and the exact list of 36 original certificate axioms.

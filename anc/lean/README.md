@@ -1,6 +1,8 @@
 # Lean formalization
 
-Lean 4.34.1 with Mathlib (revision pinned in `lakefile.toml`). The project formalizes the theorems of the paper: those of Sections 5 to 8 for all real exponents 2 < n < m, with the explicit constants for (12, 6), and those on positive temperature for V(r) = r^-12 - 2 r^-6. Below, e is the energy per particle of the optimal triangular lattice and "excess" means E(X) - eN. `STATUS.md` compares the paper with the formalization statement by statement, says where the proofs differ and what is not formalized.
+The Lean formalization is by Ruiyang Hu and Xulei Sun. It uses Lean 4.34.1 and the Mathlib revision pinned in `lakefile.toml`. [Coverage](STATUS.md) lists the statements, hypotheses and differences between the formal and written proofs.
+
+The project proves Theorems 1.2–1.7, the exponential lower bounds and the uniform pressure expansion of Theorem 1.8. Theorem 1.7 applies to every Gibbs state of the (12, 6) potential. The pressure and defect results in `LJExp` allow all real exponents `2 < n < m`. Lean proves existence of the vibrational limit and of a reference maximizer, and `p ≥ pRef − C exp(−c β)`. On compact intervals above `e`, the upper bounds for defect intensity, Palm probability and `p − pRef` are currently `C / β`. The exponential upper bounds require a further finite-volume estimate.
 
 ## Build
 
@@ -8,13 +10,16 @@ Lean 4.34.1 with Mathlib (revision pinned in `lakefile.toml`). The project forma
 lake exe cache get
 lake build
 lake env lean Audit.lean
+lake env lean AuditLibrary.lean
 ```
 
-With the prebuilt Mathlib cache the build took 18 minutes on four cores; each thread needs about 2 GB of memory (set `LEAN_NUM_THREADS` if memory is short). `Audit.lean` prints the axioms and the statements of the main theorems.
+Run the commands from this directory. Set `LEAN_NUM_THREADS=4` to use four threads. The first command fetches the Mathlib cache. `Audit.lean` checks the main theorem types and prints their axioms. `AuditLibrary.lean` checks each project declaration, including private and generated declarations, and fails on any unexpected axiom. Set `LJ_AUDIT_VERBOSE=1` to print each declaration and its dependencies.
+
+A build of all project modules with four threads took 27 minutes 27 seconds, with Mathlib already in the cache. The library audit covered 14,528 declarations, of which 11,460 are theorems. Of these declarations, 14,089 use only `propext`, `Classical.choice` and `Quot.sound`. The other 439 also use some of the 36 `native_decide` certificate axioms.
 
 ## Where to read the statements
 
-The definitions and statements are in `LJ/Statement.lean`, `LJ/StatementMinorant.lean` and the files `LJLocal/Statement*.lean`. They use only Mathlib notions; the spacing a and the energy e are defined by lattice sums. `Audit.lean` checks that each theorem has the type given there.
+See `LJ/Statement.lean`, `LJ/StatementMinorant.lean`, `LJLocal/Statement*.lean`, `LJExp/Defs.lean`, `LJExp/AllStates.lean`, `LJExp/UniformExpansion.lean` and `LJExp/Statements.lean`. The spacing `a` and energy `e` are defined by lattice sums.
 
 All real exponents 2 < n < m, namespace `LJ.Gen`:
 
@@ -39,7 +44,7 @@ The potential (12, 6):
 | `LJ.Local.numericalValues` | a = 0.990193636... and e = -3.382123478611... |
 | `LJ.Local.defectsLower` | At least sqrt(N/10) defective points |
 | `LJ.Local.frozenFree`, `hardWallFree` | Free energies |
-| `LJ.Local.gibbsStates` | Theorem 1.7 for translation invariant tempered Gibbs states |
+| `LJ.Exp.gibbsStatesDLR` | Theorem 1.7, including translation invariance, for all Gibbs states |
 | `LJ.Local.stationaryGround` | Theorem 1.3 (c) |
 | `LJ.energyBound` | E(X) > eN for every set of N >= 2 points, and min E/N tends to e |
 | `LJ.periodicUniqueness` | Among periodic configurations only isometric copies of the optimal triangular lattice have energy e per particle |
@@ -51,7 +56,29 @@ The potential (12, 6):
 | `LJ.Local.hardWallGibbs` | Positive temperature, hard walls |
 | `LJ.Local.periodicGibbs` | Positive temperature, periodic boundary conditions |
 
-The constants in the statements from `LJ.energyBound` on are not explicit. In Theorem 1.7 translation invariance, which the paper quotes from Richthammer, is a hypothesis.
+Positive temperature for all real `2 < n < m`, namespace `LJ.Exp`:
+
+| Name | Content |
+| --- | --- |
+| `gibbsExists`, `gibbsStationary`, `gibbsTempered` | Existence, translation invariance and almost sure temperedness |
+| `subgrad` | Equation (11.17), with both parameters varied |
+| `defectLower` | Theorem 1.8, lower bounds at every spacing in `(0, 2a]` |
+| `uniformPressureExpansion` | Theorem 1.8, expansion with uniform `o(T)` on compact intervals |
+| `vibrational_reference` | Uniform convergence of the vibrational integral, continuity and attainment for every `β > 0` |
+| `reference_linear` | Exponential lower bounds and `C T` upper bounds for defects at both choices of spacing, and `C T` error in the reference pressure |
+| `Transport.physical_approximation` | Exponentially small error for the restricted torus integral at an exponentially large period |
+| `pressure_ge_pRef`, `trial_square_lower` | Theorem 1.8, lower bound on pressure with exponential error, and its finite-square version |
+| `Comparison.sectors`, `Comparison.class_bound`, `Comparison.restricted_sum` | High-energy contribution, centering the displacements and summation over labels for the upper bound |
+| `Labels.lemma_code`, `Labels.code_config` | Measurable labelling, prefix-free words and their length bound for a class mean |
+| `Faces.square_area`, `Faces.area_linear` | Total area and its first variation for the triangles of passing stars |
+| `Pinned.uniform_cut`, `Pinned.lattice_upper`, `Pinned.lattice_vibrations` | Upper estimate for pinned pieces of one exact lattice, with the collar specified in [STATUS.md](STATUS.md) |
+| `Comparison.of_vibration` | The exponential upper estimates and Corollary 1.9, **conditional** on `Comparison.KeptUpper` |
+| `pressure_size` | Error in the finite-square pressure bounded by `C L^(-min(1/2,(n-2)/4))` |
+| `defect_linear`, `density_rate` | Uniform bounds `C T` for defects and `C √T` for the density error at the zero-temperature spacing |
+| `sixfold_polynomial`, `sixfold_polynomial_uniform` | Sixfold correlation and uniform convergence up to `β^α`, `0 < α < 1/2` |
+| `sixfold_of_defectUpper` | Deduction of Corollary 1.9 from the exponential defect upper bound |
+| `Finite.frozen_linear`, `Finite.hard_linear`, `Finite.periodic_linear` | Thermal error `C T` at every size; exponential bound for frozen and periodic systems with `N ≤ α β` |
+| `Finite.frozen_linear_size`, `Finite.hard_linear_size`, `Finite.periodic_linear_size` | Theorem 1.10 on the size ranges specified in [STATUS.md](STATUS.md) |
 
 ## Layout
 
@@ -60,6 +87,8 @@ The constants in the statements from `LJ.energyBound` on are not explicit. In Th
 | `LJ/` | Energy bound and periodic uniqueness; `LJ/Num/` proves that the checkers are sound, `LJ/Cert/` runs them; `LJ/Mix/` and `LJ/Gen/` treat general exponents |
 | `LJCheck/` | The numerical checkers, in fixed point ball arithmetic over the integers |
 | `LJLocal/` | Local order, surface energy and positive temperature |
+| `LJExp/` | Infinite-volume Gibbs states, pressure expansion and low-temperature estimates |
+| `LJLow/` | Modules from the same authors' low-temperature project used by the above proofs |
 | `OAI/` | Files copied unmodified from the OpenAI mathematics repository, see `OAI/NOTICE.md` |
 | `data/` | Input of the checkers: quadrature nodes, reference coefficients, approximate inverses |
 | `scripts/generate_data.py`, `generate_pure.py`, `generate_tau.py` | Generators of `data/`; their output is verified in Lean and need not be trusted |

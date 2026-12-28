@@ -7,10 +7,9 @@ import LJLocal.StatementFrozen
 A tempered Gibbs state is a probability measure on locally finite configurations which gives full
 mass to the tempered configurations of Ruelle and satisfies the DLR equations for all squares.
 
-The paper quotes two theorems from the literature: Ruelle's bounds for the correlation functions
-and Richthammer's theorem that every such state is translation invariant.  Here translation
-invariance is a hypothesis (`Stationary P`).  No bound for the correlation functions is assumed;
-what is needed is proved in `GibbsMoment.lean`.
+The statement in this file is an intermediate result. `LJExp/AllStates.lean`
+proves the same estimates for all Gibbs states. Translation invariance
+and temperedness are deduced from the DLR conditions in `LJExp/Defs.lean`.
 -/
 
 open MeasureTheory

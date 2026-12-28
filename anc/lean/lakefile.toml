@@ -1,6 +1,6 @@
 name = "lennardJones"
 version = "0.1.0"
-defaultTargets = ["LJ", "LJLocal"]
+defaultTargets = ["LJ", "LJLocal", "LJExp"]
 
 [leanOptions]
 autoImplicit = false
@@ -19,6 +19,12 @@ name = "LJ"
 
 [[lean_lib]]
 name = "LJLocal"
+
+[[lean_lib]]
+name = "LJLow"
+
+[[lean_lib]]
+name = "LJExp"
 
 [[lean_lib]]
 name = "LJCheck"

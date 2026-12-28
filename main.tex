@@ -36,7 +36,7 @@
 \title{Crystallization for two-dimensional Lennard-Jones type\\potentials: all exponents and positive temperature}
 \author{Xulei Sun\thanks{Yale University, \texttt{xulei.sun@yale.edu}.}
 \and Ruiyang Hu\thanks{Shanghai Jiao Tong University, \texttt{huruiyang@sjtu.edu.cn}.}}
-\date{Version 3, 25 December 2026}
+\date{Version 4, 27 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -56,9 +56,9 @@ lattice energy and periodic uniqueness. We bound the number of local
 defects linearly by energy excess and determine the order of the surface
 energy. For \((m,n)=(12,6)\) Colbrook obtained the energy bound by a
 different construction. The numerical inequalities use interval
-arithmetic. Lean proofs cover the zero-temperature theorems and the
-explicit positive-temperature bounds of Theorems~\ref{thm:canonical}
-and~\ref{thm:gibbs}, with translation invariance assumed in the latter.
+arithmetic. Lean proofs cover the zero-temperature theorems, the explicit
+positive-temperature bounds, the exponential lower bounds for defects
+and the pressure expansion on compact intervals of chemical potentials.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -190,7 +190,7 @@ configuration has been multiplied by \(a/\ell\).
 We consider three canonical ensembles of \(N\) particles. In the
 \emph{frozen boundary} ensemble, \(S\subset\ell A_2\) has \(N\) points,
 particles are fixed at all sites of \(\ell A_2\setminus S\), and the \(N\)
-mobile particles move in a set \(\Lambda\) which contains the discs of radius
+mobile particles move in a Borel set \(\Lambda\) which contains the discs of radius
 \(\ell/100\) about the points of \(S\) and is contained in the union of their
 Voronoi cells. In the \emph{hard wall} ensemble, \(\Lambda\) is a compact
 convex set of area \(N/\rho\), \(\rho\le\rho_0\), with perimeter at most
@@ -218,9 +218,10 @@ of \(N\) points has at least \(\sqrt{N/10}\) points that are
 \((R,\eps)\)-defective when \(R\ge1.3a\) and \(\eps\le a/201\).
 
 \begin{theorem}[infinite-volume Gibbs states]\label{thm:gibbs}
-Let \(\beta\ge10^{12}\), and let \(\mathsf P\) be a tempered Gibbs state for
+Let \(\beta\ge10^{12}\), and let \(\mathsf P\) be any Gibbs state for
 \(V(r)=r^{-12}-2r^{-6}\) at inverse temperature \(\beta\) and chemical
-potential \(\mu\).
+potential \(\mu\). Then \(\mathsf P\) is translation invariant. In (b) and
+(c) take \(R>0\) and \(0<\eps\le a/4\).
 \begin{enumerate}
 \item[(a)] If \(\mu<e\), the density of \(\mathsf P\) is at most
 \(e^{-\beta(e-\mu)/2}\).
@@ -278,7 +279,7 @@ uniformly in the state and in \(\mu\), we have
 \end{align}
 The second choice of \(z\) is the Palm probability of a defect.
 The same bounds hold at the spacing of the maximiser in \eqref{eq:pref}.
-The pressure has the expansion
+Uniformly on \(I\), the pressure has the expansion
 \[
  p(\beta,\mu)=p_{t_0}+Tr_{t_0}\{\log T+f_{\rm har}(\ell_{t_0})\}+o(T),
 \]
@@ -446,8 +447,9 @@ of this argument.
 
 All theorems have written proofs. The numerical inequalities use
 the ball arithmetic of Arb~\cite{Arb} in \code{anc/verification/}.
-Theorems~\ref{thm:minorant}--\ref{thm:gibbs} also have Lean~4~\cite{Lean}
-proofs with Mathlib~\cite{Mathlib}. These check numerical inequalities
+Theorems~\ref{thm:minorant}--\ref{thm:gibbs} and parts of
+Theorems~\ref{thm:exp} and~\ref{thm:expfinite} also have Lean~4~\cite{Lean} proofs with
+Mathlib~\cite{Mathlib}. These check numerical inequalities
 by compiled code through \code{native\_decide}. For general exponents
 the formal proof uses different auxiliary functions.
 Table~\ref{tab:basis} and Section~\ref{sec:computations} give the scope.
@@ -468,16 +470,21 @@ Theorem~\ref{thm:local}, general & \S\ref{sec:local} & via Theorem~\ref{thm:mino
 Theorem~\ref{thm:local}, explicit \(C(R,\eps)\) & \S\ref{sec:local} & \code{verify\_local\_constants} & yes \\
 Theorem~\ref{thm:surface} & \S\ref{sec:surface} & via Theorem~\ref{thm:minorant} & yes \\
 Theorem~\ref{thm:canonical} & \S\ref{sec:canonical} & \code{verify\_temperature\_constants} & yes \\
-Theorem~\ref{thm:gibbs} & \S\ref{sec:gibbs} & \code{verify\_temperature\_constants} & yes, see caption \\
-Thm.~\ref{thm:exp}, Cor.~\ref{cor:six} & \S\ref{sec:exp}, A--D & via \S\S\ref{sec:family}, \ref{sec:local} and geometry & no \\
-Theorem~\ref{thm:expfinite} & \S\S\ref{sec:exp}, \ref{sec:expfinite}, A--D & as above & no \\
+Theorem~\ref{thm:gibbs} & \S\S\ref{sec:gibbs}, \ref{sec:dlrall} & \code{verify\_temperature\_constants} & yes \\
+Theorem~\ref{thm:exp} & \S\ref{sec:exp}, A--D & via \S\S\ref{sec:family}, \ref{sec:local} and geometry & partial \\
+Corollary~\ref{cor:six} & \S\ref{sec:exp}, A--D & as above & conditional \\
+Theorem~\ref{thm:expfinite} & \S\S\ref{sec:exp}, \ref{sec:expfinite}, A--D & as above & partial \\
 Sticky discs (Prop.~\ref{prop:sticky}) & \S\ref{sec:family} & \code{verify\_large\_exponents} & yes, other \(h_{\rm HR}\) \\
 \bottomrule
 \end{tabular}
 \caption{Basis of the main statements. Geometry refers to \code{verify\_geometry}. ``Other \(h\)'' means that Lean proves
-the statement with a different auxiliary function. In
-Theorem~\ref{thm:gibbs} translation invariance is a hypothesis in Lean
-and is proved here in Section~\ref{sec:dlrall}.}\label{tab:basis}
+the statement with a different auxiliary function. For Theorem~\ref{thm:exp},
+Lean proves the two lower bounds in \eqref{eq:twoexp}, the uniform pressure
+expansion, the vibrational limit, attainment in \eqref{eq:pref} and
+\(p\ge p_{\rm ref}-Ce^{-c/T}\).
+The formal proof of Corollary~\ref{cor:six}
+uses the exponential upper bound in \eqref{eq:twoexp}. The ranges for
+Theorem~\ref{thm:expfinite} are given in Section~\ref{sec:lean}.}\label{tab:basis}
 \end{table}
 
 \section{Setup and the linear programming bound}\label{sec:setup}
@@ -1074,9 +1081,18 @@ disc of radius \(\alpha_e-\frac12\).
 
 \subsection{The range \texorpdfstring{\(1<q\le24\)}{from 1 to 24}}
 
-On each interval the function \(d\) is a polynomial of degree at most \(3\),
-chosen by linear programming, except that for \(q_0\ge13\) it is the cubic
-interpolant of \(D/q^2\), where \(D=(0,13.5831,-1,0,-12.115,1)\). (The finite
+On each interval \([q_0,q_0+1]\) the function \(d\) is a polynomial of
+degree at most three. For \(1\le q_0\le12\) we chose its coefficients by
+linear programming. For \(13\le q_0\le23\) we used the cubic interpolant of
+\(D/q^2\), where \(D=(0,13.5831,-1,0,-12.115,1)\), at the four nodes
+\[
+ q=q_0+\tfrac12+\tfrac12\cos((2j+1)\pi/8),\qquad j=0,1,2,3.
+\]
+The coefficients used in the verification are rational. On each interval
+the field \code{d} in the corresponding file in the
+\href{https://github.com/feixukeji/lennard-jones-crystallization}{public repository}
+under \code{anc/verification/certificates/exponents/} lists them in
+ascending powers of \(\xi=2(q-q_0)-1\). (The finite
 block of Proposition~\ref{prop:invert} is taken with \(M=168\), and with
 \(M=216\) on \([12,13]\). The program inverts it anew in each case.) The program
 \code{verify\_exponents.py} proves positivity in the two variables \((s,\xi)\)
@@ -2068,17 +2084,20 @@ wall case the surface term \(\sqrt N\) becomes \(\Sigma_n(N)\).
 
 Let \(\pi_\Lambda\) be the Poisson process of intensity one in a bounded
 region \(\Lambda\), let \(E(X)=\sum_{\{x,y\}\subset X}V(x-y)\) and
-\(W(X,\xi)=\sum_{x\in X,\,y\in\xi}V(x-y)\). A \emph{tempered Gibbs state} at
-\((\beta,\mu)\) is a probability measure \(\mathsf P\) on tempered
-configurations in the sense of Ruelle such that, for every bounded square
+\(W(X,\xi)=\sum_{x\in X,\,y\in\xi}V(x-y)\). A \emph{Gibbs state} at
+\((\beta,\mu)\) is a probability measure \(\mathsf P\) on locally finite
+configurations such that, for every bounded square
 \(\Lambda\), the conditional law of \(X_\Lambda=X\cap\Lambda\) given
 \(\xi'=X\setminus\Lambda\) has the density
 \(Z_\Lambda(\xi')^{-1}e^{-\beta(E(X_\Lambda)+W(X_\Lambda,\xi')-\mu\#X_\Lambda)}\) with
-respect to \(\pi_\Lambda\). The \((12,6)\) potential is superstable and lower
-regular. Hence such states exist and their correlation functions are bounded
-by powers of a constant (Ruelle~\cite{Ruelle}), and every one of them is
-translation invariant by Richthammer's theorem~\cite[Theorem~2 and Lemmas~2,
-4]{Richthammer}. Let \(\rho\) be the density of \(\mathsf P\), \(g_2(x-y)\) its
+respect to \(\pi_\Lambda\), with \(Z_\Lambda(\xi')\) finite almost surely.
+Section~\ref{sec:dlrall} proves existence, translation invariance and
+almost sure temperedness for all \(2<n<m\). For tempered states,
+translation invariance also follows from Richthammer's
+theorem~\cite[Theorem~2 and Lemmas~2, 4]{Richthammer}.
+The \((12,6)\) potential is superstable and lower regular, so the correlation
+functions are bounded by powers of a constant~\cite{Ruelle}.
+Let \(\rho\) be the density of \(\mathsf P\), \(g_2(x-y)\) its
 second correlation function (the density of ordered pairs of particles), and \(\rho_u\) the density of the particles which
 are \((R,\eps)\)-defective at spacing \(\ell\), where \(\ell=a\) if \(\mu<e\) and
 \(\mu=\mu_t\), \(\ell=at^{-1/6}\), otherwise.
@@ -2364,7 +2383,10 @@ and Corollary~\ref{cor:pure} give \eqref{eq:identityt} with the
 minorant of Remark~\ref{rem:canonical}. Its lattice sum is \(2g_t\)
 and \(2g_t-h_\ell(0)/2=\mu_t\), by the two zero-mode values there.
 Hence \(\mathcal D_t\) dominates \(t\) times the frozen excess at \(a\)
-after rescaling. The new exterior interaction is nonpositive. Also
+after rescaling. For \((12,6)\) the two minorants needed here and in
+Appendix~\ref{app:convex} are given directly by
+Propositions~\ref{prop:lj} and~\ref{prop:pure}.
+The new exterior interaction is nonpositive. Also
 \(\#S=r_t|Q|+O(u)\) and \(H(S)=e_t\#S+O(S_n(u))\).
 In fact each strip at depth between \(j\) and \(j+1\) contains
 \(O(u)\) lattice sites by covering the boundary of the inner convex
@@ -2398,7 +2420,8 @@ most \(b_{q_*}\) plus twice the number of short pairs. For the other
 pairs the matrix of upper bounds between cells has bounded row sums,
 which proves the claim by \(2ab\le a^2+b^2\).
 
-Now form \(D_p^J\) with \(N=\#G\). Apply Theorem~\ref{thm:ground}(a)
+Now form \(D_p^J\) with \(N=\#G\). For \(m>6\) take \(p=m\) and
+estimate \(D_p^J\) directly below. For \(m\le6\) apply Theorem~\ref{thm:ground}(a)
 to \(G\) scaled by the optimal spacing for the exponents \((p,m)\),
 where \(p>\max(m,6)\). The result is
 \[
@@ -2437,6 +2460,23 @@ second term of \eqref{eq:oneway} costs at most \(t\mathcal D_t/2\).
 
 
 \subsection{The upper bound with a reward for each failure}
+
+\paragraph{Choice of constants.}
+Work first in a fixed neighbourhood of \([1,t_+]\) where the lattice
+lower bound of Lemma~\ref{lem:forms} holds. Choose the range \(R_1\)
+large, then the circulation penalty \(K\), the localisation scale
+\(D_0\gg R_1\) and the distance \(R_*\gg D_0\). Choose \(q_*\) small
+enough for the chart and coefficient estimates at these scales, then
+the cutoff parameter \(\epsilon\) small. Reduce \(\eta\) as needed in
+Lemma~\ref{lem:static}. In Lemma~\ref{lem:code} choose \(\epsilon_0\)
+small in terms of \(q_*\) and with \(\epsilon_0/(1-\epsilon_0)<\epsilon\).
+Fix \(\tau_0\ll q_*\), then \(R_0\gg R_*\) so that
+\(C_{\tau_0}\beta R_0^{2-n}\mathcal D_t\) uses at most a quarter of
+the positive term from Lemma~\ref{lem:static} in the scaled energy.
+The coefficient in \(b_{\tau_0}\le C_{\tau_0}\mathcal D_t\) is
+independent of \(R_0\). Finally choose \(0<\tau<\tau_0\) sufficiently
+small, then \(\alpha\) small, also requiring \(\alpha<\gamma/8\) in
+Section~\ref{sec:trial}, and take \(\beta\) large.
 
 For a separated configuration \(Y\) let \(F\) be a set of \(l\) sites
 far from all bad sites at tolerance \(q_*\). Fix the other \(k\) sites.
@@ -2658,6 +2698,8 @@ finitely many steps. Now \(W_j\le CM_i(1+|i-j|)^d\), whence
  \sup_i\Prob(n_i>s)\le C e^{-c\beta s^{p_0}}\qquad(s\ge C).
 \end{equation}
 Free finite boxes satisfy the same estimate by empty extension.
+For each fixed \(0<\beta<1\) the same proof gives the bound with
+constants depending on \(\beta\).
 
 \paragraph{Densities and existence.}
 Specifying one or two ordered positions in the conditional integral
@@ -2715,6 +2757,20 @@ We used the pair density bound,
 and \(\|\nabla\lambda_R\|_2^2=2\pi/\log(R/r_0)\).
 By \(x\ge1+\log x\), the sequence \(\E F(X+jv)\), \(j\in\Z\),
 is convex and bounded, hence constant.
+
+\paragraph{Temperedness.}
+Write \(B_l=\{-l,\ldots,l\}^2\). For \(A>0\) call \(i\in B_L\)
+exceptional if the average of \(n_j^2\) on some \(i+B_l\), \(0\le l\le L\),
+exceeds \(A\). Choose one such square at each exceptional centre.
+Repeatedly retain a largest remaining square and discard all squares
+meeting it. The retained squares are disjoint in \(B_{2L}\), and
+doubling their radii covers all exceptional centres. Thus \(A\) times
+the number of these centres is at most \(4\sum_{j\in B_{2L}}n_j^2\).
+Taking expectations and using translation invariance bounds the
+probability that \(0\) is exceptional by \(16\E n_0^2/A\).
+Let \(L\to\infty\) and then \(A\to\infty\). By \eqref{eq:counts},
+\(\sup_l (\#B_l)^{-1}\sum_{j\in B_l}n_j^2<\infty\) almost surely,
+which is Ruelle's temperedness condition.
 
 \paragraph{Bulk and boundary terms.}
 Stability bounds the pressure above and the empty configuration bounds it
@@ -3138,17 +3194,16 @@ numerical tests are independent of the proofs. \emph{Negative tests}
 values for which the contacts still hold, change constants, and alter single
 formulas in copies of the programs. Every such input is rejected.
 
-\subsection{Lean}
+\subsection{Lean}\label{sec:lean}
 
-The project \code{anc/lean/} (Lean 4.34.1 with Mathlib) formalises the
-statements of Theorems~\ref{thm:minorant}--\ref{thm:gibbs} as specified
-below and several further statements. The results of
-Sections~\ref{sec:exp} and~\ref{sec:expfinite} and Appendices~A--D have
-written proofs only. The formal
-statements use only Mathlib notions. \(a\) and \(e\) are defined by lattice
+The project \code{anc/lean/} (Lean 4.34.1 with Mathlib) formalises
+Theorems~\ref{thm:minorant}--\ref{thm:gibbs}, parts of Theorem~\ref{thm:exp}
+and several further statements. The formal statements use only
+Mathlib notions. \(a\) and \(e\) are defined by lattice
 sums. The names in the first part of the following table belong to the
 namespace \code{LJ.Gen} and hold for all real \(2<n<m\). Those in the second
 part belong to \code{LJ.Local} and concern \(V(r)=r^{-12}-2r^{-6}\).
+The third part belongs to \code{LJ.Exp}.
 \begin{center}\small
 \begin{tabular}{@{}ll@{}}
 \toprule
@@ -3172,19 +3227,27 @@ Lean name & content\\
 \code{canonicalPeriodic} & Theorem~\ref{thm:canonical}(c), same constants\\
 \code{defectsLower} & at least \(\sqrt{N/10}\) defective points\\
 \code{frozenFree}, \code{hardWallFree} & free energies and lower bounds of \S\ref{sec:canonical}\\
-\code{gibbsStates} & Theorem~\ref{thm:gibbs}, translation invariant states\\
 \code{numericalValues} & the decimals of \(a\) and \(e\)\\
+\midrule
+\code{gibbsStatesDLR} & Theorem~\ref{thm:gibbs}, all Gibbs states, \((12,6)\)\\
+\code{gibbsExists}, \code{gibbsStationary} & existence and translation invariance, \(2<n<m\)\\
+\code{gibbsTempered}, \code{subgrad} & temperedness and \eqref{eq:subgrad}, \(2<n<m\)\\
+\code{defectLower} & both lower bounds in \eqref{eq:twoexp}\\
+\code{uniformPressureExpansion} & expansion in Theorem~\ref{thm:exp}, uniformly on \(I\)\\
+\code{vibrational\_reference} & limit in \eqref{eq:vibref} and maximum in \eqref{eq:pref}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-In \code{gibbsStates} translation invariance is a hypothesis. The paper obtains
-it from~\cite{Richthammer} in Section~\ref{sec:gibbs} and proves it
-in Section~\ref{sec:dlrall}. The bounds for the correlation functions
-from~\cite{Ruelle} are replaced in Lean by a proof of the required finite
-second moments.
+The Gibbs hypotheses are the conditional distributions in squares
+and almost sure finiteness of the normalising integrals.
+The proof of \code{gibbsStatesDLR} first derives translation invariance
+and temperedness, then applies \code{LJ.Local.gibbsStates}.
+The proof of \code{defectLower} works for every spacing in \((0,2a]\).
+The pressure limit and convexity in \(\mu\) are proved in
+\code{LJ.Low.pressureExists}.
 
-The formalisation differs from the written proofs in three places.
+We describe some differences between the formal and written proofs.
 \begin{itemize}
 \item \emph{General exponents.} Instead of the family of Section~\ref{sec:family}
 the project uses
@@ -3206,12 +3269,62 @@ the missing neighbours of the regular points, without Lemma~\ref{lem:hhat}.
 \item \emph{Gibbs states.} The inequalities are derived directly from the DLR
 equations, without relative entropy, and a comparison with the lattice at a
 second spacing replaces \eqref{eq:dens1} and \eqref{eq:dens2}.
+\item \emph{Pressure expansion.} Harmonic bounds for the partition
+functions give the expansion at fixed \(\mu>e\). To obtain uniformity,
+fix \(b=\beta t\), put \(s=t^{(m-n)/n}\) and rescale positions by
+writing \(x=t^{-1/n}y\). At \(\mu=\mu_t\) the energy and chemical
+potential terms in the exponent are affine in \(s\), and the log
+Jacobian is \(-2N\log s/(m-n)\). Hence
+\[
+  t^{-2/n}\beta\{p(\beta,\mu_t)-p_t\}+r_1\log b
+\]
+is convex in \(s\), since \(t^{-2/n}\beta p_t=b r_1 g_t/t\) is affine.
+The pointwise limit as \(b\to\infty\) is
+\(r_1\{\log t+f_{\rm har}(\ell_t)\}\). The secant bounds for convex
+functions give uniform convergence on compact subintervals of \(s>1\).
 \end{itemize}
-The Lean project does not include Remarks~\ref{rem:canonical} and~\ref{rem:gibbs} on general
-exponents at positive temperature, and the certificates of
-Section~\ref{sec:family}, whose place is taken by the family above.
+For \eqref{eq:vibref} the formal proof compares independent blocks on
+a common multiple of two periods. A second moment bound of order
+\(M^{2/3}\) at a site suffices for convergence, with error \(CM^{-1/3}\).
+For the trial, restrict the nearest-neighbour differences and the
+displacements at every site of the torus. Cut the torus open and pack
+the resulting parallelograms in large squares. This gives
+\(p\ge p_{\rm ref}-Ce^{-c/T}\) (\code{pressure\_ge\_pRef}).
+For the upper estimate the formal proof labels the particles, bounds
+the length of the word at the mean configuration and estimates the
+cost of deleting the marked sites. It chooses the spacing by matching
+the particle count to the area of a slightly enlarged square.
+Lean proves the area bound and the first variation of the area.
+For a subset of a single exact lattice with a fixed-width collar
+around the free sites and at least one pinned site,
+\code{Pinned.lattice\_upper} gives the upper bound
+\(l f_\beta+C k(1+\log B)\) for the centred log integral.
+The exponential upper bounds in \eqref{eq:twoexp} and \eqref{eq:presexp}
+still require the comparison for general deformed mean positions
+(\code{Comparison.KeptUpper}).
+The theorem \code{reference\_linear} gives
+\(\rho_u,\rho_u/\rho,|p-p_{\rm ref}|\le CT\) at both choices of spacing,
+uniformly on \(I\), and \code{density\_rate} gives
+\(|\rho-r_{t_0}|\le C\sqrt T\).
+The proof of \code{sixfold\_of\_defectUpper} deduces
+Corollary~\ref{cor:six} from the exponential upper bound at \(\ell_{t_0}\).
+Independently, \code{sixfold\_polynomial} bounds the loss in the real part
+of the correlation by \(CT((1+|y|)^2+q^{-2})\) for \(0<q\le10^{-5}\).
 
-The interpolation framework is taken from sixteen files of the OpenAI
+For Theorem~\ref{thm:expfinite} Lean gives \(CT\) at all sizes for
+frozen and periodic systems and \(C(b_n(\sqrt N)+T)\) for hard walls.
+For \(n<3\), \(n=3\) and \(n>3\), respectively, put
+\(d=\beta^{1/(n-2)}\), \(\beta(1+\log\beta)\) and \(\beta\).
+The geometric bounds are proved in Lean when \(N\le\beta d^2 b(S)\)
+for frozen boundaries, \(\sqrt N\le d\) for hard walls and
+\(w_\Gamma\le d\) for periodic systems. For frozen and periodic systems
+the formal proof also gives \(e^{-c\beta}\) when \(N\le\alpha\beta\).
+The full bounds have written proofs in Sections~\ref{sec:exp}--\ref{sec:expfinite}
+and Appendices~A--D.
+The coverage table in \code{anc/lean/STATUS.md} lists the intermediate
+results proved in Lean.
+
+The interpolation framework is taken from seven files of the OpenAI
 mathematics repository (Apache 2.0, unmodified, in \code{OAI/}). The numerical
 part has its own certificates and uses fixed point ball arithmetic in the
 integers. The soundness of the checkers is proved, and the checks are evaluated
@@ -3220,8 +3333,9 @@ by \code{native\_decide}. Accordingly, the axioms of the theorems are
 generated by \code{native\_decide}, \(36\) in all and at most \(25\) for a single
 theorem. This relies on the Lean compiler and runtime as well as the kernel.
 All other steps are checked by the kernel. \code{Audit.lean} prints the axioms
-and checks that the theorems have the types given in the statement files. A
-build of the project with prebuilt Mathlib took 18 minutes on four cores.
+and checks that the theorems have the types given in the statement files.
+\code{AuditLibrary.lean} checks the axiom dependencies of each declaration
+against the list of allowed axioms.
 
 \appendix
 \section{Local coordinates and the cost of labelling}\label{app:charts}

@@ -3,7 +3,7 @@ import LJExp.Finite.Conditioning
 import LJExp.Finite.Reward
 
 /-!
-# Theorem 1.10: proved ranges and outstanding comparisons
+# Theorem 1.10: preliminary size ranges and comparison criteria
 
 `frozen_uniform`, `hard_uniform`, `periodic_uniform` hold for every size,
 with the additional thermal scale `(1 + log β) / β`. `frozen_size`,
@@ -16,8 +16,8 @@ estimates in Section 12. `hard_cut`, `frozen_cut` and `periodic_cut` bound
 the mean loss of mobile attraction on a translated grid. `Comparison.of_reward` allows the two inputs to
 the canonical comparison to be supplied by partition functions.
 
-The three estimates in `Reduction` for errors smaller than the thermal
-scale are still needed for the unrestricted result.
+`Finite.canonical_all` in `LJExp.Crystallization` proves the full
+estimates using the centred integral comparison.
 -/
 
 namespace LJ.Exp.Finite

@@ -23,10 +23,10 @@ This entry point extends `LJExp.Finite.Main`.
   volumes at cost `exp (C N)`. For `r ≤ 3 D N E` the static estimate
   `TwoTemps.volume_inclusion` gives the comparison with factor one.
 
-The unrestricted exponential length scales are conditional below.
-`of_core` uses restricted integrals and `of_levels` uses only volumes.
-In the latter criterion `BandVolumes` still needs the smaller factor
-`exp (D s N E)` on `3 D N E < r ≤ δ N / s`.
+Two alternative criteria are recorded below. `of_core` uses restricted
+integrals; `of_levels` uses volumes with the factor `exp (D s N E)` on
+`3 D N E < r ≤ δ N / s`. The direct proof in `LJExp.Crystallization`
+works by comparison of the vibrational free energies.
 -/
 
 namespace LJ.Exp.Finite

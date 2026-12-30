@@ -2,7 +2,7 @@
 
 Xulei Sun and Ruiyang Hu
 
-[Paper, version 4](main.pdf) · [LaTeX source](main.tex) · [Verification programs](anc/verification/README.md) · [Lean project](anc/lean/README.md) · [Coverage](anc/lean/STATUS.md)
+[Paper, version 5](main.pdf) · [LaTeX source](main.tex) · [Verification programs](anc/verification/README.md) · [Lean project](anc/lean/README.md) · [Coverage](anc/lean/STATUS.md)
 
 Particles in the plane interact through $V(r)=(n r^{-m}-m r^{-n})/(m-n)$ for real $2<n<m$. The case $(m,n)=(12,6)$ gives $r^{-12}-2r^{-6}$.
 
@@ -26,15 +26,17 @@ For (12, 6) M. Colbrook obtained the sharp energy bound earlier by a different c
 
 ## Proofs and formalization
 
-The Lean formalization is by **Ruiyang Hu and Xulei Sun**. Table 1 and the [coverage table](anc/lean/STATUS.md) distinguish the written proofs from the results checked in Lean.
+The Lean formalization is by **Ruiyang Hu and Xulei Sun**. The [coverage table](anc/lean/STATUS.md) matches each statement of the paper to its Lean name.
 
 Lean proves Theorems 1.2–1.5 for all real exponents $2<n<m$ and Theorems 1.6–1.7 for (12, 6). Theorem 1.7 holds for every Gibbs state. The formalization derives translation invariance and temperedness from the conditional distributions and almost sure finiteness of the normalizing integrals.
 
-For general exponents, Lean proves existence of Gibbs states, the joint pressure subgradient inequality, the exponential lower bounds on defects and the uniform pressure expansion in Theorem 1.8. It proves convergence of the vibrational integral and attainment of the reference maximum for all positive temperatures. The pressure lower bound $p\ge p_{\rm ref}-Ce^{-c/T}$ is proved. On compact chemical potential intervals above $e$, the unconditional upper bound is $CT$ for $p-p_{\rm ref}$ and for defect intensity and Palm probability at both choices of spacing.
+For all real $2<n<m$, the [statements](anc/lean/LJExp/Statements.lean) and [proofs](anc/lean/LJExp/Crystallization.lean) cover the remaining three results:
 
-The labelling and code length estimates, the area bound for the triangles and the cost of deleting marked sites have Lean proofs. Lean proves the vibrational upper estimate for pieces of one exact lattice with a filled collar around the free sites and at least one pinned site. For the exponential upper bounds in Theorem 1.8 the comparison is still needed at general deformed mean positions. [KeptUpper](anc/lean/LJExp/Comparison/Vibration.lean#L21) states the remaining estimate.
+- **Theorem 1.8:** `LJ.Exp.exponentialBounds` proves the exponential pressure error and the two-sided exponential estimates for defect intensity and Palm probability at the zero-temperature spacing and every maximizing spacing. [The uniform pressure expansion](anc/lean/LJExp/UniformExpansion.lean) holds on compact chemical potential intervals above $e$.
+- **Corollary 1.9:** `LJ.Exp.sixFold` proves the real-part estimate for all displacements. `LJ.Exp.sixFoldUniform` proves uniform convergence of the complex correlation on exponentially growing discs.
+- **Theorem 1.10:** `LJ.Exp.finiteHard`, `LJ.Exp.finitePeriodic` and `LJ.Exp.finiteFrozen` prove the bounds for every positive particle number. `LJ.Exp.Finite.canonical_all` gives simultaneous constants, including both length ranges for frozen boundaries.
 
-Lean also proves uniform convergence of sixfold correlations for $|y|\le\beta^\alpha$, $0<\alpha<1/2$, and derives the exponential range of Corollary 1.9 from the exponential defect upper bound. For Theorem 1.10, Lean proves a thermal error $CT$ at every size and the stated geometric bounds on [explicit size ranges](anc/lean/STATUS.md). For frozen and periodic systems it also proves exponential decay when $N\le\alpha\beta$.
+The proofs compare vibrational integrals at general deformed mean positions using [local lattice coordinates](anc/lean/LJExp/Atlas/Main.lean). They allow holes and changes of lattice frame. The pressure argument matches particle counts to area. The canonical argument retains the signed area term and includes hard-wall densities below the equilibrium density.
 
 ## Layout
 
@@ -57,18 +59,21 @@ Each step uses one core and less than 0.4 GB of memory. The original 48 steps to
 
 ## Build the formal proof
 
-This needs the Lean toolchain manager (elan) and network access for the Mathlib cache.
+Use the Lean toolchain manager (elan). On a fresh installation, `lake exe cache get` in `anc/lean` can download the Mathlib cache before the build. With the pinned dependencies already built, run:
 
 ```sh
 cd anc/lean
-export LEAN_NUM_THREADS=4
-lake exe cache get
+export LEAN_NUM_THREADS=2
 lake build
 lake env lean Audit.lean
 lake env lean AuditLibrary.lean
 ```
 
 `Audit.lean` checks the main theorem statements. `AuditLibrary.lean` checks the transitive axiom dependencies of every project declaration against `propext`, `Classical.choice`, `Quot.sound` and the 36 existing `native_decide` certificate axioms. The certificates trust the Lean compiler and runtime in addition to the kernel. See [build instructions](anc/lean/README.md).
+
+## Changes in version 5
+
+- Completed the Lean proofs of Theorem 1.8, Corollary 1.9 and Theorem 1.10. Updated the abstract, Table 1 and Section 13.2. The theorems and their written proofs are unchanged.
 
 ## Changes in version 4
 

@@ -117,28 +117,28 @@ private lemma flow_bound (u : Tor M → Plane) (i : Tor M) (r : ℕ) :
   unfold a at *
   linarith only [h₁]
 
-/-- The last layer is uniform on an entire cyclic diagonal. -/
-theorem spread (u : Tor M → Plane) (i : Tor M) :
-    ‖layer u i (M-1) - u i‖ ^ 2 ≤ H M * (2 * gradSq u) := by
+/-- A point spread over any diagonal segment of length at most the period. -/
+theorem spread_to (u : Tor M → Plane) (i : Tor M) {N : ℕ} [NeZero N] (hN : N ≤ M) :
+    ‖layer u i (N-1) - u i‖ ^ 2 ≤ H N * (2 * gradSq u) := by
   let v := fun r => layer u i (r+1) - layer u i r
   have hz : layer u i 0 = u i := by simp [layer, pt, show ((0,0) : Tor M) = 0 from rfl]
   rw [← hz, ← sum_range_sub (layer u i)]
   have h (j : ℕ) : √(((j:ℝ)+1)⁻¹) * √(((j:ℝ)+1) * ‖v j‖ ^ 2) = ‖v j‖ := by
     rw [← Real.sqrt_mul (by positivity), inv_mul_cancel_left₀ (by positivity),
       Real.sqrt_sq (norm_nonneg _)]
-  have h₁ := sum_mul_sq_le_sq_mul_sq (range (M-1))
+  have h₁ := sum_mul_sq_le_sq_mul_sq (range (N-1))
     (fun j => √(((j:ℝ)+1)⁻¹)) (fun j => √(((j:ℝ)+1) * ‖v j‖ ^ 2))
   have e₁ (j : ℕ) : √(((j:ℝ)+1)⁻¹) ^ 2 = ((j:ℝ)+1)⁻¹ := Real.sq_sqrt (by positivity)
   have e₂ (j : ℕ) : √(((j:ℝ)+1) * ‖v j‖ ^ 2) ^ 2 = ((j:ℝ)+1) * ‖v j‖ ^ 2 :=
     Real.sq_sqrt (by positivity)
   simp only [h, e₁, e₂] at h₁
-  have h₂ : ∑ j ∈ range (M-1), ((j : ℝ)+1)⁻¹ ≤ H M := by
-    refine (sum_le_sum_of_subset_of_nonneg (range_mono (Nat.sub_le M 1))
+  have h₂ : ∑ j ∈ range (N-1), ((j : ℝ)+1)⁻¹ ≤ H N := by
+    refine (sum_le_sum_of_subset_of_nonneg (range_mono (Nat.sub_le N 1))
       (fun _ _ _ => by positivity)).trans ?_
-    simpa [harmonic, H] using harmonic_le_one_add_log M
-  have h₃ : ∑ j ∈ range (M-1), ((j : ℝ)+1) * ‖v j‖ ^ 2 ≤ 2 * gradSq u := by
+    simpa [harmonic, H] using harmonic_le_one_add_log N
+  have h₃ : ∑ j ∈ range (N-1), ((j : ℝ)+1) * ‖v j‖ ^ 2 ≤ 2 * gradSq u := by
     rw [← layers_energy u i, mul_sum]
-    refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg (range_mono (Nat.sub_le M 1))
+    refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg (range_mono ((Nat.sub_le N 1).trans hN))
       (fun _ _ _ => mul_nonneg (by norm_num) (sum_nonneg fun _ _ => localSq_nonneg _ _)))
     refine sum_le_sum fun r hr => (flow_bound u i r).trans ?_
     have := mem_range.mp hr
@@ -146,5 +146,10 @@ theorem spread (u : Tor M → Plane) (i : Tor M) :
       (fun _ _ _ => localSq_nonneg _ _)) (by norm_num)
   refine (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2).trans (h₁.trans ?_)
   exact mul_le_mul h₂ h₃ (by positivity) (zero_le_one.trans (H_one _))
+
+/-- The last layer is uniform on an entire cyclic diagonal. -/
+theorem spread (u : Tor M → Plane) (i : Tor M) :
+    ‖layer u i (M-1) - u i‖ ^ 2 ≤ H M * (2 * gradSq u) :=
+  spread_to u i le_rfl
 
 end LJ.Exp.Pinned

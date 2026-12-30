@@ -122,6 +122,32 @@ example : LJ.LowStatement.PressureExists := LJ.Low.pressureExists
 example : LJ.Exp.DefectLower := LJ.Exp.defectLower
 example : LJ.Exp.PressureExpansion := LJ.Exp.pressureExpansion
 example : LJ.Exp.UniformPressureExpansion := LJ.Exp.uniformPressureExpansion
+example : LJ.Exp.Comparison.KeptUpper := LJ.Exp.Comparison.keptUpper
+example : LJ.Exp.ExponentialBounds := LJ.Exp.exponentialBounds
+example : LJ.Exp.DefectUpper := LJ.Exp.defectUpper
+example : LJ.Exp.SixFold := LJ.Exp.sixFold
+example : LJ.Exp.FiniteHard := LJ.Exp.finiteHard
+example : LJ.Exp.FinitePeriodic := LJ.Exp.finitePeriodic
+example : LJ.Exp.FiniteFrozen := LJ.Exp.finiteFrozen
+#check @LJ.Exp.sixFoldUniform
+#check @LJ.Exp.Finite.canonical_all
+#print axioms LJ.Exp.Vibration.torus_response
+#print axioms LJ.Exp.Deformation.deformed_vibrations
+#print axioms LJ.Exp.Euclidean.transfer
+#print axioms LJ.Exp.Atlas.chart_gradient
+#print axioms LJ.Exp.Atlas.graph_pressure_wide
+#print axioms LJ.Exp.Atlas.replace_work
+#print axioms LJ.Exp.Atlas.intrinsic_error
+#print axioms LJ.Exp.Atlas.class_bound
+#print axioms LJ.Exp.Comparison.keptUpper
+#print axioms LJ.Exp.exponentialBounds
+#print axioms LJ.Exp.defectUpper
+#print axioms LJ.Exp.sixFold
+#print axioms LJ.Exp.sixFoldUniform
+#print axioms LJ.Exp.Finite.canonical_all
+#print axioms LJ.Exp.finiteHard
+#print axioms LJ.Exp.finitePeriodic
+#print axioms LJ.Exp.finiteFrozen
 #check @LJ.Exp.subgrad
 #print axioms LJ.Exp.gibbsStatesDLR
 #print axioms LJ.Exp.gibbsStationary

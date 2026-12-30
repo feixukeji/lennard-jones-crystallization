@@ -2,20 +2,24 @@
 
 The Lean formalization is by Ruiyang Hu and Xulei Sun. It uses Lean 4.34.1 and the Mathlib revision pinned in `lakefile.toml`. [Coverage](STATUS.md) lists the statements, hypotheses and differences between the formal and written proofs.
 
-The project proves Theorems 1.2–1.7, the exponential lower bounds and the uniform pressure expansion of Theorem 1.8. Theorem 1.7 applies to every Gibbs state of the (12, 6) potential. The pressure and defect results in `LJExp` allow all real exponents `2 < n < m`. Lean proves existence of the vibrational limit and of a reference maximizer, and `p ≥ pRef − C exp(−c β)`. On compact intervals above `e`, the upper bounds for defect intensity, Palm probability and `p − pRef` are currently `C / β`. The exponential upper bounds require a further finite-volume estimate.
+The project proves Theorems 1.2–1.8, Corollary 1.9 and Theorem 1.10. Theorem 1.7 applies to every Gibbs state of the (12, 6) potential. For all real `2 < n < m`, the low-temperature results include the two-sided exponential defect bounds, the pressure comparison and uniform expansion, sixfold correlations on exponentially growing discs, and the three canonical bounds for every positive particle number.
+
+For the last three statements start with [the definitions](LJExp/Statements.lean), [the proofs](LJExp/Crystallization.lean) and [the uniform expansion](LJExp/UniformExpansion.lean). The proofs include the retained-site integral estimate for general deformed mean positions.
 
 ## Build
 
+Run these commands from this directory. On a fresh installation, `lake exe cache get` can first download the Mathlib cache. Skip that step if the pinned dependencies are already built.
+
 ```sh
-lake exe cache get
+export LEAN_NUM_THREADS=2
 lake build
 lake env lean Audit.lean
 lake env lean AuditLibrary.lean
 ```
 
-Run the commands from this directory. Set `LEAN_NUM_THREADS=4` to use four threads. The first command fetches the Mathlib cache. `Audit.lean` checks the main theorem types and prints their axioms. `AuditLibrary.lean` checks each project declaration, including private and generated declarations, and fails on any unexpected axiom. Set `LJ_AUDIT_VERBOSE=1` to print each declaration and its dependencies.
+`Audit.lean` checks the main theorem types and prints their axioms. `AuditLibrary.lean` checks each project declaration, including private and generated declarations, and fails on any unexpected axiom. Set `LJ_AUDIT_VERBOSE=1` to print each declaration and its dependencies.
 
-A build of all project modules with four threads took 27 minutes 27 seconds, with Mathlib already in the cache. The library audit covered 14,528 declarations, of which 11,460 are theorems. Of these declarations, 14,089 use only `propext`, `Classical.choice` and `Quot.sound`. The other 439 also use some of the 36 `native_decide` certificate axioms.
+A clean two-thread build with prebuilt Mathlib took 65 minutes 56 seconds. The library audit checked 18,316 declarations, including 14,660 theorems, in 809 modules with declarations. Of these declarations, 17,751 depend only on the three standard axioms and 565 also use existing numerical certificates.
 
 ## Where to read the statements
 
@@ -62,6 +66,7 @@ Positive temperature for all real `2 < n < m`, namespace `LJ.Exp`:
 | --- | --- |
 | `gibbsExists`, `gibbsStationary`, `gibbsTempered` | Existence, translation invariance and almost sure temperedness |
 | `subgrad` | Equation (11.17), with both parameters varied |
+| `exponentialBounds`, `defectUpper` | Theorem 1.8, exponential pressure error and two-sided bounds for defect intensity and Palm probability at the zero-temperature spacing and every maximizing spacing; upper bounds at the zero-temperature spacing independent of the reference parameters |
 | `defectLower` | Theorem 1.8, lower bounds at every spacing in `(0, 2a]` |
 | `uniformPressureExpansion` | Theorem 1.8, expansion with uniform `o(T)` on compact intervals |
 | `vibrational_reference` | Uniform convergence of the vibrational integral, continuity and attainment for every `β > 0` |
@@ -72,13 +77,16 @@ Positive temperature for all real `2 < n < m`, namespace `LJ.Exp`:
 | `Labels.lemma_code`, `Labels.code_config` | Measurable labelling, prefix-free words and their length bound for a class mean |
 | `Faces.square_area`, `Faces.area_linear` | Total area and its first variation for the triangles of passing stars |
 | `Pinned.uniform_cut`, `Pinned.lattice_upper`, `Pinned.lattice_vibrations` | Upper estimate for pinned pieces of one exact lattice, with the collar specified in [STATUS.md](STATUS.md) |
-| `Comparison.of_vibration` | The exponential upper estimates and Corollary 1.9, **conditional** on `Comparison.KeptUpper` |
+| `Atlas.graph_pressure_wide`, `Atlas.replace_work`, `Atlas.intrinsic_error` | Comparison with the torus in local coordinates, including the signed first variation |
+| `Comparison.keptUpper`, `Comparison.of_vibration` | Bound for the centred integral of the retained sites and its application to the exponential bounds |
 | `pressure_size` | Error in the finite-square pressure bounded by `C L^(-min(1/2,(n-2)/4))` |
 | `defect_linear`, `density_rate` | Uniform bounds `C T` for defects and `C √T` for the density error at the zero-temperature spacing |
 | `sixfold_polynomial`, `sixfold_polynomial_uniform` | Sixfold correlation and uniform convergence up to `β^α`, `0 < α < 1/2` |
-| `sixfold_of_defectUpper` | Deduction of Corollary 1.9 from the exponential defect upper bound |
+| `sixFold`, `sixFoldUniform` | Corollary 1.9, the real-part estimate for every displacement and uniform convergence of the complex correlation on exponential scales |
+| `finiteHard`, `finitePeriodic`, `finiteFrozen` | Theorem 1.10 for every size, including both frozen ranges |
+| `Finite.canonical_all` | A common exponent, constant and temperature threshold for the three boundary conditions |
 | `Finite.frozen_linear`, `Finite.hard_linear`, `Finite.periodic_linear` | Thermal error `C T` at every size; exponential bound for frozen and periodic systems with `N ≤ α β` |
-| `Finite.frozen_linear_size`, `Finite.hard_linear_size`, `Finite.periodic_linear_size` | Theorem 1.10 on the size ranges specified in [STATUS.md](STATUS.md) |
+| `Finite.frozen_linear_size`, `Finite.hard_linear_size`, `Finite.periodic_linear_size` | Additional estimates on the size ranges specified in [STATUS.md](STATUS.md) |
 
 ## Layout
 

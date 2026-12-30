@@ -36,7 +36,7 @@
 \title{Crystallization for two-dimensional Lennard-Jones type\\potentials: all exponents and positive temperature}
 \author{Xulei Sun\thanks{Yale University, \texttt{xulei.sun@yale.edu}.}
 \and Ruiyang Hu\thanks{Shanghai Jiao Tong University, \texttt{huruiyang@sjtu.edu.cn}.}}
-\date{Version 4, 27 December 2026}
+\date{Version 5, 30 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -56,9 +56,7 @@ lattice energy and periodic uniqueness. We bound the number of local
 defects linearly by energy excess and determine the order of the surface
 energy. For \((m,n)=(12,6)\) Colbrook obtained the energy bound by a
 different construction. The numerical inequalities use interval
-arithmetic. Lean proofs cover the zero-temperature theorems, the explicit
-positive-temperature bounds, the exponential lower bounds for defects
-and the pressure expansion on compact intervals of chemical potentials.
+arithmetic. All the main theorems also have Lean proofs.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -447,8 +445,8 @@ of this argument.
 
 All theorems have written proofs. The numerical inequalities use
 the ball arithmetic of Arb~\cite{Arb} in \code{anc/verification/}.
-Theorems~\ref{thm:minorant}--\ref{thm:gibbs} and parts of
-Theorems~\ref{thm:exp} and~\ref{thm:expfinite} also have Lean~4~\cite{Lean} proofs with
+Theorems~\ref{thm:minorant}--\ref{thm:exp}, Corollary~\ref{cor:six} and
+Theorem~\ref{thm:expfinite} also have Lean~4~\cite{Lean} proofs with
 Mathlib~\cite{Mathlib}. These check numerical inequalities
 by compiled code through \code{native\_decide}. For general exponents
 the formal proof uses different auxiliary functions.
@@ -471,20 +469,15 @@ Theorem~\ref{thm:local}, explicit \(C(R,\eps)\) & \S\ref{sec:local} & \code{veri
 Theorem~\ref{thm:surface} & \S\ref{sec:surface} & via Theorem~\ref{thm:minorant} & yes \\
 Theorem~\ref{thm:canonical} & \S\ref{sec:canonical} & \code{verify\_temperature\_constants} & yes \\
 Theorem~\ref{thm:gibbs} & \S\S\ref{sec:gibbs}, \ref{sec:dlrall} & \code{verify\_temperature\_constants} & yes \\
-Theorem~\ref{thm:exp} & \S\ref{sec:exp}, A--D & via \S\S\ref{sec:family}, \ref{sec:local} and geometry & partial \\
-Corollary~\ref{cor:six} & \S\ref{sec:exp}, A--D & as above & conditional \\
-Theorem~\ref{thm:expfinite} & \S\S\ref{sec:exp}, \ref{sec:expfinite}, A--D & as above & partial \\
+Theorem~\ref{thm:exp} & \S\ref{sec:exp}, A--D & via \S\S\ref{sec:family}, \ref{sec:local} and geometry & yes \\
+Corollary~\ref{cor:six} & \S\ref{sec:exp}, A--D & as above & yes \\
+Theorem~\ref{thm:expfinite} & \S\S\ref{sec:exp}, \ref{sec:expfinite}, A--D & as above & yes \\
 Sticky discs (Prop.~\ref{prop:sticky}) & \S\ref{sec:family} & \code{verify\_large\_exponents} & yes, other \(h_{\rm HR}\) \\
 \bottomrule
 \end{tabular}
 \caption{Basis of the main statements. Geometry refers to \code{verify\_geometry}. ``Other \(h\)'' means that Lean proves
-the statement with a different auxiliary function. For Theorem~\ref{thm:exp},
-Lean proves the two lower bounds in \eqref{eq:twoexp}, the uniform pressure
-expansion, the vibrational limit, attainment in \eqref{eq:pref} and
-\(p\ge p_{\rm ref}-Ce^{-c/T}\).
-The formal proof of Corollary~\ref{cor:six}
-uses the exponential upper bound in \eqref{eq:twoexp}. The ranges for
-Theorem~\ref{thm:expfinite} are given in Section~\ref{sec:lean}.}\label{tab:basis}
+the statement with a different auxiliary function.
+Section~\ref{sec:lean} describes the other differences.}\label{tab:basis}
 \end{table}
 
 \section{Setup and the linear programming bound}\label{sec:setup}
@@ -3197,8 +3190,8 @@ formulas in copies of the programs. Every such input is rejected.
 \subsection{Lean}\label{sec:lean}
 
 The project \code{anc/lean/} (Lean 4.34.1 with Mathlib) formalises
-Theorems~\ref{thm:minorant}--\ref{thm:gibbs}, parts of Theorem~\ref{thm:exp}
-and several further statements. The formal statements use only
+Theorems~\ref{thm:minorant}--\ref{thm:exp}, Corollary~\ref{cor:six},
+Theorem~\ref{thm:expfinite} and several further statements. The formal statements use only
 Mathlib notions. \(a\) and \(e\) are defined by lattice
 sums. The names in the first part of the following table belong to the
 namespace \code{LJ.Gen} and hold for all real \(2<n<m\). Those in the second
@@ -3232,9 +3225,12 @@ Lean name & content\\
 \code{gibbsStatesDLR} & Theorem~\ref{thm:gibbs}, all Gibbs states, \((12,6)\)\\
 \code{gibbsExists}, \code{gibbsStationary} & existence and translation invariance, \(2<n<m\)\\
 \code{gibbsTempered}, \code{subgrad} & temperedness and \eqref{eq:subgrad}, \(2<n<m\)\\
-\code{defectLower} & both lower bounds in \eqref{eq:twoexp}\\
+\code{exponentialBounds} & \eqref{eq:twoexp} and \eqref{eq:presexp}, both choices of spacing\\
+\code{defectLower} & lower bounds in \eqref{eq:twoexp}, every spacing in \((0,2a]\)\\
 \code{uniformPressureExpansion} & expansion in Theorem~\ref{thm:exp}, uniformly on \(I\)\\
 \code{vibrational\_reference} & limit in \eqref{eq:vibref} and maximum in \eqref{eq:pref}\\
+\code{sixFold}, \code{sixFoldUniform} & Corollary~\ref{cor:six}\\
+\code{finiteFrozen}, \code{finiteHard}, \code{finitePeriodic} & Theorem~\ref{thm:expfinite}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -3243,7 +3239,6 @@ The Gibbs hypotheses are the conditional distributions in squares
 and almost sure finiteness of the normalising integrals.
 The proof of \code{gibbsStatesDLR} first derives translation invariance
 and temperedness, then applies \code{LJ.Local.gibbsStates}.
-The proof of \code{defectLower} works for every spacing in \((0,2a]\).
 The pressure limit and convexity in \(\mu\) are proved in
 \code{LJ.Low.pressureExists}.
 
@@ -3299,28 +3294,23 @@ For a subset of a single exact lattice with a fixed-width collar
 around the free sites and at least one pinned site,
 \code{Pinned.lattice\_upper} gives the upper bound
 \(l f_\beta+C k(1+\log B)\) for the centred log integral.
-The exponential upper bounds in \eqref{eq:twoexp} and \eqref{eq:presexp}
-still require the comparison for general deformed mean positions
-(\code{Comparison.KeptUpper}).
-The theorem \code{reference\_linear} gives
-\(\rho_u,\rho_u/\rho,|p-p_{\rm ref}|\le CT\) at both choices of spacing,
-uniformly on \(I\), and \code{density\_rate} gives
-\(|\rho-r_{t_0}|\le C\sqrt T\).
-The proof of \code{sixfold\_of\_defectUpper} deduces
-Corollary~\ref{cor:six} from the exponential upper bound at \(\ell_{t_0}\).
-Independently, \code{sixfold\_polynomial} bounds the loss in the real part
-of the correlation by \(CT((1+|y|)^2+q^{-2})\) for \(0<q\le10^{-5}\).
+For general deformed mean positions the formal proof
+(\code{Comparison.keptUpper}) uses local lattice coordinates which need
+not extend to one lattice. A coupling of the two Gibbs measures transfers
+the free energy to these coordinates. In each deep square the difference
+of the coupled fields has bounded expected squared gradient. This bounds the
+loss under each doubling of the scale by a multiple of the number of fixed
+sites, and summation gives a logarithm of the period. When the first variation
+is replaced by an area term, the linear terms in the angle cancel under
+reversal of the oriented edges. The two errors together are at most
+\(C(1+\log M)\) times the sum of the number of fixed sites and the squared
+strain, where \(M\) is the period. Matching the density absorbs the area term.
 
-For Theorem~\ref{thm:expfinite} Lean gives \(CT\) at all sizes for
-frozen and periodic systems and \(C(b_n(\sqrt N)+T)\) for hard walls.
-For \(n<3\), \(n=3\) and \(n>3\), respectively, put
-\(d=\beta^{1/(n-2)}\), \(\beta(1+\log\beta)\) and \(\beta\).
-The geometric bounds are proved in Lean when \(N\le\beta d^2 b(S)\)
-for frozen boundaries, \(\sqrt N\le d\) for hard walls and
-\(w_\Gamma\le d\) for periodic systems. For frozen and periodic systems
-the formal proof also gives \(e^{-c\beta}\) when \(N\le\alpha\beta\).
-The full bounds have written proofs in Sections~\ref{sec:exp}--\ref{sec:expfinite}
-and Appendices~A--D.
+For Theorem~\ref{thm:expfinite}, \code{Finite.canonical\_all} chooses
+\(\alpha\), \(C\) and the threshold for \(\beta\) before the particle
+number, the container, the periods and the density. For hard walls below
+the density of the optimal lattice the comparison also uses parameters
+\(t\) slightly below one.
 The coverage table in \code{anc/lean/STATUS.md} lists the intermediate
 results proved in Lean.
 

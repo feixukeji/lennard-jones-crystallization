@@ -48,7 +48,7 @@ lemma uniform_second (hn : 2 < n) (hm : n < m) (hχ : IsCutoff χ) (ha : 0 < a) 
   refine le_trans ?_ ((add_le_add h₂ h₁).trans_eq (by ring))
   simpa only [sub_zero] using abs_sub_le (W (x+y) + W (x-y) - 2*W x) (Q m n ℓ v y) 0
 
-private lemma offset_weight (n : ℝ) (u : Tor M → Plane) (v : NZ) :
+lemma offset_weight (n : ℝ) (u : Tor M → Plane) (v : NZ) :
     ∑ i, Vibration.wt n v * ‖diff u v.1 i‖^2 ≤ 4 * rad v ^ (-n) * gradSq u := by
   have h := sum_le_sum (s := univ) fun ψ : Mode M => fun _ =>
     mul_le_mul_of_nonneg_right (freq_wt n (wave ψ) v)

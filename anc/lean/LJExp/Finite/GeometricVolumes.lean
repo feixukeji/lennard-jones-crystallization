@@ -6,8 +6,8 @@ import LJExp.Finite.VolumeRatio
 
 The result compares the full rewarded sublevel to the ordinary one,
 including at levels below the first defect. Both sets are measured with
-the same labels and container. The prefactor is `exp (C N)`; obtaining
-`exp (D s N E)` for the portion specified by `BandVolumes` remains open.
+the same labels and container. The prefactor is `exp (C N)`. The stronger
+volume ratio in `BandVolumes` is unnecessary for `Finite.canonical_all`.
 -/
 
 open MeasureTheory Set

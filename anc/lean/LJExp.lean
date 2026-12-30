@@ -7,8 +7,10 @@ import LJExp.Comparison.OccupiedArea
 import LJExp.Comparison.Vibration
 import LJExp.Consequences
 import LJExp.Counts
+import LJExp.Crystallization
 import LJExp.Cutoff
 import LJExp.Deform
+import LJExp.Deformation.Finite.Main
 import LJExp.Defs
 import LJExp.DefectMeasure
 import LJExp.DensityRate
@@ -32,6 +34,8 @@ import LJExp.Second
 import LJExp.Sharp
 import LJExp.Shift
 import LJExp.Six.Main
+import LJExp.Six.Pressure
+import LJExp.Six.Reward
 import LJExp.Statements
 import LJExp.Subgrad.Main
 import LJExp.Super

@@ -16,7 +16,7 @@ noncomputable section
 namespace LJ.Exp.Comparison
 open LJ Dictionary
 
-/-- The remaining estimate for the actual labelled means. The second
+/-- The estimate for the actual labelled means, proved in `Crystallization.lean`. The second
 mark `b` precedes the choice of the deletion radius. -/
 def KeptUpper : Prop :=
   ∀ m n : ℝ, 2 < n → n < m → ∀ χ : ℝ → ℝ, IsCutoff χ → ∀ tp : ℝ, 1 < tp →

@@ -37,11 +37,10 @@
 | Theorem 1.8, two exponential lower bounds | `LJ.Exp.defectLower` | proved for all `0 < ℓ ≤ 2a` |
 | Theorem 1.8, pressure expansion | `LJ.Exp.pressureExpansion`, `LJ.Exp.uniformPressureExpansion` | proved, including uniformity on compact intervals |
 | Theorem 1.8, vibrational limit and maximum | `LJ.Exp.vibrational_reference` | proved for every `β > 0` |
-| Theorem 1.8, two exponential upper bounds | `LJ.Exp.DefectUpper`, `LJ.Exp.ExponentialBounds` | finite-square reduction; `reference_linear` proves `C T` at `ℓ_{t₀}` and every maximizing spacing |
-| Theorem 1.8, pressure lower bound | `LJ.Exp.pressure_ge_pRef` | `p ≥ pRef − C exp(−c β)`, proved on every compact chemical potential interval |
-| Theorem 1.8, pressure upper bound | `LJ.Exp.reference_linear` | `p ≤ pRef + C T`; exponential upper estimate outstanding |
-| Corollary 1.9 | `LJ.Exp.sixfold_of_defectUpper` | proved assuming `DefectUpper`; polynomial distances treated unconditionally |
-| Theorem 1.10 | `LJ.Exp.FiniteFrozen`, `LJ.Exp.FiniteHard`, `LJ.Exp.FinitePeriodic` | proved for the size ranges below; full estimates outstanding |
+| Theorem 1.8, two-sided exponential defect estimates | `LJ.Exp.exponentialBounds`, `LJ.Exp.defectUpper` | proved for intensity and Palm probability, uniformly in the Gibbs state and chemical potential |
+| Theorem 1.8, exponential pressure error | `LJ.Exp.exponentialBounds` | proved on compact intervals above `e` with `max I < μ_{t₊}` |
+| Corollary 1.9 | `LJ.Exp.sixFold`, `LJ.Exp.sixFoldUniform` | proved, including uniform convergence on exponentially growing discs |
+| Theorem 1.10 | `LJ.Exp.finiteFrozen`, `LJ.Exp.finiteHard`, `LJ.Exp.finitePeriodic` | proved for every size and both frozen ranges, with common constants in `LJ.Exp.Finite.canonical_all` |
 
 Not formalized:
 
@@ -157,6 +156,14 @@ The following names are in `LJ.Exp` unless qualified. All exponents satisfy `2 <
 | Barycenter, static cost and reduction at fixed particle count | `Dictionary.Fiber.Facts.kept_log`, `Comparison.mean_cost`, `Comparison.class_price`, `Comparison.matched_test` |
 | Pinned torus and exact lattice pieces | `Pinned.point_diff`, `Pinned.uniform_cut`, `Pinned.lattice_upper`, `Pinned.lattice_vibrations` |
 | Perturbed torus with explicit hypotheses on the first and second variations | `Pinned.perturbed_cut`, `Pinned.stress_cut` |
+| Compression, finite-period response and monotonicity of the limit | `Vibration.compression_bounds`, `Vibration.torus_response`, `Vibration.limit_response` |
+| Physical bonds, second differences and removal of the mass | `Deformation.bond_response`, `Deformation.physical_gap`, `Deformation.Intrinsic.intrinsic_gap`, `Atlas.mass_remove` |
+| Local lattice coordinates, including the path composition law | `Atlas.move_injective`, `Atlas.reach`, `Atlas.path_independent`, `Atlas.compose` |
+| Entropy, covariance and the comparison of centred integrals | `Euclidean.transfer`, `Atlas.compare_uniform`, `Atlas.class_bound` |
+| Coupling and mass integration in the local coordinates | `Atlas.chart_gradient`, `Atlas.square_integral`, `Atlas.graph_pressure_wide` |
+| First variation, stress and replacement of expectations | `Atlas.periodic_stress`, `Atlas.area_stress`, `Atlas.replace_work` |
+| Joint intrinsic error and the retained-site estimate | `Atlas.intrinsic_error`, `Comparison.keptUpper` |
+| Three canonical trials and the common finite-period comparison | `Finite.canonical_trials`, `Finite.Exact.wide_class_bound`, `Finite.Exact.alternative`, `Finite.canonical_all` |
 
 For the uniform expansion put `b = β t`, `s = t^((m−n)/n)`. At fixed `b` the logarithm of the
 rescaled weight is affine in `s` plus `−2N log(s)/(m−n)`. Convexity and a finite covering upgrade
@@ -196,26 +203,68 @@ every free site must have all lattice offsets of length at most `R/4` present, f
 means. `Comparison.matched_area` controls the occupied area and the strain after deletion;
 `Comparison.vibrations_of_area` absorbs a bounded nonnegative coefficient of the area correction.
 
-**Open estimate for Theorem 1.8.** The implication `Comparison.of_vibration` has one
-premise, [`KeptUpper`](LJExp/Comparison/Vibration.lean#L21). For matched counts and
-`L = exp(α β)`, the infimum over linear tilts of the log integral on the retained sites
-must be at most `l fBeta + J log(2L) (k + strain) + J L^(2−d)`, with `d > 0`.
-Here `l` and `k` are the free and fixed counts. The precise integral is
-[`keptTilt`](LJExp/Comparison/Kept.lean#L38) and the bound is
-[`Vibrations`](LJExp/Comparison/Price.lean#L21). It concerns general labelled means, including
-distortions and holes. The torus estimates alone do not give this bound.
-`matched_of_vibration` and `exponential_of_matched` prove the two implications from this
-estimate to the matched canonical bound and then to `ExponentialBounds`.
-`Comparison.LabelledUpper` is an alternative sufficient condition.
+**General deformed means.** [Comparison.keptUpper](LJExp/Crystallization.lean#L22)
+proves [KeptUpper](LJExp/Comparison/Vibration.lean#L21). For matched counts and
+`L = exp(α β)` it bounds the infimum over linear tilts of the log integral
+[`keptTilt`](LJExp/Comparison/Kept.lean#L38) by
+`l fBeta + J log(2L) (k + strain) + J L`, with `l` free and `k` fixed sites.
+Lean states the estimate in exponential form, with arbitrarily small slack.
+The second marking tolerance is chosen before the deletion radius. The argument
+allows holes and local frames which need not extend to one lattice.
+
+1. A flag is a site with one of six directions. Permutations of the flags implement
+   steps. Away from pinned sites these steps give injective lattice charts.
+   The physical interaction uses the actual mean separation of every pair.
+   An entropy estimate for an optimal coupling transfers its centred free energy
+   to the graph in local coordinates, retaining the signed first variation.
+2. [Graph pressure](LJExp/Atlas/Pressure/Main.lean) compares the resulting free energy
+   to that of a torus. In each deep square the coupled fields have bounded expected
+   total squared gradient of their difference on the inner square. Projections
+   onto dyadic block averages control the trace difference as a function of mass.
+   Averaging over translated squares bounds the loss when the scale doubles by
+   a term proportional to the number of pins. Integrating and summing gives a
+   logarithmic factor in the period.
+3. [Replacement of the first variation](LJExp/Atlas/Replacement/Main.lean) uses
+   a separate coupling in each square. The local frame comes from the sum of
+   the six spokes rotated back through their ideal angles. Reversal of oriented
+   edges cancels the linear angular term. Summing by lattice offset gives the
+   scalar dilation and hence the signed area correction.
+4. [The joint error bound](LJExp/Atlas/Main.lean) controls the sum of both errors
+   by `C (k + strain) (1 + log M)`. For the pressure proof, `M = 100 (⌈L⌉⁶ + 1)`
+   makes the `M^(-1/3)` convergence rate sufficient. Density matching absorbs
+   the area correction. `Comparison.of_vibration` now gives the exponential
+   estimates. The pressure expansion has its own proof by rescaling and convexity.
 
 **Orientation.** `Six.measurable_mark` and `Six.product_integrable` concern the mark with the
 specified tie rule. `sixfold_polynomial` bounds the loss of the real part of the correlation by
 `C ((1+|y|)² + q⁻²) / β` for `0 < q ≤ 10⁻⁵`. For every `0 < α < 1/2`, `sixfold_polynomial_uniform`
 gives convergence of the complex correlation to one uniformly for `|y| ≤ β^α` and
-`β^(-α) ≤ q ≤ 10⁻⁵`. `SixFold.uniform` proves the last sentence of Corollary 1.9 from its
-displayed estimate.
+`β^(-α) ≤ q ≤ 10⁻⁵`. For fixed sufficiently small `q`, `sixFold` uses `defectUpper`
+to prove the displayed estimate of Corollary 1.9. `sixFoldUniform` gives convergence
+of the complex correlation uniformly in the state, the chemical potential and
+`|y| ≤ exp(d β)` for some `d > 0`.
 
-**Finite systems.** In `LJ.Exp.Finite`, `frozen_linear` and `periodic_linear`
+**Finite systems.** [Finite.canonical_all](LJExp/Crystallization.lean) chooses
+`α`, `C` and `β₀` before `β`, the density, particle number, container, periods and
+frozen spacing. Write `B = ⌊exp(α β)⌋`. The three bounds on expected fractions are:
+
+| Ensemble | Bound |
+|---|---|
+| Hard walls | `C b_n(min(B,√N))`, uniformly for `0 < ρ ≤ r₁` |
+| Periodic | `C b_n(min(B,max(1,w_Γ)))`, including thin tori |
+| Frozen | `C (b_n(u) + u² b(S)/N + h_Λ/N)` for `1 ≤ u ≤ B`, and `C (b_n(u) + u² b(S)/N)` for `1 ≤ u ≤ ⌊exp(α √β)⌋` |
+
+`Finite.canonical_trials` supplies the three lower bounds. The upper comparisons
+include convex intersections with a square, frozen particles outside the mobile
+domain, and periodic self-images. For hard walls below the critical density,
+`Finite.Exact.expanded_core_ratio` uses a matching density or a zero of the
+finite-period pressure. This requires comparison also for `1−η ≤ t ≤ 1`.
+`Finite.Exact.alternative` shows that any failure would give a strict excess in
+the two intrinsic errors at arbitrarily large periods. `Atlas.intrinsic_error`
+on the extended interval rules out this possibility. The sublevel-volume
+criteria in `Finite/SharpMain.lean` are an independent reduction.
+
+**Additional size estimates.** In `LJ.Exp.Finite`, `frozen_linear` and `periodic_linear`
 give `C/β` at all sizes and `exp(−r β)` for `N ≤ α β`. The hard-wall estimate
 `hard_linear` gives `C (b_n(√N) + 1/β)`. A symmetric disc trial cancels the first
 variation and matches the volume estimate at order `N log β`.
@@ -228,25 +277,19 @@ Then `b_n(d) ≥ 1/β` (`linearRadius_spec`). The following are unconditional:
 | `hard_linear_size` | all `1 ≤ u ≤ min(√N,d)`, in particular the stated error if `√N ≤ d` |
 | `periodic_linear_size` | all `1 ≤ u ≤ d`, in particular the stated error if `w_Γ ≤ d` |
 
-The geometric and probabilistic inputs include `hard_cut`, `frozen_cut`, `periodic_cut`,
-`absolute_exterior` and `conditioned_piece`. `of_levels` in `Finite/SharpMain.lean`
-still requires a comparison of sublevel volumes for each boundary condition. The
-available volume ratio bound `exp(C N)` is too large in the intermediate energy range.
-The three sufficient conditions are defined in [LevelReduction.lean](LJExp/Finite/LevelReduction.lean#L64).
-For `3 D N E < r ≤ δ N/s`, [BandVolumes](LJExp/Finite/VolumeRatio.lean#L149) requires
-the volume of `{H > N E, U − c − θ H ≤ r}` to be at most `exp(D s N E)` times
-the volume of `{U − c ≤ r + D N E}`. Both sets are restricted to the same labelled domain.
-
 ### Conventions checked against the paper
 
 - The orthogonal map in `Gen.Regular` can have either determinant. Composing with a reflection of the triangular lattice and relabelling the sites gives a rotation with the same errors.
-- `fB` uses `B = k+1`, `M = 100 B`, the mass `1/B` and `0 < |v| ≤ M/4`. `κ` denotes the cutoff parameter. The defect test uses a separate tolerance `ε`. `ExponentialBounds` tests every maximizing spacing and the zero-temperature spacing.
+- `fB` uses `B = k+1`, `M = 100 B`, the mass `1/B` and `0 < |v| ≤ M/4`. `κ` denotes the cutoff parameter. The defect test uses a separate tolerance `ε`. For a given smooth cutoff and `t₊`, Lean first chooses the upper bound for `κ`, then the upper bound for `η`. The compact chemical potential interval and `R, ε > 0` precede the exponential constants.
+- `ExponentialBounds` tests every maximizing spacing and the zero-temperature spacing. It writes the Palm bounds after multiplication by the intensity `ρ`. Indeed, `0 < ρ_u ≤ C exp(−c β) ρ` rules out `ρ = 0`, and `c exp(−C β) ρ ≤ ρ_u < ∞` rules out `ρ = ∞`.
 - `SixFold` evaluates the mark at `ℓ y`, with lexicographic ties. The six oriented cross products specify the cyclic order for sufficiently small `q`: the six positive turns are close to `π/3` and sum to `2π`.
-- `FiniteFrozen` uses Borel mobile domains, closed Voronoi cells modulo area zero, and counts defects of the mobile particles in the full configuration. Only the shorter range omits the incomplete-cell term for every domain. `FiniteHard` uses the perimeter bound from `HardBox`; `FinitePeriodic` counts the full periodic lift. `bn` distinguishes `n < 3`, `n = 3` and `n > 3`. The separate positive exponents can be reduced to their minimum because `bn` is nonincreasing for `u ≥ 1`.
+- `FiniteFrozen` uses Borel mobile domains, closed Voronoi cells modulo area zero, and counts defects of the mobile particles in the full configuration. Only the shorter range omits the incomplete-cell term for every domain. `FiniteHard` uses the perimeter bound from `HardBox`; `FinitePeriodic` counts the full periodic lift. `bn` distinguishes `n < 3`, `n = 3` and `n > 3`. The joint proof takes the same positive exponent for the two frozen ranges.
 
 ### Source and checks
 
 `LJLow/` comes from *Two-dimensional Lennard-Jones crystals at low temperature* by the same authors.
+The finite-dimensional coupling arguments in `LJExp/Euclidean/Couple/` adapt the authors'
+formalization of orientational order to the present displacement fields.
 `LJExp/Maximal.lean` adapts its `GinJ` argument to the present grid counts. `Audit.lean` checks
 the main statement types. `AuditLibrary.lean` checks every declaration in the imported project
 modules against the three standard axioms and the exact list of 36 original certificate axioms.
